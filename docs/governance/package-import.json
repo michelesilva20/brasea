@@ -1,0 +1,912 @@
+{
+  "archives": [
+    {
+      "name": "BRASEA_Brand_Kit_v1.0.zip",
+      "repository_path": "docs/source-packages/BRASEA_Brand_Kit_v1.0.zip",
+      "bytes": 388759,
+      "sha256": "c39420d1dffc155b3ad89b1aa3446fd98fc22a972fe69ad54c1ec8b140a86c19",
+      "crc": "passed",
+      "entry_count": 23,
+      "entries": [
+        {
+          "path": "LEIA-ME.txt",
+          "bytes": 606,
+          "sha256": "9fd378725469f194c81fd99dc71b9134d6055913884b09a34cdd1a8677d4a5fb"
+        },
+        {
+          "path": "brasea-app-icon.svg",
+          "bytes": 4398,
+          "sha256": "17033fdc34cef18857a4db264328219e2cd3f5359ed97caeb34696ad5599e53b"
+        },
+        {
+          "path": "brasea-icon-180.png",
+          "bytes": 6260,
+          "sha256": "1399d7ba3eb8890a69c4fb6b07cd50dcc2e691c8b97e3357e2a009aa106034e1"
+        },
+        {
+          "path": "brasea-icon-192.png",
+          "bytes": 6692,
+          "sha256": "68922c8cfa7af0c156e2a96b79a6adc20d6773380ba5314c7cbe1961eb8ec347"
+        },
+        {
+          "path": "brasea-icon-32.png",
+          "bytes": 1077,
+          "sha256": "ba22fed19dd0cdc98237b181db36b092e282cc624ef402ed4abffe2d3d272935"
+        },
+        {
+          "path": "brasea-icon-512.png",
+          "bytes": 19378,
+          "sha256": "13d122a59328a891691dcf41a1bea672d57e9dbb070e55623af316905c9e6578"
+        },
+        {
+          "path": "brasea-logo-mono-claro.png",
+          "bytes": 58977,
+          "sha256": "1d1ac8a95e5ae7be983425f74d0e089631d9924493d935d1f8c9e1ee7a398b2f"
+        },
+        {
+          "path": "brasea-logo-mono-claro.svg",
+          "bytes": 14158,
+          "sha256": "3180b986d67a94a4778888c195eea82fdd454f8e9a29137405fb33aabe1a54cc"
+        },
+        {
+          "path": "brasea-logo-mono-escuro.png",
+          "bytes": 58363,
+          "sha256": "bf25c2f026f43fcd6eb2b5ce1dca377deabafdf300f1b71841f637aeb3fb634e"
+        },
+        {
+          "path": "brasea-logo-mono-escuro.svg",
+          "bytes": 14158,
+          "sha256": "89cd1838b472d9962348bab0eab3aec966ed14f4cc3be92679fc86ae4f60ebe6"
+        },
+        {
+          "path": "brasea-logo-negativo.png",
+          "bytes": 62271,
+          "sha256": "f96440ca6b499b4c315954a20d3ed7beb50c9eea5bf1badc6afd9a054be52703"
+        },
+        {
+          "path": "brasea-logo-negativo.svg",
+          "bytes": 16006,
+          "sha256": "c65fdd941d512d8de84eb92db8a824163d78743d1632ac889476f8526fdb2db3"
+        },
+        {
+          "path": "brasea-logo-principal.png",
+          "bytes": 61960,
+          "sha256": "8d335709214c6f045bc4ff3f5f75c33617724b72398722cecc00eeebd91b7314"
+        },
+        {
+          "path": "brasea-logo-principal.svg",
+          "bytes": 16006,
+          "sha256": "8644b8e75aa61274abff085105971037e6df3f40d3feb0aac317a11498141d91"
+        },
+        {
+          "path": "brasea-monograma-mono-claro.png",
+          "bytes": 21125,
+          "sha256": "6b54584b71dac0217a7101db54a657f517ca057bbc571bcc1486d550120a30f1"
+        },
+        {
+          "path": "brasea-monograma-mono-claro.svg",
+          "bytes": 3046,
+          "sha256": "cd598d9c5d34d98daf05c374eaab864bc76474d364164d58b1232e723418fcbc"
+        },
+        {
+          "path": "brasea-monograma-mono-escuro.png",
+          "bytes": 20884,
+          "sha256": "b02d6f6afa8e55b92fb122097d2f1e2fdd2f08e540f4e8daa3f88f1abd2178c9"
+        },
+        {
+          "path": "brasea-monograma-mono-escuro.svg",
+          "bytes": 3046,
+          "sha256": "8220a68f287d1f448503685c4b9f523809b7cbc8701f8253e47aceb2a4880c3e"
+        },
+        {
+          "path": "brasea-monograma-negativo.png",
+          "bytes": 23409,
+          "sha256": "ff4779586ed2e779360384f58bad7874babfeecc4483aac0f714c2595ecd2541"
+        },
+        {
+          "path": "brasea-monograma-negativo.svg",
+          "bytes": 4294,
+          "sha256": "5f1289e9c2be9023afae95ea9b13bd8f41c027bad6cd2bc9d154cc3baf0d5625"
+        },
+        {
+          "path": "brasea-monograma-principal.png",
+          "bytes": 23290,
+          "sha256": "a39107e1ee8dd516c093698527da19679543015e5fb3e451318f2970241bef8d"
+        },
+        {
+          "path": "brasea-monograma-principal.svg",
+          "bytes": 4294,
+          "sha256": "bf8a0ffe980cafba384f3927a427659d5537e3f8938f08014909b7c9f81477c4"
+        },
+        {
+          "path": "favicon.ico",
+          "bytes": 2946,
+          "sha256": "8bebff18dbadf89b83d6553c791cf09f5c14ef069f49c61d779a735fd11ed8fe"
+        }
+      ],
+      "status": "imported",
+      "source": "user-supplied ZIP",
+      "original_file_name": "BRASEA_Brand_Kit_v1.0.zip",
+      "library_file_id": "libfile_03b431b8db088191afcc579a105ed20c",
+      "file_id": "file_000000009988820ea87dea90c03e7888",
+      "version": 0
+    },
+    {
+      "name": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "repository_path": "docs/source-packages/BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "bytes": 4288,
+      "sha256": "7ce34e796882e016745f602138e3e4a632d5854b6b47a13773c0b275a056ba60",
+      "crc": "passed",
+      "entry_count": 12,
+      "entries": [
+        {
+          "path": "README.md",
+          "bytes": 508,
+          "sha256": "3f0891c67081ae56dfc21964c3622b4471c05e89c53b1e80b7aa8ed21f56befc"
+        },
+        {
+          "path": "AGENTS.md",
+          "bytes": 945,
+          "sha256": "3551be82f869816095e352e883401ea4d053d22dd096f3187b6ad36f4815559a"
+        },
+        {
+          "path": "tokens/tokens.json",
+          "bytes": 706,
+          "sha256": "5561ff80d22815fc61c0dcb01d981f43b5870126769d0d35632fda88d99efb7c"
+        },
+        {
+          "path": "tokens/tokens.css",
+          "bytes": 702,
+          "sha256": "45851cc27bb30a059b62b4fc9e124cfd3dd41a99d94c1b26fc141623fb62b4cf"
+        },
+        {
+          "path": "svg/layers.svg",
+          "bytes": 402,
+          "sha256": "221c7a08bae30d25c4bbf90eef368555385432525e4346883b332859fba977b8"
+        },
+        {
+          "path": "svg/rhythm.svg",
+          "bytes": 720,
+          "sha256": "e817ed59c6f620b5da7dfbe383191ca7ce3135db453c16488a2d6776d981c5a8"
+        },
+        {
+          "path": "svg/signals.svg",
+          "bytes": 551,
+          "sha256": "c579b0859589bada48d30327d2fb52553d19f5c784894b3a619ef33519b319ea"
+        },
+        {
+          "path": "svg/curves.svg",
+          "bytes": 236,
+          "sha256": "d2861736596be20a3e3528e8945a4c1ab8480ef7a4e79f769be3a4a18cacfdbb"
+        },
+        {
+          "path": "svg/bloom.svg",
+          "bytes": 444,
+          "sha256": "eaa7a659e84283b1464fd8bd6ff37fa0c36e3e8a4f4c262fade0a50697726b03"
+        },
+        {
+          "path": "svg/bloom-mono.svg",
+          "bytes": 444,
+          "sha256": "f42633b4386216aa696b22eddfa9af3e532448c098bf8b4f1b6935f7e865d5be"
+        },
+        {
+          "path": "svg/tiles.svg",
+          "bytes": 488,
+          "sha256": "9eb50330620b836c1558ecf8725d3ed03d424c1aae553b151d0ba104af70fa0e"
+        },
+        {
+          "path": "svg/bloom-dark.svg",
+          "bytes": 444,
+          "sha256": "3f7c67708a02e4426f00c0dead3e288ba666baa7b604ad864748876d3a0ce339"
+        }
+      ],
+      "status": "imported",
+      "source": "user-supplied ZIP",
+      "original_file_name": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "library_file_id": "libfile_c046cdf07a3881919c41796d0eead9f5",
+      "file_id": "file_0000000092ec820e9b581b5c7c42e8f4",
+      "version": 0
+    },
+    {
+      "name": "BRASEA_Design_System_Kit_v1.0.zip",
+      "repository_path": "docs/source-packages/BRASEA_Design_System_Kit_v1.0.zip",
+      "bytes": 5285,
+      "sha256": "bef560f1cd5a52eadf77c4cb5ae20287013edff33c673ea491caa545e7ecb660",
+      "crc": "passed",
+      "entry_count": 7,
+      "entries": [
+        {
+          "path": "AGENTS.md",
+          "bytes": 343,
+          "sha256": "bff6ab709351c109b63ee018be7f5bf952eda180223cdd9e81c52fd32d3c1115"
+        },
+        {
+          "path": "DESIGN-SYSTEM.md",
+          "bytes": 6715,
+          "sha256": "7b0fafdc6241480fbdf85fee6ab77204f141afb1d04e6c8e8e02c00620e492ea"
+        },
+        {
+          "path": "README.md",
+          "bytes": 248,
+          "sha256": "059c0cf10f2d46e0c110b66b7082f86dac4cd6e9b4cea495d4876ebf9e7c7c7b"
+        },
+        {
+          "path": "semantic.light.json",
+          "bytes": 283,
+          "sha256": "16b72c5fa5f67922240cc438278a83cf354ee161c76a58c13f4fef02a5569b89"
+        },
+        {
+          "path": "semantic.dark.json",
+          "bytes": 283,
+          "sha256": "d12306867a8c6000631878a81ed09580a60e560fed21bbffd7ca3d7648d873f7"
+        },
+        {
+          "path": "primitives.json",
+          "bytes": 606,
+          "sha256": "6b2bd64c2c05c79e82bf87046ece00b45756f70412bf9faae1047cdb2fcec4d8"
+        },
+        {
+          "path": "components.json",
+          "bytes": 381,
+          "sha256": "7a064f940b9cdcf58ae89af580dfbd6b3c500f951b6b839ef947cc18d630d7bd"
+        }
+      ],
+      "status": "imported",
+      "source": "user-supplied ZIP",
+      "original_file_name": "BRASEA_Design_System_Kit_v1.0.zip",
+      "library_file_id": "libfile_9c53993cfe3481918e0fa0b5fe6cb5e0",
+      "file_id": "file_00000000be88820e8bd29666d1de7f6b",
+      "version": 0
+    },
+    {
+      "name": "BRASEA_Engineering_Kit_v1.0.zip",
+      "repository_path": "docs/source-packages/BRASEA_Engineering_Kit_v1.0.zip",
+      "bytes": 8886,
+      "sha256": "3d1e6a4b95cd8d8906ab131c9b7070e8b76b4f1c89fcfbf6a5cbb091f2a1153a",
+      "crc": "passed",
+      "entry_count": 6,
+      "entries": [
+        {
+          "path": "AGENTS.md",
+          "bytes": 630,
+          "sha256": "078010f3b7f8c736ab0e11efbfa92ee8adcba91b11fb7b8b7e0ec3fc1f84f8d2"
+        },
+        {
+          "path": "README.md",
+          "bytes": 282,
+          "sha256": "a14f2d8d2216325fc3bf6cab4bce07dffcb49a7aac755820e3cd2bf4a84f7690"
+        },
+        {
+          "path": "ARCHITECTURE.md",
+          "bytes": 6754,
+          "sha256": "8da4fe3e77cb4a9305dc75d84545dff1a7099b0f2e5c3ee9e9e7ba26ffbe4533"
+        },
+        {
+          "path": "CONTRACTS-DRAFT.md",
+          "bytes": 1817,
+          "sha256": "bca242c9af2b4cfe937e525f0bf7b08d59933b722dc3f12617f59d8c0118f216"
+        },
+        {
+          "path": "ADRS.md",
+          "bytes": 6226,
+          "sha256": "2dee0a34af5c1290744ee48e49979385d0db1831c6b7f45c814fdcc395dfe77e"
+        },
+        {
+          "path": "DIAGRAMS.md",
+          "bytes": 955,
+          "sha256": "3885ac80ee29046f8ed2d4d144e26e2cc91d97d0cc19921554c76a97fb55e7af"
+        }
+      ],
+      "status": "imported",
+      "source": "user-supplied ZIP",
+      "original_file_name": "BRASEA_Engineering_Kit_v1.0(1).zip",
+      "library_file_id": "libfile_d958590be90c8191a7e68c7809e04155",
+      "file_id": "file_00000000afe4820eafb095b58694243a",
+      "version": 0
+    },
+    {
+      "name": "BRASEA_Starter.zip",
+      "repository_path": "docs/source-packages/BRASEA_Starter.zip",
+      "bytes": 396360,
+      "sha256": "f42ebd85dcd45c7de6cc351cc42b819630a3f91ab3eadf5dac3d2e7a2e696037",
+      "crc": "passed",
+      "entry_count": 47,
+      "entries": [
+        {
+          "path": "brasea/services/analytics-service/README.md",
+          "bytes": 73,
+          "sha256": "01bdcf6213d711833e9b42b01b03348fb507703dc3b54e7dca6fff5826fde18e"
+        },
+        {
+          "path": "brasea/services/operations-service/README.md",
+          "bytes": 74,
+          "sha256": "a3dc86237f6bac0e9d0b5efeb4476b6b391684053559e18c93d3e0c4f5a46a22"
+        },
+        {
+          "path": "brasea/services/operations-service/src/test/java/dev/brasea/operations/inventory/domain/StockBalanceSmokeTest.java",
+          "bytes": 1282,
+          "sha256": "9c9eb29289490e201d0a9afd7345860f09814e137f42fe64e665f3333137ea50"
+        },
+        {
+          "path": "brasea/services/operations-service/src/main/java/dev/brasea/operations/inventory/domain/StockBalance.java",
+          "bytes": 1637,
+          "sha256": "c223b17b3f0b598f148fbf46fd9c4c4a70a90fde9b6f89126faafe9e311a3a65"
+        },
+        {
+          "path": "brasea/services/gateway/README.md",
+          "bytes": 63,
+          "sha256": "ed172624aceb11f374c20eaf8311e31b62af2b5f66d3c572ea2b6becdad51624"
+        },
+        {
+          "path": "brasea/services/identity-service/README.md",
+          "bytes": 72,
+          "sha256": "5412459993c76fb28fa881ec400e089dcface96a15a7dbe56dd690ba7cd66522"
+        },
+        {
+          "path": "brasea/services/bloom-service/README.md",
+          "bytes": 69,
+          "sha256": "d6c54c6cdc62291e0c2dc139e72483333ca12b137be94349ce11101a698f463e"
+        },
+        {
+          "path": "brasea/services/production-service/README.md",
+          "bytes": 74,
+          "sha256": "8587152a23f08440c83db66ffe10d51f3e1411e311f6bde0cb516c7849193db0"
+        },
+        {
+          "path": "brasea/AGENTS.md",
+          "bytes": 1111,
+          "sha256": "691c3f9953f4b96d7c4c85081134e966f5fe3dc922722ef9730ff8d92eeff5d1"
+        },
+        {
+          "path": "brasea/README.md",
+          "bytes": 1486,
+          "sha256": "566416387bbc473374950d2c4cd17a8c681901d43ee6637091ef26a06a2aa36b"
+        },
+        {
+          "path": "brasea/.github/workflows/domain.yml",
+          "bytes": 319,
+          "sha256": "3b7c1e52c90af05118f243471caf5b6730e16aa1d4994ab93d6e08a29f6e3c66"
+        },
+        {
+          "path": "brasea/docs/architecture/AGENTS.md",
+          "bytes": 630,
+          "sha256": "078010f3b7f8c736ab0e11efbfa92ee8adcba91b11fb7b8b7e0ec3fc1f84f8d2"
+        },
+        {
+          "path": "brasea/docs/architecture/README.md",
+          "bytes": 282,
+          "sha256": "a14f2d8d2216325fc3bf6cab4bce07dffcb49a7aac755820e3cd2bf4a84f7690"
+        },
+        {
+          "path": "brasea/docs/architecture/ARCHITECTURE.md",
+          "bytes": 6754,
+          "sha256": "8da4fe3e77cb4a9305dc75d84545dff1a7099b0f2e5c3ee9e9e7ba26ffbe4533"
+        },
+        {
+          "path": "brasea/docs/architecture/CONTRACTS-DRAFT.md",
+          "bytes": 1817,
+          "sha256": "bca242c9af2b4cfe937e525f0bf7b08d59933b722dc3f12617f59d8c0118f216"
+        },
+        {
+          "path": "brasea/docs/architecture/ADRS.md",
+          "bytes": 6226,
+          "sha256": "2dee0a34af5c1290744ee48e49979385d0db1831c6b7f45c814fdcc395dfe77e"
+        },
+        {
+          "path": "brasea/docs/architecture/BIBLE.md",
+          "bytes": 6754,
+          "sha256": "8da4fe3e77cb4a9305dc75d84545dff1a7099b0f2e5c3ee9e9e7ba26ffbe4533"
+        },
+        {
+          "path": "brasea/docs/architecture/DIAGRAMS.md",
+          "bytes": 955,
+          "sha256": "3885ac80ee29046f8ed2d4d144e26e2cc91d97d0cc19921554c76a97fb55e7af"
+        },
+        {
+          "path": "brasea/docs/design-system/BRASEA_Design_System_Bible_v1.0.md",
+          "bytes": 6715,
+          "sha256": "7b0fafdc6241480fbdf85fee6ab77204f141afb1d04e6c8e8e02c00620e492ea"
+        },
+        {
+          "path": "brasea/docs/product/BRASEA_UX_Blueprint_v1.0.md",
+          "bytes": 8144,
+          "sha256": "4d16231c46ae23b52aa9bf574fff18dfb21b26b209211e8bccdfdba86e321cef"
+        },
+        {
+          "path": "brasea/scripts/test-domain.sh",
+          "bytes": 253,
+          "sha256": "aefa0389ccd5e32006cd9ca692daa8e7a62a2b8cbb8f847d950c98a5ae09192a"
+        },
+        {
+          "path": "brasea/.gitignore",
+          "bytes": 87,
+          "sha256": "72eb362eed1419d7ffa226f023e7547c209ceb1195dfbe2f22137d2e0a9aa9f5"
+        },
+        {
+          "path": "brasea/packages/ui/README.md",
+          "bytes": 78,
+          "sha256": "a7e6d01ca01caa30dc3ccd388dd756e0c37f28f17850ae1d5bbddb31e722ee85"
+        },
+        {
+          "path": "brasea/packages/design-tokens/semantic.light.json",
+          "bytes": 283,
+          "sha256": "16b72c5fa5f67922240cc438278a83cf354ee161c76a58c13f4fef02a5569b89"
+        },
+        {
+          "path": "brasea/packages/design-tokens/semantic.dark.json",
+          "bytes": 283,
+          "sha256": "d12306867a8c6000631878a81ed09580a60e560fed21bbffd7ca3d7648d873f7"
+        },
+        {
+          "path": "brasea/packages/design-tokens/primitives.json",
+          "bytes": 606,
+          "sha256": "6b2bd64c2c05c79e82bf87046ece00b45756f70412bf9faae1047cdb2fcec4d8"
+        },
+        {
+          "path": "brasea/packages/design-tokens/components.json",
+          "bytes": 381,
+          "sha256": "7a064f940b9cdcf58ae89af580dfbd6b3c500f951b6b839ef947cc18d630d7bd"
+        },
+        {
+          "path": "brasea/packages/api-client/README.md",
+          "bytes": 86,
+          "sha256": "dbc0cbcdea97d8681d55e415f62bca55baf203b2575129e7db67e9320eec6e5f"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-icon-180.png",
+          "bytes": 6260,
+          "sha256": "1399d7ba3eb8890a69c4fb6b07cd50dcc2e691c8b97e3357e2a009aa106034e1"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-monograma-mono-claro.png",
+          "bytes": 21125,
+          "sha256": "6b54584b71dac0217a7101db54a657f517ca057bbc571bcc1486d550120a30f1"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-monograma-mono-escuro.png",
+          "bytes": 20884,
+          "sha256": "b02d6f6afa8e55b92fb122097d2f1e2fdd2f08e540f4e8daa3f88f1abd2178c9"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-monograma-principal.png",
+          "bytes": 23290,
+          "sha256": "a39107e1ee8dd516c093698527da19679543015e5fb3e451318f2970241bef8d"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-logo-mono-claro.png",
+          "bytes": 58977,
+          "sha256": "1d1ac8a95e5ae7be983425f74d0e089631d9924493d935d1f8c9e1ee7a398b2f"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-icon-512.png",
+          "bytes": 19378,
+          "sha256": "13d122a59328a891691dcf41a1bea672d57e9dbb070e55623af316905c9e6578"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-icon-192.png",
+          "bytes": 6692,
+          "sha256": "68922c8cfa7af0c156e2a96b79a6adc20d6773380ba5314c7cbe1961eb8ec347"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-icon-32.png",
+          "bytes": 1077,
+          "sha256": "ba22fed19dd0cdc98237b181db36b092e282cc624ef402ed4abffe2d3d272935"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-logo-mono-escuro.png",
+          "bytes": 58363,
+          "sha256": "bf25c2f026f43fcd6eb2b5ce1dca377deabafdf300f1b71841f637aeb3fb634e"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-monograma-negativo.png",
+          "bytes": 23409,
+          "sha256": "ff4779586ed2e779360384f58bad7874babfeecc4483aac0f714c2595ecd2541"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-logo-principal.png",
+          "bytes": 61960,
+          "sha256": "8d335709214c6f045bc4ff3f5f75c33617724b72398722cecc00eeebd91b7314"
+        },
+        {
+          "path": "brasea/packages/brand-assets/brasea-logo-negativo.png",
+          "bytes": 62271,
+          "sha256": "f96440ca6b499b4c315954a20d3ed7beb50c9eea5bf1badc6afd9a054be52703"
+        },
+        {
+          "path": "brasea/contracts/events/README.md",
+          "bytes": 83,
+          "sha256": "2dc33cc9ce39c2d8bfcd35e00179e2e653986fc0b5100f2cbee1731337b26ad4"
+        },
+        {
+          "path": "brasea/contracts/openapi/README.md",
+          "bytes": 84,
+          "sha256": "cb18e2db920993fb3892ec10b810bcd1e561f57f02ac217f2225eb22f93ca64d"
+        },
+        {
+          "path": "brasea/infra/nginx/README.md",
+          "bytes": 78,
+          "sha256": "d170ad489756e29c71068179fd754e94a0ef48991d152368143bda292c04fe06"
+        },
+        {
+          "path": "brasea/infra/systemd/README.md",
+          "bytes": 80,
+          "sha256": "98b87c58c28d032c54e8f8ed2144f81e20a16c66fe195ea58af32cba9d8a084e"
+        },
+        {
+          "path": "brasea/apps/landing/README.md",
+          "bytes": 79,
+          "sha256": "64c567245814def238b2ee71e5b546c803edd6247fa48474284be16ed0c64eef"
+        },
+        {
+          "path": "brasea/apps/web/README.md",
+          "bytes": 75,
+          "sha256": "f1ec3f51fe01b13e83b0afbd4ffc2c9c084ec62103ec64579620887ca9c98486"
+        },
+        {
+          "path": "brasea/pnpm-workspace.yaml",
+          "bytes": 40,
+          "sha256": "60ce4d1dbf137701a4683d171391c51662700c2f3e32a7caab8b2efc22540e65"
+        }
+      ],
+      "status": "imported",
+      "source": "user-supplied ZIP",
+      "original_file_name": "BRASEA_Starter.zip",
+      "library_file_id": "libfile_d177471c271881919d986925c30be0cf",
+      "file_id": "file_000000007400820ebccc284428cb22b4",
+      "version": 0
+    }
+  ],
+  "extracted_files": [
+    {
+      "path": "assets/brand/LEIA-ME.txt",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "LEIA-ME.txt",
+      "sha256": "9fd378725469f194c81fd99dc71b9134d6055913884b09a34cdd1a8677d4a5fb",
+      "bytes": 606
+    },
+    {
+      "path": "assets/brand/brasea-app-icon.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-app-icon.svg",
+      "sha256": "17033fdc34cef18857a4db264328219e2cd3f5359ed97caeb34696ad5599e53b",
+      "bytes": 4398
+    },
+    {
+      "path": "assets/brand/brasea-icon-180.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-icon-180.png",
+      "sha256": "1399d7ba3eb8890a69c4fb6b07cd50dcc2e691c8b97e3357e2a009aa106034e1",
+      "bytes": 6260
+    },
+    {
+      "path": "assets/brand/brasea-icon-192.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-icon-192.png",
+      "sha256": "68922c8cfa7af0c156e2a96b79a6adc20d6773380ba5314c7cbe1961eb8ec347",
+      "bytes": 6692
+    },
+    {
+      "path": "assets/brand/brasea-icon-32.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-icon-32.png",
+      "sha256": "ba22fed19dd0cdc98237b181db36b092e282cc624ef402ed4abffe2d3d272935",
+      "bytes": 1077
+    },
+    {
+      "path": "assets/brand/brasea-icon-512.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-icon-512.png",
+      "sha256": "13d122a59328a891691dcf41a1bea672d57e9dbb070e55623af316905c9e6578",
+      "bytes": 19378
+    },
+    {
+      "path": "assets/brand/brasea-logo-mono-claro.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-mono-claro.png",
+      "sha256": "1d1ac8a95e5ae7be983425f74d0e089631d9924493d935d1f8c9e1ee7a398b2f",
+      "bytes": 58977
+    },
+    {
+      "path": "assets/brand/brasea-logo-mono-claro.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-mono-claro.svg",
+      "sha256": "3180b986d67a94a4778888c195eea82fdd454f8e9a29137405fb33aabe1a54cc",
+      "bytes": 14158
+    },
+    {
+      "path": "assets/brand/brasea-logo-mono-escuro.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-mono-escuro.png",
+      "sha256": "bf25c2f026f43fcd6eb2b5ce1dca377deabafdf300f1b71841f637aeb3fb634e",
+      "bytes": 58363
+    },
+    {
+      "path": "assets/brand/brasea-logo-mono-escuro.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-mono-escuro.svg",
+      "sha256": "89cd1838b472d9962348bab0eab3aec966ed14f4cc3be92679fc86ae4f60ebe6",
+      "bytes": 14158
+    },
+    {
+      "path": "assets/brand/brasea-logo-negativo.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-negativo.png",
+      "sha256": "f96440ca6b499b4c315954a20d3ed7beb50c9eea5bf1badc6afd9a054be52703",
+      "bytes": 62271
+    },
+    {
+      "path": "assets/brand/brasea-logo-negativo.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-negativo.svg",
+      "sha256": "c65fdd941d512d8de84eb92db8a824163d78743d1632ac889476f8526fdb2db3",
+      "bytes": 16006
+    },
+    {
+      "path": "assets/brand/brasea-logo-principal.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-principal.png",
+      "sha256": "8d335709214c6f045bc4ff3f5f75c33617724b72398722cecc00eeebd91b7314",
+      "bytes": 61960
+    },
+    {
+      "path": "assets/brand/brasea-logo-principal.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-logo-principal.svg",
+      "sha256": "8644b8e75aa61274abff085105971037e6df3f40d3feb0aac317a11498141d91",
+      "bytes": 16006
+    },
+    {
+      "path": "assets/brand/brasea-monograma-mono-claro.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-mono-claro.png",
+      "sha256": "6b54584b71dac0217a7101db54a657f517ca057bbc571bcc1486d550120a30f1",
+      "bytes": 21125
+    },
+    {
+      "path": "assets/brand/brasea-monograma-mono-claro.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-mono-claro.svg",
+      "sha256": "cd598d9c5d34d98daf05c374eaab864bc76474d364164d58b1232e723418fcbc",
+      "bytes": 3046
+    },
+    {
+      "path": "assets/brand/brasea-monograma-mono-escuro.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-mono-escuro.png",
+      "sha256": "b02d6f6afa8e55b92fb122097d2f1e2fdd2f08e540f4e8daa3f88f1abd2178c9",
+      "bytes": 20884
+    },
+    {
+      "path": "assets/brand/brasea-monograma-mono-escuro.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-mono-escuro.svg",
+      "sha256": "8220a68f287d1f448503685c4b9f523809b7cbc8701f8253e47aceb2a4880c3e",
+      "bytes": 3046
+    },
+    {
+      "path": "assets/brand/brasea-monograma-negativo.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-negativo.png",
+      "sha256": "ff4779586ed2e779360384f58bad7874babfeecc4483aac0f714c2595ecd2541",
+      "bytes": 23409
+    },
+    {
+      "path": "assets/brand/brasea-monograma-negativo.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-negativo.svg",
+      "sha256": "5f1289e9c2be9023afae95ea9b13bd8f41c027bad6cd2bc9d154cc3baf0d5625",
+      "bytes": 4294
+    },
+    {
+      "path": "assets/brand/brasea-monograma-principal.png",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-principal.png",
+      "sha256": "a39107e1ee8dd516c093698527da19679543015e5fb3e451318f2970241bef8d",
+      "bytes": 23290
+    },
+    {
+      "path": "assets/brand/brasea-monograma-principal.svg",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "brasea-monograma-principal.svg",
+      "sha256": "bf8a0ffe980cafba384f3927a427659d5537e3f8938f08014909b7c9f81477c4",
+      "bytes": 4294
+    },
+    {
+      "path": "assets/brand/favicon.ico",
+      "source_archive": "BRASEA_Brand_Kit_v1.0.zip",
+      "source_entry": "favicon.ico",
+      "sha256": "8bebff18dbadf89b83d6553c791cf09f5c14ef069f49c61d779a735fd11ed8fe",
+      "bytes": 2946
+    },
+    {
+      "path": "docs/creative/README.md",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "README.md",
+      "sha256": "3f0891c67081ae56dfc21964c3622b4471c05e89c53b1e80b7aa8ed21f56befc",
+      "bytes": 508
+    },
+    {
+      "path": "docs/creative/AGENTS.source.md",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "AGENTS.md",
+      "sha256": "3551be82f869816095e352e883401ea4d053d22dd096f3187b6ad36f4815559a",
+      "bytes": 945
+    },
+    {
+      "path": "assets/creative/tokens/tokens.json",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "tokens/tokens.json",
+      "sha256": "5561ff80d22815fc61c0dcb01d981f43b5870126769d0d35632fda88d99efb7c",
+      "bytes": 706
+    },
+    {
+      "path": "assets/creative/tokens/tokens.css",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "tokens/tokens.css",
+      "sha256": "45851cc27bb30a059b62b4fc9e124cfd3dd41a99d94c1b26fc141623fb62b4cf",
+      "bytes": 702
+    },
+    {
+      "path": "assets/creative/svg/layers.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/layers.svg",
+      "sha256": "221c7a08bae30d25c4bbf90eef368555385432525e4346883b332859fba977b8",
+      "bytes": 402
+    },
+    {
+      "path": "assets/creative/svg/rhythm.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/rhythm.svg",
+      "sha256": "e817ed59c6f620b5da7dfbe383191ca7ce3135db453c16488a2d6776d981c5a8",
+      "bytes": 720
+    },
+    {
+      "path": "assets/creative/svg/signals.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/signals.svg",
+      "sha256": "c579b0859589bada48d30327d2fb52553d19f5c784894b3a619ef33519b319ea",
+      "bytes": 551
+    },
+    {
+      "path": "assets/creative/svg/curves.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/curves.svg",
+      "sha256": "d2861736596be20a3e3528e8945a4c1ab8480ef7a4e79f769be3a4a18cacfdbb",
+      "bytes": 236
+    },
+    {
+      "path": "assets/creative/svg/bloom.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/bloom.svg",
+      "sha256": "eaa7a659e84283b1464fd8bd6ff37fa0c36e3e8a4f4c262fade0a50697726b03",
+      "bytes": 444
+    },
+    {
+      "path": "assets/creative/svg/bloom-mono.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/bloom-mono.svg",
+      "sha256": "f42633b4386216aa696b22eddfa9af3e532448c098bf8b4f1b6935f7e865d5be",
+      "bytes": 444
+    },
+    {
+      "path": "assets/creative/svg/tiles.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/tiles.svg",
+      "sha256": "9eb50330620b836c1558ecf8725d3ed03d424c1aae553b151d0ba104af70fa0e",
+      "bytes": 488
+    },
+    {
+      "path": "assets/creative/svg/bloom-dark.svg",
+      "source_archive": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+      "source_entry": "svg/bloom-dark.svg",
+      "sha256": "3f7c67708a02e4426f00c0dead3e288ba666baa7b604ad864748876d3a0ce339",
+      "bytes": 444
+    },
+    {
+      "path": "docs/design-system/AGENTS.source.md",
+      "source_archive": "BRASEA_Design_System_Kit_v1.0.zip",
+      "source_entry": "AGENTS.md",
+      "sha256": "bff6ab709351c109b63ee018be7f5bf952eda180223cdd9e81c52fd32d3c1115",
+      "bytes": 343
+    },
+    {
+      "path": "docs/design-system/DESIGN-SYSTEM.md",
+      "source_archive": "BRASEA_Design_System_Kit_v1.0.zip",
+      "source_entry": "DESIGN-SYSTEM.md",
+      "sha256": "7b0fafdc6241480fbdf85fee6ab77204f141afb1d04e6c8e8e02c00620e492ea",
+      "bytes": 6715
+    },
+    {
+      "path": "docs/design-system/README.md",
+      "source_archive": "BRASEA_Design_System_Kit_v1.0.zip",
+      "source_entry": "README.md",
+      "sha256": "059c0cf10f2d46e0c110b66b7082f86dac4cd6e9b4cea495d4876ebf9e7c7c7b",
+      "bytes": 248
+    },
+    {
+      "path": "assets/design-system/semantic.light.json",
+      "source_archive": "BRASEA_Design_System_Kit_v1.0.zip",
+      "source_entry": "semantic.light.json",
+      "sha256": "16b72c5fa5f67922240cc438278a83cf354ee161c76a58c13f4fef02a5569b89",
+      "bytes": 283
+    },
+    {
+      "path": "assets/design-system/semantic.dark.json",
+      "source_archive": "BRASEA_Design_System_Kit_v1.0.zip",
+      "source_entry": "semantic.dark.json",
+      "sha256": "d12306867a8c6000631878a81ed09580a60e560fed21bbffd7ca3d7648d873f7",
+      "bytes": 283
+    },
+    {
+      "path": "assets/design-system/primitives.json",
+      "source_archive": "BRASEA_Design_System_Kit_v1.0.zip",
+      "source_entry": "primitives.json",
+      "sha256": "6b2bd64c2c05c79e82bf87046ece00b45756f70412bf9faae1047cdb2fcec4d8",
+      "bytes": 606
+    },
+    {
+      "path": "assets/design-system/components.json",
+      "source_archive": "BRASEA_Design_System_Kit_v1.0.zip",
+      "source_entry": "components.json",
+      "sha256": "7a064f940b9cdcf58ae89af580dfbd6b3c500f951b6b839ef947cc18d630d7bd",
+      "bytes": 381
+    },
+    {
+      "path": "docs/architecture/AGENTS.source.md",
+      "source_archive": "BRASEA_Engineering_Kit_v1.0.zip",
+      "source_entry": "AGENTS.md",
+      "sha256": "078010f3b7f8c736ab0e11efbfa92ee8adcba91b11fb7b8b7e0ec3fc1f84f8d2",
+      "bytes": 630
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "source_archive": "BRASEA_Engineering_Kit_v1.0.zip",
+      "source_entry": "README.md",
+      "sha256": "a14f2d8d2216325fc3bf6cab4bce07dffcb49a7aac755820e3cd2bf4a84f7690",
+      "bytes": 282
+    },
+    {
+      "path": "docs/architecture/ARCHITECTURE.md",
+      "source_archive": "BRASEA_Engineering_Kit_v1.0.zip",
+      "source_entry": "ARCHITECTURE.md",
+      "sha256": "8da4fe3e77cb4a9305dc75d84545dff1a7099b0f2e5c3ee9e9e7ba26ffbe4533",
+      "bytes": 6754
+    },
+    {
+      "path": "docs/architecture/CONTRACTS-DRAFT.md",
+      "source_archive": "BRASEA_Engineering_Kit_v1.0.zip",
+      "source_entry": "CONTRACTS-DRAFT.md",
+      "sha256": "bca242c9af2b4cfe937e525f0bf7b08d59933b722dc3f12617f59d8c0118f216",
+      "bytes": 1817
+    },
+    {
+      "path": "docs/architecture/ADRS.md",
+      "source_archive": "BRASEA_Engineering_Kit_v1.0.zip",
+      "source_entry": "ADRS.md",
+      "sha256": "2dee0a34af5c1290744ee48e49979385d0db1831c6b7f45c814fdcc395dfe77e",
+      "bytes": 6226
+    },
+    {
+      "path": "docs/architecture/DIAGRAMS.md",
+      "source_archive": "BRASEA_Engineering_Kit_v1.0.zip",
+      "source_entry": "DIAGRAMS.md",
+      "sha256": "3885ac80ee29046f8ed2d4d144e26e2cc91d97d0cc19921554c76a97fb55e7af",
+      "bytes": 955
+    },
+    {
+      "path": "docs/starter/AGENTS.source.md",
+      "source_archive": "BRASEA_Starter.zip",
+      "source_entry": "brasea/AGENTS.md",
+      "sha256": "691c3f9953f4b96d7c4c85081134e966f5fe3dc922722ef9730ff8d92eeff5d1",
+      "bytes": 1111
+    },
+    {
+      "path": "docs/starter/README.md",
+      "source_archive": "BRASEA_Starter.zip",
+      "source_entry": "brasea/README.md",
+      "sha256": "566416387bbc473374950d2c4cd17a8c681901d43ee6637091ef26a06a2aa36b",
+      "bytes": 1486
+    }
+  ],
+  "scope": "Documentation and unchanged original assets only. Starter source, tests, scripts and workflows stay inside the original ZIP; not activated or executed."
+}

@@ -1,27 +1,11 @@
 [
   {
-    "name": "BRASEA_Starter.zip",
-    "library_file_id": "libfile_c401a6d81e6081918424e27d3a7e2af4",
-    "file_id": "file_0000000038c0820e8c0deea61877a192",
-    "version": null,
-    "size_bytes": 396360,
-    "status": "identified-not-imported"
-  },
-  {
-    "name": "BRASEA_Engineering_Kit_v1.0.zip",
-    "library_file_id": "libfile_dd4650364de48191880c96aaf68b2d7f",
-    "file_id": "file_000000009d84820e995eb177e8d76ec3",
-    "version": null,
-    "size_bytes": 8886,
-    "status": "identified-not-imported"
-  },
-  {
     "name": "BRASEA_Software_Architecture_Bible_v1.0.md",
     "library_file_id": "libfile_fa48573c910c8191bc5b3227c68c1a19",
     "file_id": "file_00000000a934820eb1942f37bd431ecc",
     "version": null,
     "size_bytes": 6754,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
   },
   {
     "name": "BRASEA_Software_Architecture_Bible_v1.0.docx",
@@ -29,15 +13,7 @@
     "file_id": "file_00000000b5c4820e91d2286dbd7e49bf",
     "version": null,
     "size_bytes": 41274,
-    "status": "identified-not-imported"
-  },
-  {
-    "name": "BRASEA_Design_System_Kit_v1.0.zip",
-    "library_file_id": "libfile_759a81f297c08191881d0f27988d7015",
-    "file_id": "file_000000009638820ebcb5a1cce62ceabe",
-    "version": "1",
-    "size_bytes": 5285,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
   },
   {
     "name": "BRASEA_Design_System_Bible_v1.0.md",
@@ -45,7 +21,7 @@
     "file_id": "file_00000000d920820eac168dfb05759812",
     "version": "1",
     "size_bytes": 6715,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
   },
   {
     "name": "BRASEA_Design_System_Bible_v1.0.docx",
@@ -53,7 +29,7 @@
     "file_id": "file_00000000bde0820e914c4d34b041a2f9",
     "version": "1",
     "size_bytes": 41226,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
   },
   {
     "name": "BRASEA_UX_Blueprint_v1.0.md",
@@ -61,7 +37,7 @@
     "file_id": "file_00000000295c820e9ecca23ccf5c1dcf",
     "version": "1",
     "size_bytes": 8144,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
   },
   {
     "name": "BRASEA_UX_Blueprint_v1.0.docx",
@@ -69,15 +45,7 @@
     "file_id": "file_000000005f50820eb0d60e5af7690320",
     "version": null,
     "size_bytes": 42152,
-    "status": "identified-not-imported"
-  },
-  {
-    "name": "BRASEA_Creative_Assets_Kit_v1.0.zip",
-    "library_file_id": "libfile_960e731bcfb08191a6da675e8a35530e",
-    "file_id": "file_000000007024820e9556b27e94737224",
-    "version": "1",
-    "size_bytes": 4288,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
   },
   {
     "name": "BRASEA_Creative_Bible_v1.0.docx",
@@ -85,15 +53,7 @@
     "file_id": "file_0000000027cc820e8a9d78d021ca824f",
     "version": null,
     "size_bytes": 169058,
-    "status": "identified-not-imported"
-  },
-  {
-    "name": "BRASEA_Brand_Kit_v1.0.zip",
-    "library_file_id": "libfile_98b9563df55081919c967f8fadef4c40",
-    "file_id": "file_00000000606c820e8378438c786cdd94",
-    "version": "1",
-    "size_bytes": 388759,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
   },
   {
     "name": "BRASEA_Brand_Bible_v1.0.docx",
@@ -101,6 +61,76 @@
     "file_id": "file_000000000da4820ea57a4321f8a1fe1c",
     "version": null,
     "size_bytes": 41976,
-    "status": "identified-not-imported"
+    "status": "text-recovered-original-not-imported"
+  },
+  {
+    "name": "BRASEA_Brand_Kit_v1.0.zip",
+    "repository_path": "docs/source-packages/BRASEA_Brand_Kit_v1.0.zip",
+    "bytes": 388759,
+    "sha256": "c39420d1dffc155b3ad89b1aa3446fd98fc22a972fe69ad54c1ec8b140a86c19",
+    "crc": "passed",
+    "entry_count": 23,
+    "status": "imported",
+    "source": "user-supplied ZIP",
+    "original_file_name": "BRASEA_Brand_Kit_v1.0.zip",
+    "library_file_id": "libfile_03b431b8db088191afcc579a105ed20c",
+    "file_id": "file_000000009988820ea87dea90c03e7888",
+    "version": 0
+  },
+  {
+    "name": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+    "repository_path": "docs/source-packages/BRASEA_Creative_Assets_Kit_v1.0.zip",
+    "bytes": 4288,
+    "sha256": "7ce34e796882e016745f602138e3e4a632d5854b6b47a13773c0b275a056ba60",
+    "crc": "passed",
+    "entry_count": 12,
+    "status": "imported",
+    "source": "user-supplied ZIP",
+    "original_file_name": "BRASEA_Creative_Assets_Kit_v1.0.zip",
+    "library_file_id": "libfile_c046cdf07a3881919c41796d0eead9f5",
+    "file_id": "file_0000000092ec820e9b581b5c7c42e8f4",
+    "version": 0
+  },
+  {
+    "name": "BRASEA_Design_System_Kit_v1.0.zip",
+    "repository_path": "docs/source-packages/BRASEA_Design_System_Kit_v1.0.zip",
+    "bytes": 5285,
+    "sha256": "bef560f1cd5a52eadf77c4cb5ae20287013edff33c673ea491caa545e7ecb660",
+    "crc": "passed",
+    "entry_count": 7,
+    "status": "imported",
+    "source": "user-supplied ZIP",
+    "original_file_name": "BRASEA_Design_System_Kit_v1.0.zip",
+    "library_file_id": "libfile_9c53993cfe3481918e0fa0b5fe6cb5e0",
+    "file_id": "file_00000000be88820e8bd29666d1de7f6b",
+    "version": 0
+  },
+  {
+    "name": "BRASEA_Engineering_Kit_v1.0.zip",
+    "repository_path": "docs/source-packages/BRASEA_Engineering_Kit_v1.0.zip",
+    "bytes": 8886,
+    "sha256": "3d1e6a4b95cd8d8906ab131c9b7070e8b76b4f1c89fcfbf6a5cbb091f2a1153a",
+    "crc": "passed",
+    "entry_count": 6,
+    "status": "imported",
+    "source": "user-supplied ZIP",
+    "original_file_name": "BRASEA_Engineering_Kit_v1.0(1).zip",
+    "library_file_id": "libfile_d958590be90c8191a7e68c7809e04155",
+    "file_id": "file_00000000afe4820eafb095b58694243a",
+    "version": 0
+  },
+  {
+    "name": "BRASEA_Starter.zip",
+    "repository_path": "docs/source-packages/BRASEA_Starter.zip",
+    "bytes": 396360,
+    "sha256": "f42ebd85dcd45c7de6cc351cc42b819630a3f91ab3eadf5dac3d2e7a2e696037",
+    "crc": "passed",
+    "entry_count": 47,
+    "status": "imported",
+    "source": "user-supplied ZIP",
+    "original_file_name": "BRASEA_Starter.zip",
+    "library_file_id": "libfile_d177471c271881919d986925c30be0cf",
+    "file_id": "file_000000007400820ebccc284428cb22b4",
+    "version": 0
   }
 ]
