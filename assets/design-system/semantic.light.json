@@ -1,0 +1,14 @@
+{
+  "canvas": "#FAF7F1",
+  "surface": "#FFFFFF",
+  "elevated": "#F6E9D3",
+  "border": "#E5DED4",
+  "text": "#242321",
+  "muted": "#75604B",
+  "primary": "#A92E23",
+  "onPrimary": "#FFFFFF",
+  "success": "#39734B",
+  "warning": "#9A5B16",
+  "danger": "#B42332",
+  "info": "#356D83"
+}

@@ -1,0 +1,46 @@
+{
+  "brand": {
+    "brasa": "#A92E23",
+    "terracota": "#E46C42",
+    "creme": "#F6E9D3",
+    "carvao": "#242321"
+  },
+  "spacingPx": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    80,
+    96
+  ],
+  "radiusPx": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "full": 9999
+  },
+  "typography": {
+    "family": "Plus Jakarta Sans",
+    "sizePx": {
+      "display": 54,
+      "h1": 36,
+      "h2": 28,
+      "h3": 22,
+      "body": 16,
+      "caption": 12
+    }
+  },
+  "motionMs": {
+    "feedback": 120,
+    "short": 200,
+    "panel": 320
+  }
+}

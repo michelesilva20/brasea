@@ -1,0 +1,19 @@
+{
+  "button": {
+    "background": "{semantic.primary}",
+    "text": "{semantic.onPrimary}",
+    "radius": "{primitive.radiusPx.sm}",
+    "heightPx": 40
+  },
+  "card": {
+    "background": "{semantic.surface}",
+    "radius": "{primitive.radiusPx.md}"
+  },
+  "dialog": {
+    "radius": "{primitive.radiusPx.lg}"
+  },
+  "touch": {
+    "posHeightPx": 48,
+    "kitchenHeightPx": 56
+  }
+}
