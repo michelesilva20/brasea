@@ -1,13 +1,16 @@
 # Documentação BRASEA
 
-| Referência | Uso |
-| --- | --- |
-| reference/BRASEA_Software_Architecture_Bible_v1.0.md | DEC-052–060, arquitetura vigente |
-| reference/BRASEA_Design_System_Bible_v1.0.md | DEC-044–050, identidade e componentes |
-| reference/BRASEA_UX_Blueprint_v1.0.md | DEC-035–042, fluxos e experiências |
-| reference/BRASEA_Creative_Bible_v1.0.extracted.md | Texto extraído do DOCX, sem imagens |
-| reference/BRASEA_Brand_Bible_v1.0.extracted.md | Referência histórica; propostas visuais superadas |
-| governance/source-inventory.json | Arquivos originais identificados, versões e estado de incorporação |
+## Pacotes e referências originais
 
-Os Markdown foram recuperados pela leitura textual, não por comparação dos bytes originais. As extrações DOCX não substituem os documentos diagramados. Starter e kits ZIP ainda não foram transferidos. Nenhum asset foi redesenhado. Product Bible, PRD e Decision Log integral continuam pendentes de localização.
+- source-packages/: cinco ZIPs originais íntegros, preservados para consulta.
+- architecture/: seis documentos do Engineering Kit; AGENTS.source.md é referência histórica.
+- design-system/: documentação original do Design System Kit; JSONs em assets/design-system/.
+- creative/: orientações originais do Creative Kit; SVGs e tokens em assets/creative/.
+- starter/: README e instruções originais do Starter, preservadas como referências.
+- reference/: Bíblias de arquitetura, design e UX recuperadas anteriormente em texto; marca e criação como extrações DOCX sem imagens.
+- governance/package-import.json: integridade, inventário completo dos ZIPs e mapeamento dos 50 arquivos extraídos.
+- governance/source-inventory.json: identidades e estado de incorporação das fontes.
 
+As instruções atuais da proprietária e o AGENTS.md da raiz prevalecem. Arquivos AGENTS.source.md não autorizam iniciar código. O Starter contém exemplo Java, teste, script e workflow: permanecem exclusivamente no ZIP, sem ativação ou execução. Documentos antigos que dizem “aguardando homologação” foram preservados sem edição editorial.
+
+O Starter confirma DEC-062 — Governed Hybrid Intelligence e DEC-063 — Governed Specialist Agents; DEC-064 está pendente conforme seu README. Os ZIPs não incluem o PRD, Product Bible ou o registro integral DEC-001–063, nem as especificações detalhadas de IA. Não preencher essas lacunas por inferência.
