@@ -1,0 +1,6 @@
+BRASEA — Brand Kit v1.0 | DEC-027
+Vetorização por contornos da última prancha aprovada (raster). Não é o vetor original; pequenas diferenças geométricas podem existir.
+SVG contém paths editáveis, sem fontes ou imagens incorporadas. PNG transparente, exceto ícones com fundo.
+Paleta: {'carvao': '#242321', 'terracota': '#E46C42', 'creme': '#F6E9D3', 'brasa': '#A92E23'}
+Principal: sobre creme ou fundo claro. Negativo: sobre carvão. Monocromáticos: aplicações de uma cor. Preserve proporções; não distorça.
+Tipografia complementar e regras de área de proteção ainda não homologadas.
