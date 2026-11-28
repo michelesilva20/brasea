@@ -1,0 +1,10 @@
+---
+description: Testes e qualidade
+globs: **/test/**,**/*.test.*,**/*.spec.*
+alwaysApply: false
+---
+
+# Testes
+- Testes reais cobrindo invariantes: reserva atômica, consumo único, cancelamento, isolamento organização/unidade, idempotência.
+- Integração (Testcontainers), arquitetura (ArchUnit), contratos, E2E (Playwright), regressão visual e acessibilidade.
+- Relatar apenas resultados executados, com comando e saída.

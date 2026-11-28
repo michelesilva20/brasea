@@ -26,3 +26,9 @@ Plus Jakarta Sans. Brasa #A92E23, Terracota #E46C42, Creme #F6E9D3, Carv√£o #242
 ## Trabalho e verifica√ß√£o
 Use branches e mudan√ßas revis√°veis ap√≥s funda√ß√£o. A miss√£o BRASEA-IMP-001 autorizou commits e publica√ß√£o iniciais. N√£o realizar deploy em produ√ß√£o nem contratar servi√ßos. N√£o alegar funcionalidade, integra√ß√£o, seguran√ßa ou CI validada sem execu√ß√£o e evid√™ncias. Atualize CURRENT_STATE.md com bloqueios e pr√≥ximo passo. Rode scripts/verify-foundation.ps1 e builds dos servi√ßos alterados. A funda√ß√£o n√£o implementa fluxos de neg√≥cio.
 
+
+## Estrutura do monorepo e regras por domÌnio
+Estrutura-alvo (diretÛrios criados somente quando necess·rios): apps/{web,landing}, services/{gateway,identity-service,operations-service,production-service,analytics-service,bloom-service}, packages/{ui,design-tokens,brand-assets,api-client}, contracts/{openapi,events,schemas}, infra/*, docs/*. Hoje existem apenas documentaÁ„o, assets e configuraÁ„o. Regras detalhadas e carregadas por contexto em `.cursor/rules/` (00ñ11); elas referenciam este arquivo e n„o o substituem.
+Backend: Java 25, Spring, Maven por serviÁo, hexagonal. Frontend: React/TypeScript/Vite/pnpm, por feature. Testes: somente resultados executados. Git: branches `feat|fix|docs|chore|refactor|test/`, Conventional Commits, sem force push, sem commit na main, push/merge sÛ com autorizaÁ„o.
+InÌcio de miss„o: ler AGENTS.md, PROJECT_CONTEXT.md, CURRENT_STATE.md, regra do Cursor aplic·vel, docs relevantes e `git status`. Encerramento: revisar diff, verificar, atualizar CURRENT_STATE.md/ROADMAP.md, checar segredos.
+Nota: `scripts/verify-foundation.ps1` citado acima n„o existe no repositÛrio atual (removido com o bootstrap); n„o alegar sua execuÁ„o.

@@ -1,0 +1,10 @@
+---
+description: Contexto mínimo da BRASEA e escopo vigente
+alwaysApply: true
+---
+
+# BRASEA — contexto
+BRASEA (EMILABS) é um Food Service Operating System AI-native. Fonte compartilhada: `AGENTS.md`; contexto: `PROJECT_CONTEXT.md`; estado real: `CURRENT_STATE.md`; plano: `ROADMAP.md`; índice: `docs/README.md`.
+- Escopo vigente: fundação/organização. Sem código de negócio, scaffolds ou deploy até instrução explícita da proprietária.
+- Decisões homologadas (DEC-052–063) não são reabertas. DEC-064 está pendente.
+- Responda em Português do Brasil. Não invente conteúdo de documentos não recuperados (PRD, Product Bible, 63 decisões, detalhe da fase AI).

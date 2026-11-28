@@ -1,0 +1,11 @@
+---
+description: Design System, tokens e temas
+globs: packages/ui/**,packages/design-tokens/**,assets/design-system/**,docs/design-system/**
+alwaysApply: false
+---
+
+# Design System
+- Tokens em três níveis: primitive, semantic, component. Fonte oficial: `assets/design-system/*.json` e `assets/creative/tokens/`.
+- Não sobrescrever tokens homologados; confrontar referências claro/escuro com os JSON oficiais antes de usar.
+- Tipografia: Plus Jakarta Sans. Expressões: Immersive (landing), Balanced (Workspace/Management/Bloom), Functional (POS/Kitchen).
+- Estados, densidade, foco visível e contraste obrigatórios.

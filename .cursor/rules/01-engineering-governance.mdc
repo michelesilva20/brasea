@@ -1,0 +1,11 @@
+---
+description: Governança de execução, precedência e critérios de aceitação
+alwaysApply: true
+---
+
+# Governança
+- Precedência: instruções atuais da proprietária > decisões homologadas > docs oficiais > ADRs > specs > contexto > código > rascunhos > sugestões do agente.
+- Início de missão: ler AGENTS.md, PROJECT_CONTEXT.md, CURRENT_STATE.md, esta regra específica e os docs relevantes; inspecionar o Git.
+- Fim de missão: revisar diff, rodar verificações aplicáveis, registrar resultados reais, atualizar CURRENT_STATE.md/ROADMAP.md, checar ausência de segredos.
+- Proibido declarar funcionalidade, teste, CI ou segurança validados sem execução e evidência.
+- Mudanças estratégicas, criativas, arquiteturais, comerciais ou de segurança são escaladas à proprietária.

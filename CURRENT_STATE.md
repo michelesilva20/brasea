@@ -12,3 +12,10 @@
 - Local: C:\projetos\dev\brasea-engineering-os. Pasta C:\projetos\dev\brasea sem permiss√£o de escrita. Publica√ß√£o pelo navegador autenticado; commit/push no terminal bloqueados por permiss√µes e rede.
 
 A verifica√ß√£o realizada trata de integridade, invent√°rio e preserva√ß√£o documental. N√£o representa build, teste de aplica√ß√£o ou homologa√ß√£o de produ√ß√£o. O desenvolvimento permanece parado.
+
+## AtualizaÁ„o BRASEA-ENG-001 (28/11/2026)
+- Branch: chore/engineering-foundation (base main 8ff0bd7). Sem push/merge.
+- Adicionados: `.cursor/rules/` (12 regras), `.cursorignore`, `packages/brand-assets/README.md`, extens„o do AGENTS.md, incrementos no ROADMAP, relatÛrio em docs/engineering/reports/.
+- CÛdigo de aplicaÁ„o: nenhum. Testes: nenhum existente nem executado.
+- Ambiente: Maven ausente (bloqueia futuras missıes backend); demais ferramentas disponÌveis.
+- PrÛxima miss„o: BRASEA-CRE-001 (ChatGPT).

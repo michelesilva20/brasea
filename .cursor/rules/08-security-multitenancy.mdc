@@ -1,0 +1,10 @@
+---
+description: Segurança e multi-tenancy
+alwaysApply: false
+---
+
+# Segurança
+- Negar por padrão; privilégio mínimo. Tenant = organização; unidade validada no servidor.
+- Keycloak + OIDC/PKCE via BFF; sem endpoint próprio que receba senha.
+- RLS como defesa adicional, nunca única. Auditoria de operações sensíveis.
+- Nunca versionar segredos ou dados reais; usar `.env.example` sem valores.

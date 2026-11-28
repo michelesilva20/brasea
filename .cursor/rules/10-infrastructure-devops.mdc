@@ -1,0 +1,10 @@
+---
+description: Infraestrutura e DevOps
+globs: infra/**,.github/**
+alwaysApply: false
+---
+
+# Infra
+- Produção: VPS Linux tradicional, Nginx, systemd (DEC-060). Docker/Compose somente em desenvolvimento e testes.
+- GitHub Actions para CI; observabilidade OpenTelemetry/Prometheus/Grafana/Loki/Tempo.
+- Backups e rollback documentados. Sem deploy ou contratação sem autorização.

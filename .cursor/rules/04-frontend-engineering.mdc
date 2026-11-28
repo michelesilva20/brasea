@@ -1,0 +1,12 @@
+---
+description: Engenharia frontend React/TypeScript
+globs: apps/**,packages/**
+alwaysApply: false
+---
+
+# Frontend
+- React, TypeScript, Vite, pnpm workspaces; organização por feature (Modular Experience Architecture, DEC-059).
+- Estado remoto: TanStack Query; local: Zustand; formulários: React Hook Form + Zod; contratos via packages/api-client.
+- Sessão pelo BFF: sem tokens no navegador; cookies seguros e CSRF.
+- Responsivo, acessível (WCAG 2.2 AA), respeitar movimento reduzido.
+- Não implementar telas antes de missão e mockup homologado.
