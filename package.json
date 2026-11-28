@@ -1,0 +1,10 @@
+{
+  "name": "brasea",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "verify:foundation": "powershell -NoProfile -File scripts/verify-foundation.ps1"
+  }
+}
+

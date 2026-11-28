@@ -1,0 +1,23 @@
+# BRASEA — Engineering OS
+
+## Missão permanente
+Execute engenharia a partir das decisões homologadas; não reinicie a concepção. Leia PROJECT_CONTEXT.md, CURRENT_STATE.md, ROADMAP.md e docs/README.md ao iniciar trabalho.
+
+## Fontes e precedência
+Instruções atuais da proprietária prevalecem. Preserve os documentos em docs/reference; trechos antigos sobre tecnologias ou identidade já substituídos por decisões posteriores não reabrem escolhas. Arquitetura: DEC-052–060. Design: DEC-044–050. O registro integral de 63 decisões, Product Bible, PRD e detalhamento da fase AI não foram recuperados nesta implantação: não invente seu conteúdo. Opções D da estratégia AI e ecossistema Bloom foram informadas como escolhidas, sem especificação recuperada.
+
+## Arquitetura
+Cinco serviços independentes: identity, operations, production, analytics, bloom; um gateway-bff. Maven por serviço; pnpm workspaces para JavaScript. Domain, application, ports e adapters por contexto. Não criar compartilhamento de entidades ou consultas entre bancos. Operations mantém pedidos, catálogo, receitas e estoque no mesmo limite transacional.
+
+## Invariantes
+Negar acesso por padrão. Tenant=organização, contexto de unidade validado no servidor. Reserva atômica de todos os ingredientes; consumo ao autorizar início; cancelar antes libera, após consumo não repõe automaticamente. Outbox/Inbox e consumidores idempotentes. Preço e versão da receita preservados no pedido. Nenhuma confirmação offline. IA indisponível não bloqueia a operação essencial.
+
+## Segurança e IA
+BFF/OIDC com PKCE; tokens no servidor, cookies seguros e CSRF. Não implementar endpoint próprio que receba senha do Keycloak. RLS como defesa adicional. Nunca versionar segredos ou dados reais. Bloom L0–L3: observar, analisar, recomendar e preparar proposta para aprovação humana; sem compras autônomas, SQL livre ou HTML executável. Evidências, isolamento de RAG e autorização de ferramentas obrigatórios.
+
+## Identidade
+Plus Jakarta Sans. Brasa #A92E23, Terracota #E46C42, Creme #F6E9D3, Carvão #242321. Aplicar logos originais, nunca redesenhar. Bloom tem quatro pétalas. Expressões Immersive, Balanced e Functional conforme contexto. Movimento reduzido e meta WCAG 2.2 AA. Kits ainda pendentes de importação: não gerar substitutos.
+
+## Trabalho e verificação
+Use branches e mudanças revisáveis após fundação. A missão BRASEA-IMP-001 autorizou commits e publicação iniciais. Não realizar deploy em produção nem contratar serviços. Não alegar funcionalidade, integração, segurança ou CI validada sem execução e evidências. Atualize CURRENT_STATE.md com bloqueios e próximo passo. Rode scripts/verify-foundation.ps1 e builds dos serviços alterados. A fundação não implementa fluxos de negócio.
+
