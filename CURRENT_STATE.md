@@ -1,16 +1,15 @@
-# Estado atual — BRASEA-IMP-001
+# Estado atual — BRASEA
 
-28/11/2026. Fundação em execução; não declarar missão concluída integralmente.
+28/11/2026. Escopo corrigido pela proprietária: somente repositório; não iniciar desenvolvimento de código até nova autorização explícita.
 
-- Repositório criado pelo navegador: https://github.com/michelesilva20/brasea. Privacidade confirmada nas configurações antes de qualquer envio de arquivo. Na criação, a seleção Private não persistiu e o repositório vazio foi criado público; visibilidade corrigida imediatamente.
-- Checkout local: C:\\projetos\\dev\\brasea-engineering-os. Pasta solicitada C:\\projetos\\dev\\brasea: acesso negado.
-- Referências recuperadas: arquitetura, design e UX em Markdown; marca e criação como extrações de DOCX sem imagens. Conteúdo do Starter não foi recuperado.
-- Monorepo de fundação: seis projetos Maven independentes e configuração pnpm para apps/packages. Bootstrap não implementa regras de negócio nem integra infraestrutura.
-- Inventário registra Starter e kits originais. Transferência automatizada falhou por DNS; link nativo e transferência via navegador também foram bloqueados. ZIPs e assets ainda não incorporados.
-- Product Bible, PRD original, Decision Log integral e detalhes AI DEC-061–063 não recuperados. As 63 decisões são informadas pela proprietária, não reconstruídas aqui.
-- GitHub CLI reporta credencial inválida; terminal sem resolução DNS para github.com. Conector GitHub retorna 404 para o repositório privado. Publicação será tentada pela sessão autenticada do navegador.
-- Docker daemon indisponível. Nenhum serviço de infraestrutura iniciado.
-- ChatGPT: projeto atual indicado como BRASEA — Engineering OS nas instruções recebidas; organização de arquivos/conversas na interface ainda não verificada.
+- Repositório privado criado: https://github.com/michelesilva20/brasea.
+- Primeiro commit publicado: fac9a40f819ef29f7f59c7fc6b845de2c2f68682.
+- Documentação de arquitetura, design e UX recuperada como texto Markdown. Marca e criação recuperadas como extrações DOCX sem imagens. Inventário das fontes em docs/governance.
+- Código de bootstrap e scripts iniciados além do escopo foram retirados da branch main e do diretório local. Permanecem recuperáveis no histórico Git; não houve aplicação funcional, merge ou deploy.
+- Apps, packages, assets e infra contêm apenas README de organização. Manifestos de workspace são configuração inicial e não contêm dependências de aplicação.
+- Starter e kits ZIP foram identificados, mas a transferência dos bytes foi bloqueada. Assets originais ainda não incorporados. Nenhum asset foi redesenhado.
+- Product Bible, PRD e Decision Log integral não foram recuperados.
+- Local autorizado: C:\projetos\dev\brasea-engineering-os. Pasta C:\projetos\dev\brasea sem permissão de escrita.
+- Publicação feita no navegador autenticado. Push pelo terminal indisponível por credencial inválida e falha de DNS.
 
-Próximo passo: verificar build local, publicar os arquivos acessíveis e incorporar originais quando a transferência estiver disponível. Atualizar este estado somente com evidências de execução.
-
+O desenvolvimento permanece parado. Não retomar automaticamente a implementação a partir do roadmap.

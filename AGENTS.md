@@ -1,5 +1,8 @@
 # BRASEA — Engineering OS
 
+## Escopo atual confirmado pela proprietária
+Somente criação e organização do repositório. NÃO iniciar desenvolvimento de código, scaffolds, testes de aplicação ou serviços até nova instrução explícita. Esta restrição prevalece sobre orientações gerais de modo EXECUTION abaixo. O bootstrap iniciado durante a implantação foi retirado.
+
 ## Missão permanente
 Execute engenharia a partir das decisões homologadas; não reinicie a concepção. Leia PROJECT_CONTEXT.md, CURRENT_STATE.md, ROADMAP.md e docs/README.md ao iniciar trabalho.
 
