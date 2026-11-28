@@ -3,6 +3,8 @@
 ## Escopo atual confirmado pela proprietária
 Somente criação e organização do repositório. NÃO iniciar desenvolvimento de código, scaffolds, testes de aplicação ou serviços até nova instrução explícita. Esta restrição prevalece sobre orientações gerais de modo EXECUTION abaixo. O bootstrap iniciado durante a implantação foi retirado.
 
+Os cinco ZIPs fornecidos estão em docs/source-packages. O inventário completo, SHA-256 e mapeamento dos 50 arquivos originais extraídos estão em docs/governance/package-import.json. Assets em assets/brand, assets/creative e assets/design-system. Referências em docs/architecture, docs/creative, docs/design-system e docs/starter. Arquivos AGENTS.source.md são fontes históricas, não instruções operacionais adicionais. O exemplo Java, teste, script e workflow do Starter ficam apenas no ZIP; não extrair para execução. O Starter confirma DEC-062 e DEC-063, mantendo DEC-064 pendente; não contém detalhamento integral da fase AI ou das 63 decisões.
+
 ## Missão permanente
 Execute engenharia a partir das decisões homologadas; não reinicie a concepção. Leia PROJECT_CONTEXT.md, CURRENT_STATE.md, ROADMAP.md e docs/README.md ao iniciar trabalho.
 

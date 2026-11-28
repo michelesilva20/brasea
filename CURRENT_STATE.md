@@ -1,15 +1,14 @@
 # Estado atual — BRASEA
 
-28/11/2026. Escopo corrigido pela proprietária: somente repositório; não iniciar desenvolvimento de código até nova autorização explícita.
+28/11/2026. Escopo da proprietária: organizar o repositório e compreender os ZIPs. Não iniciar desenvolvimento até nova autorização explícita.
 
-- Repositório privado criado: https://github.com/michelesilva20/brasea.
-- Primeiro commit publicado: fac9a40f819ef29f7f59c7fc6b845de2c2f68682.
-- Documentação de arquitetura, design e UX recuperada como texto Markdown. Marca e criação recuperadas como extrações DOCX sem imagens. Inventário das fontes em docs/governance.
-- Código de bootstrap e scripts iniciados além do escopo foram retirados da branch main e do diretório local. Permanecem recuperáveis no histórico Git; não houve aplicação funcional, merge ou deploy.
-- Apps, packages, assets e infra contêm apenas README de organização. Manifestos de workspace são configuração inicial e não contêm dependências de aplicação.
-- Starter e kits ZIP foram identificados, mas a transferência dos bytes foi bloqueada. Assets originais ainda não incorporados. Nenhum asset foi redesenhado.
-- Product Bible, PRD e Decision Log integral não foram recuperados.
-- Local autorizado: C:\projetos\dev\brasea-engineering-os. Pasta C:\projetos\dev\brasea sem permissão de escrita.
-- Publicação feita no navegador autenticado. Push pelo terminal indisponível por credencial inválida e falha de DNS.
+- Repositório privado: https://github.com/michelesilva20/brasea.
+- Primeiro commit: fac9a40f819ef29f7f59c7fc6b845de2c2f68682.
+- Cinco ZIPs originais importados: Starter, Engineering, Brand, Creative Assets e Design System. Integridade CRC conferida e SHA-256 registrado em docs/governance/package-import.json.
+- 50 arquivos originais de documentação e assets extraídos e organizados sem alteração dos bytes. Logos, monogramas, ícones, Bloom, grafismos e tokens preservados.
+- Starter contém um exemplo Java, teste, script e workflow. Permanecem somente dentro do ZIP original, sem ativação ou execução. Nenhum novo código de aplicação foi desenvolvido nesta importação.
+- Bootstrap e scripts iniciados além do escopo na etapa anterior foram retirados da main e do diretório local; permanecem recuperáveis no histórico Git. Sem merge ou deploy.
+- README do Starter confirma DEC-062/063 e registra DEC-064 como pendente. PRD, Product Bible, Decision Log completo e detalhamento da arquitetura AI não constam dos ZIPs.
+- Local: C:\projetos\dev\brasea-engineering-os. Pasta C:\projetos\dev\brasea sem permissão de escrita. Publicação pelo navegador autenticado; commit/push no terminal bloqueados por permissões e rede.
 
-O desenvolvimento permanece parado. Não retomar automaticamente a implementação a partir do roadmap.
+A verificação realizada trata de integridade, inventário e preservação documental. Não representa build, teste de aplicação ou homologação de produção. O desenvolvimento permanece parado.
