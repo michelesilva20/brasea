@@ -5,6 +5,7 @@ alwaysApply: false
 ---
 
 # Testes
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.
 - Testes reais cobrindo invariantes: reserva atômica, consumo único, cancelamento, isolamento organização/unidade, idempotência.
 - Integração (Testcontainers), arquitetura (ArchUnit), contratos, E2E (Playwright), regressão visual e acessibilidade.
 - Relatar apenas resultados executados, com comando e saída.

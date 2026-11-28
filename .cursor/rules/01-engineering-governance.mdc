@@ -4,8 +4,9 @@ alwaysApply: true
 ---
 
 # Governança
+- Fonte compartilhada: `AGENTS.md`. Estas regras detalham o domínio; não contradizem nem substituem aquele arquivo.
 - Precedência: instruções atuais da proprietária > decisões homologadas > docs oficiais > ADRs > specs > contexto > código > rascunhos > sugestões do agente.
 - Início de missão: ler AGENTS.md, PROJECT_CONTEXT.md, CURRENT_STATE.md, esta regra específica e os docs relevantes; inspecionar o Git.
-- Fim de missão: revisar diff, rodar verificações aplicáveis, registrar resultados reais, atualizar CURRENT_STATE.md/ROADMAP.md, checar ausência de segredos.
+- Fim de missão: revisar diff, executar `scripts/verify-foundation.ps1` e demais verificações aplicáveis, registrar resultados reais, atualizar CURRENT_STATE.md/ROADMAP.md, checar ausência de segredos.
 - Proibido declarar funcionalidade, teste, CI ou segurança validados sem execução e evidência.
 - Mudanças estratégicas, criativas, arquiteturais, comerciais ou de segurança são escaladas à proprietária.

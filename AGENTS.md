@@ -1,34 +1,76 @@
 # BRASEA — Engineering OS
 
-## Escopo atual confirmado pela proprietária
-Somente criação e organização do repositório. NÃO iniciar desenvolvimento de código, scaffolds, testes de aplicação ou serviços até nova instrução explícita. Esta restrição prevalece sobre orientações gerais de modo EXECUTION abaixo. O bootstrap iniciado durante a implantação foi retirado.
+## Identidade
+BRASEA (EMILABS) é um Food Service Operating System AI-native, com posicionamento The Modern Table. Não é um CRUD genérico nem um chatbot isolado.
 
-Os cinco ZIPs fornecidos estão em docs/source-packages. O inventário completo, SHA-256 e mapeamento dos 50 arquivos originais extraídos estão em docs/governance/package-import.json. Assets em assets/brand, assets/creative e assets/design-system. Referências em docs/architecture, docs/creative, docs/design-system e docs/starter. Arquivos AGENTS.source.md são fontes históricas, não instruções operacionais adicionais. O exemplo Java, teste, script e workflow do Starter ficam apenas no ZIP; não extrair para execução. O Starter confirma DEC-062 e DEC-063, mantendo DEC-064 pendente; não contém detalhamento integral da fase AI ou das 63 decisões.
+## Escopo atual confirmado pela proprietária
+Somente criação e organização do repositório. NÃO iniciar desenvolvimento de código, scaffolds, testes de aplicação ou serviços até nova instrução explícita. Esta restrição prevalece sobre orientações gerais de modo EXECUTION. O bootstrap iniciado durante a implantação foi retirado.
+
+Workspace oficial: `C:\projetos\brasea`. Não usar `C:\projetos\dev\brasea` nem `C:\projetos\dev\brasea-engineering-os`.
+
+Os cinco ZIPs fornecidos estão em `docs/source-packages`. O inventário completo, SHA-256 e mapeamento dos 50 arquivos originais extraídos estão em `docs/governance/package-import.json`. Assets em `assets/brand`, `assets/creative` e `assets/design-system`. Referências em `docs/architecture`, `docs/creative`, `docs/design-system` e `docs/starter`. Arquivos `AGENTS.source.md` são fontes históricas, não instruções operacionais adicionais. O exemplo Java, teste, script e workflow do Starter ficam apenas no ZIP; não extrair para execução. O Starter confirma DEC-062 e DEC-063, mantendo DEC-064 pendente; não contém detalhamento integral da fase AI ou das 63 decisões.
 
 ## Missão permanente
-Execute engenharia a partir das decisões homologadas; não reinicie a concepção. Leia PROJECT_CONTEXT.md, CURRENT_STATE.md, ROADMAP.md e docs/README.md ao iniciar trabalho.
+Execute engenharia a partir das decisões homologadas; não reinicie a concepção. Leia `PROJECT_CONTEXT.md`, `CURRENT_STATE.md`, `ROADMAP.md` e `docs/README.md` ao iniciar trabalho.
 
-## Fontes e precedência
-Instruções atuais da proprietária prevalecem. Preserve os documentos em docs/reference; trechos antigos sobre tecnologias ou identidade já substituídos por decisões posteriores não reabrem escolhas. Arquitetura: DEC-052–060. Design: DEC-044–050. O registro integral de 63 decisões, Product Bible, PRD e detalhamento da fase AI não foram recuperados nesta implantação: não invente seu conteúdo. Opções D da estratégia AI e ecossistema Bloom foram informadas como escolhidas, sem especificação recuperada.
+## Hierarquia das fontes
+1. Instruções atuais da proprietária.
+2. Decisões homologadas.
+3. Documentos oficiais.
+4. ADRs.
+5. Especificações aprovadas.
+6. Contexto permanente (`PROJECT_CONTEXT.md`).
+7. Implementação existente.
+8. Rascunhos.
+9. Sugestões do agente.
+
+Preserve os documentos em `docs/reference`. Trechos antigos sobre tecnologias ou identidade já substituídos por decisões posteriores não reabrem escolhas. Arquitetura: DEC-052–060. Design: DEC-044–050. Inteligência: DEC-062–063. DEC-064 está pendente.
+
+## Documentos obrigatórios e lacunas
+Obrigatórios neste repositório: `AGENTS.md`, `PROJECT_CONTEXT.md`, `CURRENT_STATE.md`, `ROADMAP.md`, `docs/README.md`, Bíblias e kits em `docs/reference`, `docs/architecture`, `docs/design-system`, `docs/creative`, `docs/starter`.
+
+Ainda não recuperados: Product Bible, PRD, registro integral das 63 decisões, detalhamento da fase AI e originais DOCX de algumas bíblias (há extrações de texto). Não invente esse conteúdo. Opções D da estratégia AI e do ecossistema Bloom foram informadas como escolhidas, sem especificação recuperada.
 
 ## Arquitetura
 Cinco serviços independentes: identity, operations, production, analytics, bloom; um gateway-bff. Maven por serviço; pnpm workspaces para JavaScript. Domain, application, ports e adapters por contexto. Não criar compartilhamento de entidades ou consultas entre bancos. Operations mantém pedidos, catálogo, receitas e estoque no mesmo limite transacional.
 
-## Invariantes
-Negar acesso por padrão. Tenant=organização, contexto de unidade validado no servidor. Reserva atômica de todos os ingredientes; consumo ao autorizar início; cancelar antes libera, após consumo não repõe automaticamente. Outbox/Inbox e consumidores idempotentes. Preço e versão da receita preservados no pedido. Nenhuma confirmação offline. IA indisponível não bloqueia a operação essencial.
+## Regras backend
+Java 25 LTS, Spring, Maven por serviço, hexagonal. Versões concretas de Spring Boot, Cloud e AI só com evidência da documentação oficial. Transações no limite do caso de uso; valores monetários em decimal. Maven é dependência futura de missões backend, não requisito da fundação.
 
-## Segurança e IA
-BFF/OIDC com PKCE; tokens no servidor, cookies seguros e CSRF. Não implementar endpoint próprio que receba senha do Keycloak. RLS como defesa adicional. Nunca versionar segredos ou dados reais. Bloom L0–L3: observar, analisar, recomendar e preparar proposta para aprovação humana; sem compras autônomas, SQL livre ou HTML executável. Evidências, isolamento de RAG e autorização de ferramentas obrigatórios.
+## Regras frontend
+React, TypeScript, Vite, pnpm, organização por feature (DEC-059). Estado remoto: TanStack Query; local: Zustand; formulários: React Hook Form + Zod. Sessão pelo BFF: sem tokens no navegador. Não implementar telas antes de missão e mockup homologado.
 
-## Identidade
-Plus Jakarta Sans. Brasa #A92E23, Terracota #E46C42, Creme #F6E9D3, Carvão #242321. Aplicar logos originais, nunca redesenhar. Bloom tem quatro pétalas. Expressões Immersive, Balanced e Functional conforme contexto. Movimento reduzido e meta WCAG 2.2 AA. Kits ainda pendentes de importação: não gerar substitutos.
+## Segurança e multi-tenancy
+Negar acesso por padrão. Tenant = organização; contexto de unidade validado no servidor. BFF/OIDC com PKCE; tokens no servidor, cookies seguros e CSRF. Não implementar endpoint próprio que receba senha do Keycloak. RLS como defesa adicional. Nunca versionar segredos ou dados reais.
 
-## Trabalho e verificação
-Use branches e mudanças revisáveis após fundação. A missão BRASEA-IMP-001 autorizou commits e publicação iniciais. Não realizar deploy em produção nem contratar serviços. Não alegar funcionalidade, integração, segurança ou CI validada sem execução e evidências. Atualize CURRENT_STATE.md com bloqueios e próximo passo. Rode scripts/verify-foundation.ps1 e builds dos serviços alterados. A fundação não implementa fluxos de negócio.
+## Inteligência artificial
+Bloom L0–L3: observar, analisar, recomendar e preparar proposta para aprovação humana. Sem compras autônomas, SQL livre ou HTML executável. Evidências, isolamento de RAG e autorização de ferramentas obrigatórios. IA indisponível não bloqueia a operação essencial. Sem provedores ou modelos definitivos enquanto DEC-064 estiver pendente.
 
+## Invariantes operacionais
+Reserva atômica de todos os ingredientes; consumo ao autorizar início; cancelar antes libera, após consumo não repõe automaticamente. Outbox/Inbox e consumidores idempotentes. Preço e versão da receita preservados no pedido. Nenhuma confirmação offline.
 
-## Estrutura do monorepo e regras por dom�nio
-Estrutura-alvo (diret�rios criados somente quando necess�rios): apps/{web,landing}, services/{gateway,identity-service,operations-service,production-service,analytics-service,bloom-service}, packages/{ui,design-tokens,brand-assets,api-client}, contracts/{openapi,events,schemas}, infra/*, docs/*. Hoje existem apenas documenta��o, assets e configura��o. Regras detalhadas e carregadas por contexto em `.cursor/rules/` (00�11); elas referenciam este arquivo e n�o o substituem.
-Backend: Java 25, Spring, Maven por servi�o, hexagonal. Frontend: React/TypeScript/Vite/pnpm, por feature. Testes: somente resultados executados. Git: branches `feat|fix|docs|chore|refactor|test/`, Conventional Commits, sem force push, sem commit na main, push/merge s� com autoriza��o.
-In�cio de miss�o: ler AGENTS.md, PROJECT_CONTEXT.md, CURRENT_STATE.md, regra do Cursor aplic�vel, docs relevantes e `git status`. Encerramento: revisar diff, verificar, atualizar CURRENT_STATE.md/ROADMAP.md, checar segredos.
-Nota: `scripts/verify-foundation.ps1` citado acima n�o existe no reposit�rio atual (removido com o bootstrap); n�o alegar sua execu��o.
+## Direção criativa e tokens
+Plus Jakarta Sans. Paleta institucional (marca): Brasa `#A92E23`, Terracota `#E46C42`, Creme `#F6E9D3`, Carvão `#242321`. Aplicar logos originais, nunca redesenhar. Bloom tem quatro pétalas. Expressões Immersive, Balanced e Functional conforme contexto. Movimento reduzido e meta WCAG 2.2 AA. Não gerar substitutos de assets.
+
+Tokens de marca não se confundem com tokens semânticos da aplicação:
+- Carvão `#242321` permanece cor institucional e token de superfície escura.
+- `#191817` é o canvas escuro semântico da aplicação (`assets/design-system/semantic.dark.json`).
+- Não sobrescrever os JSON oficiais dos kits. Fonte: `assets/design-system/*.json` e `assets/creative/tokens/`.
+
+## Estrutura do monorepo
+Estrutura-alvo (diretórios criados somente quando necessários): `apps/{web,landing}`, `services/{gateway,identity-service,operations-service,production-service,analytics-service,bloom-service}`, `packages/{ui,design-tokens,brand-assets,api-client}`, `contracts/{openapi,events,schemas}`, `infra/*`, `docs/*`. Hoje existem documentação, assets e configuração. Regras detalhadas em `.cursor/rules/` (00–11); elas referenciam este arquivo e não o substituem.
+
+## Convenções Git
+Branches `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/`. Conventional Commits. Sem force push, sem commit direto na main, push/merge só com autorização.
+
+## Política de testes
+Relatar somente resultados executados, com comando e evidência. A fundação não implementa fluxos de negócio.
+
+## Restrições de publicação
+Não realizar deploy em produção nem contratar serviços. Não alegar funcionalidade, integração, segurança ou CI validadas sem execução e evidências.
+
+## Início de missão
+Ler `AGENTS.md`, `PROJECT_CONTEXT.md`, `CURRENT_STATE.md`, a regra do Cursor aplicável, os docs relevantes e `git status`.
+
+## Encerramento de missão
+Revisar o diff, executar `scripts/verify-foundation.ps1` e demais verificações aplicáveis, registrar resultados reais, atualizar `CURRENT_STATE.md`/`ROADMAP.md`, checar ausência de segredos. Builds de serviços só quando o serviço existir e a missão autorizar desenvolvimento.

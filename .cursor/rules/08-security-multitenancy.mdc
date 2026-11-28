@@ -4,6 +4,7 @@ alwaysApply: false
 ---
 
 # Segurança
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.
 - Negar por padrão; privilégio mínimo. Tenant = organização; unidade validada no servidor.
 - Keycloak + OIDC/PKCE via BFF; sem endpoint próprio que receba senha.
 - RLS como defesa adicional, nunca única. Auditoria de operações sensíveis.

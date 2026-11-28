@@ -9,7 +9,19 @@ Os arquivos originais permanecem em `assets/` (preservados byte a byte; mapeamen
 | Ícones de app / favicon | `assets/brand/brasea-app-icon.svg`, `brasea-icon-{32,180,192,512}.png`, `favicon.ico` | SVG, PNG, ICO | — |
 | Bloom (claro, escuro, mono) | `assets/creative/svg/bloom*.svg` | SVG | Quatro pétalas |
 | Grafismos | `assets/creative/svg/{curves,layers,rhythm,signals,tiles}.svg` | SVG | — |
-| Tokens | `assets/creative/tokens/`, `assets/design-system/*.json` | JSON, CSS | Candidatos; não validados quanto a acessibilidade |
+| Tokens | `assets/creative/tokens/`, `assets/design-system/*.json` | JSON, CSS | Candidatos; não validados quanto a acessibilidade. Marca ≠ semântico: ver abaixo. |
+
+## Tokens de marca e tokens semânticos
+
+A paleta institucional não foi alterada. Os JSON oficiais dos kits permanecem intactos.
+
+| Papel | Valor | Onde |
+| --- | --- | --- |
+| Marca — Carvão (institucional) | `#242321` | Paleta BRASEA; `--brand-charcoal` em `assets/creative/tokens/tokens.css` |
+| Semântico — superfície escura | `#242321` | `assets/design-system/semantic.dark.json` → `surface` |
+| Semântico — canvas escuro da aplicação | `#191817` | `assets/design-system/semantic.dark.json` → `canvas` |
+
+`assets/creative/tokens/tokens.json` marca `dark.background` como `#242321` com status `proposed implementation tokens`. Isso é token de marca/proposta criativa, não o canvas semântico da aplicação. Na implementação futura de temas, usar canvas `#191817` e superfície `#242321`.
 
 ## Faltantes (não gerar substitutos)
 Logo alternativo/horizontal distinto, versões transparentes explicitamente rotuladas, fontes (Plus Jakarta Sans não está no repositório; confirmar licença OFL antes de incluir), ilustrações, fotografias, ícones de interface, motion assets, versões vetoriais nativas (originais de design).

@@ -14,18 +14,18 @@ NÃ£o hÃ¡ datas de entrega confirmadas. A aprovaÃ§Ã£o documental nÃ£o homologa pr
 
 
 ## Incrementos de entrega (BRASEA-ENG-001)
-| # | Incremento | Responsável | Dependências | Status real |
+| # | Incremento | ResponsÃ¡vel | DependÃªncias | Status real |
 |---|---|---|---|---|
-| 1 | Engineering Foundation (ENG-001) | Cursor | — | Concluída com limitações (ver relatório) |
-| 2 | Authentication Creative Direction (CRE-001) | ChatGPT | 1 | Não iniciada |
-| 3 | Frontend & Design System Foundation (ENG-002) | Cursor | 2 | Não iniciada |
-| 4 | Authentication Experience (ENG-003) | Cursor | 2, 3 | Não iniciada |
-| 5 | Identity Integration (ENG-004) | Cursor | 4; Maven instalado | Não iniciada |
-| 6 | Intelligent Workspace (CRE-002/ENG-005) | ChatGPT/Cursor | 5 | Não iniciada |
-| 7 | Management Platform | Cursor | 6 | Não iniciada |
-| 8 | POS & Kitchen | Cursor | 7 | Não iniciada |
-| 9 | Bloom Intelligence | Cursor | 8; DEC-064 | Não iniciada |
-| 10 | Landing Page | ChatGPT/Cursor | 3 | Não iniciada |
-| 11 | Quality & Launch | Cursor | 1–10 | Não iniciada |
-| 12 | Portfolio Experience | ChatGPT/Cursor | 11 | Não iniciada |
-Objetivo, escopo e critério de conclusão de cada incremento serão definidos na missão correspondente. Ordem refinável por dependências técnicas.
+| 1 | Engineering Foundation (ENG-001) | Cursor | â€” | ConcluÃ­da com limitaÃ§Ãµes; encerramento ENG-001-FIX aplicado |
+| 2 | Authentication Creative Direction (CRE-001) | ChatGPT | 1 | NÃ£o iniciada |
+| 3 | Frontend & Design System Foundation (ENG-002) | Cursor | 2 | NÃ£o iniciada |
+| 4 | Authentication Experience (ENG-003) | Cursor | 2, 3 | NÃ£o iniciada |
+| 5 | Identity Integration (ENG-004) | Cursor | 4; Maven instalado | NÃ£o iniciada |
+| 6 | Intelligent Workspace (CRE-002/ENG-005) | ChatGPT/Cursor | 5 | NÃ£o iniciada |
+| 7 | Management Platform | Cursor | 6 | NÃ£o iniciada |
+| 8 | POS & Kitchen | Cursor | 7 | NÃ£o iniciada |
+| 9 | Bloom Intelligence | Cursor | 8; DEC-064 | NÃ£o iniciada |
+| 10 | Landing Page | ChatGPT/Cursor | 3 | NÃ£o iniciada |
+| 11 | Quality & Launch | Cursor | 1â€“10 | NÃ£o iniciada |
+| 12 | Portfolio Experience | ChatGPT/Cursor | 11 | NÃ£o iniciada |
+Objetivo, escopo e critÃ©rio de conclusÃ£o de cada incremento serÃ£o definidos na missÃ£o correspondente. Ordem refinÃ¡vel por dependÃªncias tÃ©cnicas.

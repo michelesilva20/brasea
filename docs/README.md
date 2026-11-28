@@ -13,4 +13,18 @@
 
 As instruções atuais da proprietária e o AGENTS.md da raiz prevalecem. Arquivos AGENTS.source.md não autorizam iniciar código. O Starter contém exemplo Java, teste, script e workflow: permanecem exclusivamente no ZIP, sem ativação ou execução. Documentos antigos que dizem “aguardando homologação” foram preservados sem edição editorial.
 
-O Starter confirma DEC-062 — Governed Hybrid Intelligence e DEC-063 — Governed Specialist Agents; DEC-064 está pendente conforme seu README. Os ZIPs não incluem o PRD, Product Bible ou o registro integral DEC-001–063, nem as especificações detalhadas de IA. Não preencher essas lacunas por inferência.
+O Starter confirma DEC-062 — Governed Hybrid Intelligence e DEC-063 — Governed Specialist Agents; DEC-064 está pendente conforme seu README.
+
+## Documentos oficiais ainda não recuperados
+
+Não inventar conteúdo para preencher estas lacunas:
+
+| Documento | Status |
+| --- | --- |
+| Product Bible | Ausente dos ZIPs e deste checkout |
+| Product Requirements Document (PRD) | Ausente |
+| Escopo do MVP em documento próprio | Ausente; resumo em `PROJECT_CONTEXT.md` |
+| Registro integral das 63 decisões (DEC-001–063) | Ausente; DEC-052–063 constam de fontes de arquitetura/Starter |
+| Detalhamento da fase AI / DEC-064 | Ausente; DEC-064 pendente |
+| Originais DOCX de Brand Bible e Creative Bible | Não importados; há extração de texto em `docs/reference/` |
+| Originais DOCX de Architecture, Design System e UX Bibles | Status `text-recovered-original-not-imported` em `docs/governance/source-inventory.json` |

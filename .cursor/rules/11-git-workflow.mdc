@@ -4,6 +4,7 @@ alwaysApply: false
 ---
 
 # Git
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.
 - Branches feat/ fix/ docs/ chore/ refactor/ test/; Conventional Commits. Nunca commitar na main diretamente.
 - Sem force push, reset --hard, clean -fd ou reescrita de histórico. Preservar alterações locais.
 - Revisar o diff antes do commit. Push e merge só com autorização específica.

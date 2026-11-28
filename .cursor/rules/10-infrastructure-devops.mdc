@@ -5,6 +5,7 @@ alwaysApply: false
 ---
 
 # Infra
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.
 - Produção: VPS Linux tradicional, Nginx, systemd (DEC-060). Docker/Compose somente em desenvolvimento e testes.
 - GitHub Actions para CI; observabilidade OpenTelemetry/Prometheus/Grafana/Loki/Tempo.
 - Backups e rollback documentados. Sem deploy ou contratação sem autorização.

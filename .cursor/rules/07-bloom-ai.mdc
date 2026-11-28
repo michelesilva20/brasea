@@ -5,6 +5,7 @@ alwaysApply: false
 ---
 
 # Bloom (DEC-062/063; DEC-064 pendente)
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.
 - Orquestrador + especialistas BA-001..006, inicialmente no mesmo serviço. Autonomia L0–L3; L4/L5 fora do MVP.
 - Ferramentas autorizadas no backend, por organização e unidade; sem SQL livre, HTML executável ou compras autônomas.
 - Respostas separam evidência, estimativa e incerteza; propostas exigem aprovação humana.
