@@ -1,0 +1,3 @@
+# BRASEA — Engineering governance
+
+Leia ARCHITECTURE.md, ADRS.md e CONTRACTS-DRAFT.md, além do PRD, UX Blueprint e Design System homologados. Preserve DEC-052–060. Não use Docker Compose em produção como requisito: VPS tradicional, systemd e artefatos versionados. Antes de alterar contratos, registre proposta e obtenha aprovação. Trabalhe em branches pequenas, com testes e evidências. Não faça merge/deploy sem aprovação. Não exponha secrets ou dados reais. Valide BOMs e versões por build. Priorize a fatia vertical operacional. Não declare implementação ou testes concluídos sem execução verificável.
