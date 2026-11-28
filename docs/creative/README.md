@@ -1,0 +1,2 @@
+# BRASEA Creative Assets Kit v1.0
+Complement to the existing Brand Kit, not a replacement. SVGs contain editable vector geometry. Includes six graphic concepts and two additional Bloom variants, CSS/JSON starter tokens and agent guidelines. The six graphics are included based on the previous default selection and the user's instruction to proceed; final explicit graphic selection remains to be confirmed. Auxiliary colors and motion timings are implementation proposals. No font binaries are distributed.
