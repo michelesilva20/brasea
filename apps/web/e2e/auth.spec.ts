@@ -1,0 +1,334 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+/**
+ * Cenários mínimos da missão ENG-002 (somente interface). Nenhum cenário valida autenticação
+ * funcional: não existe backend, sessão ou envio de e-mail.
+ */
+
+const LOGIN = '/login'
+
+async function openLogin(page: Page, path = LOGIN) {
+  await page.goto(path)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+}
+
+/** Registra todas as requisições que saem da página. */
+function trackRequests(page: Page) {
+  const requests: { url: string; method: string; body: string | null }[] = []
+  page.on('request', (request) => {
+    requests.push({ url: request.url(), method: request.method(), body: request.postData() })
+  })
+  return requests
+}
+
+test.describe('Login', () => {
+  test('1. acessa a tela de login (/ redireciona para /login)', async ({ page }) => {
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Bom ter você aqui.' })).toBeVisible()
+    await expect(page).toHaveTitle(/BRASEA/)
+  })
+
+  test('2. renderiza a marca oficial (logo PNG/SVG do kit, sem redesenho)', async ({ page }) => {
+    await openLogin(page)
+    const logo = page.getByRole('img', { name: 'BRASEA' }).first()
+    await expect(logo).toBeVisible()
+    const loaded = await logo.evaluate(
+      (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+    )
+    expect(loaded).toBe(true)
+    await expect(logo).toHaveAttribute('data-logo-variant', 'monoClaro')
+    await expect(page.getByText('The Food Service OS')).toBeVisible()
+  })
+
+  test('3. exibe os campos, rótulos e ações', async ({ page }) => {
+    await openLogin(page)
+    await expect(page.getByLabel('E-mail profissional')).toHaveAttribute(
+      'placeholder',
+      'voce@empresa.com',
+    )
+    await expect(page.getByLabel(/^Senha/)).toHaveAttribute('placeholder', 'Sua senha')
+    await expect(page.getByRole('link', { name: 'Esqueci minha senha' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Acessar meu espaço' })).toBeVisible()
+    await expect(page.getByText('Seu espaço de trabalho BRASEA.')).toBeVisible()
+  })
+
+  test('4. formulário vazio exibe validações sem enviar nada', async ({ page }) => {
+    const requests = trackRequests(page)
+    await openLogin(page)
+    const before = requests.length
+    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
+    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
+    await expect(page.getByText('Informe sua senha')).toBeVisible()
+    await expect(page.getByLabel('E-mail profissional')).toHaveAttribute('aria-invalid', 'true')
+    expect(requests.slice(before).filter((r) => r.method !== 'GET')).toHaveLength(0)
+  })
+
+  test('5. valida e-mail inválido', async ({ page }) => {
+    await openLogin(page)
+    await page.getByLabel('E-mail profissional').fill('sem-dominio')
+    await page.getByLabel(/^Senha/).fill('x')
+    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
+    await expect(page.getByText('Informe um e-mail válido')).toBeVisible()
+  })
+
+  test('6. alterna a visibilidade da senha', async ({ page }) => {
+    await openLogin(page)
+    const password = page.getByLabel(/^Senha/)
+    await expect(password).toHaveAttribute('type', 'password')
+    await page.getByRole('button', { name: 'Mostrar senha' }).click()
+    await expect(password).toHaveAttribute('type', 'text')
+    await page.getByRole('button', { name: 'Ocultar senha' }).click()
+    await expect(password).toHaveAttribute('type', 'password')
+  })
+
+  test('7. alterna o tema claro/escuro', async ({ page }) => {
+    await openLogin(page)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.getByTestId('theme-toggle').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await page.getByTestId('theme-toggle').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  })
+
+  test('8. recarrega e mantém o tema (apenas preferência visual no localStorage)', async ({
+    page,
+  }) => {
+    await openLogin(page)
+    await page.getByTestId('theme-toggle').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    const storage = await page.evaluate(() => ({ ...window.localStorage }))
+    expect(storage).toEqual({ 'brasea.theme': 'dark' })
+  })
+
+  test('8b. o tema é aplicado antes da primeira pintura (sem flash)', async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: 'light' })
+    await context.addInitScript(() => window.localStorage.setItem('brasea.theme', 'dark'))
+    const page = await context.newPage()
+    await page.goto(LOGIN, { waitUntil: 'commit' })
+    await page.waitForFunction(() => document.documentElement.dataset['theme'] !== undefined)
+    expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe('dark')
+    await context.close()
+  })
+
+  test('11. navegação por teclado: ordem lógica e foco visível', async ({ page }) => {
+    await openLogin(page)
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Ir para o formulário' })).toBeFocused()
+    const order = ['Pausar animação', 'Ativar tema escuro', 'E-mail profissional', 'Senha']
+    for (const name of order) {
+      await page.keyboard.press('Tab')
+      const focused = page.locator(':focus')
+      const label =
+        (await focused.getAttribute('aria-label')) ??
+        (await focused.evaluate((el) => (el.textContent ?? '').trim())) ??
+        ''
+      if (name === 'E-mail profissional' || name === 'Senha') {
+        await expect(page.getByLabel(new RegExp('^' + name))).toBeFocused()
+      } else {
+        expect(label).toContain(name)
+      }
+    }
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Mostrar senha' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Esqueci minha senha' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    const submit = page.getByRole('button', { name: 'Acessar meu espaço' })
+    await expect(submit).toBeFocused()
+    const outline = await submit.evaluate((el) => getComputedStyle(el).outlineStyle)
+    expect(outline).not.toBe('none')
+  })
+
+  test('11b. envio por teclado (Enter) dispara a validação', async ({ page }) => {
+    await openLogin(page)
+    await page.getByLabel('E-mail profissional').focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
+  })
+
+  test('pausa e retoma a animação do painel editorial', async ({ page }) => {
+    await openLogin(page)
+    const panel = page.getByRole('complementary', { name: 'Apresentação da BRASEA' })
+    await expect(panel).toHaveAttribute('data-motion', 'running')
+    await panel.getByRole('button', { name: /Pausar animação/ }).click()
+    await expect(panel).toHaveAttribute('data-motion', 'paused')
+    const state = await page
+      .locator('.ed-loop')
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationPlayState)
+    expect(state).toBe('paused')
+    await panel.getByRole('button', { name: /Retomar animação/ }).click()
+    await expect(panel).toHaveAttribute('data-motion', 'running')
+  })
+})
+
+test.describe('Recuperação de acesso', () => {
+  test('9 e 10. navega para a recuperação e retorna ao login', async ({ page }) => {
+    await openLogin(page)
+    await page.getByRole('link', { name: 'Esqueci minha senha' }).click()
+    await expect(page).toHaveURL(/\/forgot-password$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Recupere seu acesso.' }),
+    ).toBeVisible()
+    await expect(page.getByText('Informe o e-mail vinculado à sua conta BRASEA.')).toBeVisible()
+    await page.getByRole('link', { name: 'Voltar ao login' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Bom ter você aqui.' })).toBeVisible()
+  })
+
+  test('valida e informa indisponibilidade sem simular envio', async ({ page }) => {
+    const requests = trackRequests(page)
+    await openLogin(page, '/forgot-password')
+    const before = requests.length
+    await page.getByRole('button', { name: 'Recuperar acesso' }).click()
+    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
+    await page.getByLabel('E-mail profissional').fill('voce@empresa.com')
+    await page.getByRole('button', { name: 'Recuperar acesso' }).click()
+    await expect(page.getByText('Recuperação indisponível no momento')).toBeVisible()
+    await expect(page.getByText(/Nenhum e-mail foi enviado/)).toBeVisible()
+    expect(requests.slice(before).filter((r) => r.method !== 'GET')).toHaveLength(0)
+  })
+})
+
+test.describe('Rotas', () => {
+  test('rota inexistente mostra 404 simples', async ({ page }) => {
+    await page.goto('/nao-existe')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByTestId('login-form')).toHaveCount(0)
+  })
+})
+
+test.describe('Responsividade (12 e 13)', () => {
+  const viewports = [
+    [1920, 1080],
+    [1440, 900],
+    [1366, 768],
+    [1024, 768],
+    [768, 1024],
+    [390, 844],
+    [375, 667],
+    [320, 640],
+  ] as const
+
+  for (const path of ['/login', '/forgot-password']) {
+    for (const [width, height] of viewports) {
+      test(`${path} em ${width}x${height} sem rolagem horizontal`, async ({ browser }) => {
+        const context = await browser.newContext({ viewport: { width, height } })
+        const page = await context.newPage()
+        await openLogin(page, path)
+        await page.waitForTimeout(1600)
+        const overflow = await page.evaluate(() => ({
+          doc: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          body: document.body.scrollWidth - document.documentElement.clientWidth,
+        }))
+        expect(overflow.doc).toBeLessThanOrEqual(0)
+        expect(overflow.body).toBeLessThanOrEqual(0)
+        const submit = page.getByRole('button', { name: /Acessar meu espaço|Recuperar acesso/ })
+        await expect(submit).toBeVisible()
+        const box = await submit.boundingBox()
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+        await context.close()
+      })
+    }
+  }
+})
+
+test.describe('Movimento reduzido (14)', () => {
+  test('desativa animações contínuas e a coreografia de entrada', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await openLogin(page)
+    const states = await page
+      .locator('.ed-loop')
+      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).animationName))
+    expect(states.length).toBeGreaterThan(0)
+    for (const name of states) expect(name).toBe('none')
+    // O conteúdo funcional fica visível imediatamente.
+    await expect(page.getByLabel('E-mail profissional')).toBeVisible()
+    const opacity = await page
+      .getByRole('button', { name: 'Acessar meu espaço' })
+      .evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).opacity)
+    expect(Number(opacity)).toBe(1)
+    await context.close()
+  })
+})
+
+test.describe('Privacidade das credenciais (15)', () => {
+  test('nenhuma credencial é enviada, persistida ou registrada', async ({ page }) => {
+    const requests = trackRequests(page)
+    const consoleMessages: string[] = []
+    page.on('console', (message) => consoleMessages.push(message.text()))
+    await openLogin(page)
+
+    const email = 'teste.sintetico@example.com'
+    const secret = 'SenhaSintetica#123'
+    await page.getByLabel('E-mail profissional').fill(email)
+    await page.getByLabel(/^Senha/).fill(secret)
+    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
+    await expect(page.getByText('Integração de acesso em preparação')).toBeVisible()
+    await page.waitForTimeout(500)
+
+    const origin = new URL(page.url()).origin
+    const external = requests.filter((r) => !r.url.startsWith(origin) && !r.url.startsWith('data:'))
+    expect(external, 'requisições para origens externas').toEqual([])
+
+    const writes = requests.filter((r) => r.method !== 'GET' && r.method !== 'HEAD')
+    expect(writes, 'requisições com corpo').toEqual([])
+    for (const r of requests) {
+      expect(r.url).not.toContain(secret)
+      expect(r.url).not.toContain(encodeURIComponent(email))
+      expect(r.body ?? '').not.toContain(secret)
+    }
+
+    expect(page.url()).not.toContain(secret)
+    expect(page.url()).not.toContain('email=')
+    const stored = await page.evaluate(() =>
+      JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }),
+    )
+    expect(stored).not.toContain(secret)
+    expect(stored).not.toContain(email)
+    expect(await page.evaluate(() => document.cookie)).toBe('')
+    expect(consoleMessages.join('\n')).not.toContain(secret)
+    await expect(page.getByLabel(/^Senha/)).toHaveValue('')
+  })
+})
+
+test.describe('Acessibilidade automatizada (axe-core)', () => {
+  // Verificação automatizada parcial: não comprova conformidade WCAG completa.
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const path of ['/login', '/forgot-password']) {
+      test(`${path} (${scheme}) sem violações WCAG 2.x A/AA detectáveis`, async ({ browser }) => {
+        const context = await browser.newContext({ colorScheme: scheme })
+        const page = await context.newPage()
+        await openLogin(page, path)
+        await page.waitForTimeout(1800)
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze()
+        expect(
+          results.violations.map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            nodes: v.nodes.map((n) => n.target.join(' ')),
+          })),
+        ).toEqual([])
+        await context.close()
+      })
+    }
+  }
+
+  test('estado de erro de validação sem violações (light)', async ({ page }) => {
+    await openLogin(page)
+    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
+    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
+    await page.waitForTimeout(1800)
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(results.violations.map((v) => v.id)).toEqual([])
+  })
+})
