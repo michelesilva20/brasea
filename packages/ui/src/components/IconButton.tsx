@@ -1,0 +1,42 @@
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { cn } from '../cn.ts'
+
+export interface IconButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'aria-label'
+> {
+  /** Nome acessível obrigatório (o botão não tem texto visível). */
+  label: string
+  icon: ReactNode
+  variant?: 'ghost' | 'outline'
+}
+
+/** Botão compacto somente com ícone. Área de toque mínima de 44 px. */
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  { label, icon, variant = 'ghost', className, type = 'button', ...props },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      aria-label={label}
+      className={cn(
+        'inline-flex size-[var(--brasea-icon-button-size)] shrink-0 items-center justify-center rounded-controls border text-fg',
+        'transition-[background-color,border-color,color,transform] duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)]',
+        'active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+        'disabled:cursor-not-allowed disabled:opacity-[var(--brasea-opacity-disabled)]',
+        variant === 'outline'
+          ? 'border-line-control bg-transparent hover:bg-elevated'
+          : 'border-transparent bg-transparent hover:bg-elevated active:bg-line',
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden="true" className="inline-flex">
+        {icon}
+      </span>
+    </button>
+  )
+})
