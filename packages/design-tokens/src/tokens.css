@@ -1,0 +1,160 @@
+/* GERADO por packages/design-tokens/scripts/generate.ts. Não editar manualmente. */
+/* Fontes: assets/design-system/*.json e assets/creative/tokens/tokens.json (inalterados). */
+
+/* 1. Primitive tokens */
+:root {
+  --brasea-color-brasa: #A92E23;
+  --brasea-color-terracota: #E46C42;
+  --brasea-color-creme: #F6E9D3;
+  --brasea-color-carvao: #242321;
+  --brasea-space-4: 4px;
+  --brasea-space-8: 8px;
+  --brasea-space-12: 12px;
+  --brasea-space-16: 16px;
+  --brasea-space-20: 20px;
+  --brasea-space-24: 24px;
+  --brasea-space-32: 32px;
+  --brasea-space-40: 40px;
+  --brasea-space-48: 48px;
+  --brasea-space-64: 64px;
+  --brasea-space-80: 80px;
+  --brasea-space-96: 96px;
+  --brasea-radius-compact: 4px;
+  --brasea-radius-controls: 8px;
+  --brasea-radius-cards: 12px;
+  --brasea-radius-panels: 16px;
+  --brasea-radius-editorial: 24px;
+  --brasea-radius-full: 9999px;
+  --brasea-font-size-display: 54px;
+  --brasea-font-size-h1: 36px;
+  --brasea-font-size-h2: 28px;
+  --brasea-font-size-h3: 22px;
+  --brasea-font-size-body: 16px;
+  --brasea-font-size-caption: 12px;
+  --brasea-font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  --brasea-font-weight-400: 400;
+  --brasea-font-weight-500: 500;
+  --brasea-font-weight-600: 600;
+  --brasea-font-weight-700: 700;
+  --brasea-font-weight-800: 800;
+  --brasea-duration-feedback: 120ms;
+  --brasea-duration-hover: 180ms;
+  --brasea-duration-short: 200ms;
+  --brasea-duration-theme: 250ms;
+  --brasea-duration-panel: 320ms;
+  --brasea-duration-editorial: 700ms;
+  --brasea-duration-narrative: 1200ms;
+  --brasea-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --brasea-easing-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
+  --brasea-opacity-disabled: 0.55;
+  --brasea-opacity-muted: 0.72;
+  --brasea-opacity-scrim: 0.6;
+  --brasea-z-base: 0;
+  --brasea-z-raised: 10;
+  --brasea-z-overlay: 100;
+  --brasea-z-modal: 200;
+  --brasea-z-toast: 300;
+
+  /* 3. Component tokens (independentes de tema) */
+  --brasea-button-height-md: 40px;
+  --brasea-button-height-lg: 52px;
+  --brasea-input-height: 52px;
+  --brasea-icon-button-size: 44px;
+  --brasea-touch-pos: 48px;
+  --brasea-touch-kitchen: 56px;
+  --brasea-form-max-width: 400px;
+  --brasea-focus-ring-width: 2px;
+  --brasea-focus-ring-offset: 2px;
+}
+
+/* 2. Semantic tokens — tema claro */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --brasea-color-canvas: #FAF7F1;
+  --brasea-color-surface: #FFFFFF;
+  --brasea-color-surface-elevated: #F6E9D3;
+  --brasea-color-border: #E5DED4;
+  --brasea-color-border-control: #8C7B68;
+  --brasea-color-text-primary: #242321;
+  --brasea-color-text-secondary: #75604B;
+  --brasea-color-primary: #A92E23;
+  --brasea-color-primary-hover: color-mix(in srgb, var(--brasea-color-primary) 88%, var(--brasea-color-carvao));
+  --brasea-color-primary-active: color-mix(in srgb, var(--brasea-color-primary) 78%, var(--brasea-color-carvao));
+  --brasea-color-on-primary: #FFFFFF;
+  --brasea-color-focus: #A92E23;
+  --brasea-color-success: #39734B;
+  --brasea-color-warning: #9A5B16;
+  --brasea-color-danger: #B42332;
+  --brasea-color-info: #356D83;
+  --brasea-color-disabled-bg: var(--brasea-color-border);
+  --brasea-color-disabled-text: var(--brasea-color-text-secondary);
+  --brasea-editorial-bg: var(--brasea-color-brasa);
+  --brasea-editorial-fg: var(--brasea-color-creme);
+  --brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);
+  --brasea-editorial-line: var(--brasea-color-creme);
+  --brasea-editorial-accent-a: var(--brasea-color-terracota);
+  --brasea-editorial-accent-b: var(--brasea-color-creme);
+  --brasea-editorial-accent-c: var(--brasea-color-carvao);
+}
+
+/* 2. Semantic tokens — tema escuro (canvas #191817; superfície #242321) */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --brasea-color-canvas: #191817;
+  --brasea-color-surface: #242321;
+  --brasea-color-surface-elevated: #302E2B;
+  --brasea-color-border: #514C46;
+  --brasea-color-border-control: #8A8176;
+  --brasea-color-text-primary: #F6E9D3;
+  --brasea-color-text-secondary: #B8AEA1;
+  --brasea-color-primary: #E46C42;
+  --brasea-color-primary-hover: color-mix(in srgb, var(--brasea-color-primary) 88%, var(--brasea-color-creme));
+  --brasea-color-primary-active: color-mix(in srgb, var(--brasea-color-primary) 78%, var(--brasea-color-creme));
+  --brasea-color-on-primary: #242321;
+  --brasea-color-focus: #E46C42;
+  --brasea-color-success: #A5D6A7;
+  --brasea-color-warning: #FFD09A;
+  --brasea-color-danger: #FFB4B4;
+  --brasea-color-info: #A4D8ED;
+  --brasea-color-disabled-bg: var(--brasea-color-border);
+  --brasea-color-disabled-text: var(--brasea-color-text-secondary);
+  --brasea-editorial-bg: var(--brasea-color-carvao);
+  --brasea-editorial-fg: var(--brasea-color-creme);
+  --brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);
+  --brasea-editorial-line: var(--brasea-color-creme);
+  --brasea-editorial-accent-a: var(--brasea-color-terracota);
+  --brasea-editorial-accent-b: var(--brasea-color-creme);
+  --brasea-editorial-accent-c: var(--brasea-color-brasa);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --brasea-color-canvas: #191817;
+    --brasea-color-surface: #242321;
+    --brasea-color-surface-elevated: #302E2B;
+    --brasea-color-border: #514C46;
+    --brasea-color-border-control: #8A8176;
+    --brasea-color-text-primary: #F6E9D3;
+    --brasea-color-text-secondary: #B8AEA1;
+    --brasea-color-primary: #E46C42;
+    --brasea-color-primary-hover: color-mix(in srgb, var(--brasea-color-primary) 88%, var(--brasea-color-creme));
+    --brasea-color-primary-active: color-mix(in srgb, var(--brasea-color-primary) 78%, var(--brasea-color-creme));
+    --brasea-color-on-primary: #242321;
+    --brasea-color-focus: #E46C42;
+    --brasea-color-success: #A5D6A7;
+    --brasea-color-warning: #FFD09A;
+    --brasea-color-danger: #FFB4B4;
+    --brasea-color-info: #A4D8ED;
+    --brasea-color-disabled-bg: var(--brasea-color-border);
+    --brasea-color-disabled-text: var(--brasea-color-text-secondary);
+    --brasea-editorial-bg: var(--brasea-color-carvao);
+    --brasea-editorial-fg: var(--brasea-color-creme);
+    --brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);
+    --brasea-editorial-line: var(--brasea-color-creme);
+    --brasea-editorial-accent-a: var(--brasea-color-terracota);
+    --brasea-editorial-accent-b: var(--brasea-color-creme);
+    --brasea-editorial-accent-c: var(--brasea-color-brasa);
+  }
+}

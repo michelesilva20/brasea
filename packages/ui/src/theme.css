@@ -1,0 +1,48 @@
+/*
+ * Ponte entre os tokens BRASEA (CSS custom properties) e o Tailwind CSS v4.
+ * Importar DEPOIS de `@import 'tailwindcss'`. Nenhum valor de cor é definido aqui:
+ * tudo referencia `--brasea-*` (fonte: packages/design-tokens).
+ */
+@import '@brasea/design-tokens/tokens.css';
+
+@theme inline {
+  /* Remove a paleta, raios e fontes padrão do Tailwind para evitar deriva da identidade. */
+  --color-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+
+  --color-brasa: var(--brasea-color-brasa);
+  --color-terracota: var(--brasea-color-terracota);
+  --color-creme: var(--brasea-color-creme);
+  --color-carvao: var(--brasea-color-carvao);
+
+  --color-canvas: var(--brasea-color-canvas);
+  --color-surface: var(--brasea-color-surface);
+  --color-elevated: var(--brasea-color-surface-elevated);
+  --color-line: var(--brasea-color-border);
+  --color-line-control: var(--brasea-color-border-control);
+  --color-fg: var(--brasea-color-text-primary);
+  --color-fg-muted: var(--brasea-color-text-secondary);
+  --color-primary: var(--brasea-color-primary);
+  --color-primary-hover: var(--brasea-color-primary-hover);
+  --color-primary-active: var(--brasea-color-primary-active);
+  --color-on-primary: var(--brasea-color-on-primary);
+  --color-focus: var(--brasea-color-focus);
+  --color-success: var(--brasea-color-success);
+  --color-warning: var(--brasea-color-warning);
+  --color-danger: var(--brasea-color-danger);
+  --color-info: var(--brasea-color-info);
+  --color-disabled-bg: var(--brasea-color-disabled-bg);
+  --color-disabled-fg: var(--brasea-color-disabled-text);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-compact: var(--brasea-radius-compact);
+  --radius-controls: var(--brasea-radius-controls);
+  --radius-cards: var(--brasea-radius-cards);
+  --radius-panels: var(--brasea-radius-panels);
+  --radius-editorial: var(--brasea-radius-editorial);
+  --radius-full: var(--brasea-radius-full);
+
+  --font-sans: var(--brasea-font-family);
+}
