@@ -5,6 +5,7 @@ alwaysApply: false
 
 # Git
 - Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.
-- Branches feat/ fix/ docs/ chore/ refactor/ test/; Conventional Commits. Nunca commitar na main diretamente.
-- Sem force push, reset --hard, clean -fd ou reescrita de histórico. Preservar alterações locais.
-- Revisar o diff antes do commit. Push e merge só com autorização específica.
+- Toda missão que altera arquivos: inspecionar o Git, escolher a base que contém o trabalho vigente, criar ou usar a branch autorizada, commitar em incrementos coerentes com Conventional Commits, revisar o diff, checar segredos, atualizar `CURRENT_STATE.md` e o roadmap quando houver avanço, registrar branch e commits no relatório.
+- Prefixos: `feat/`, `fix/`, `refactor/`, `docs/`, `test/`, `chore/`, `ci/`, `release/`.
+- Não commitar na main. Sem force push, reset --hard, clean destrutivo ou reescrita de histórico.
+- Push, merge e deploy só com autorização específica. Não esperar o fim de uma missão longa para o primeiro commit. Não criar commit vazio.

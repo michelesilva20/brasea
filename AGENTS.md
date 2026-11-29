@@ -61,7 +61,9 @@ Tokens de marca não se confundem com tokens semânticos da aplicação:
 Estrutura-alvo (diretórios criados somente quando necessários): `apps/{web,landing}`, `services/{gateway,identity-service,operations-service,production-service,analytics-service,bloom-service}`, `packages/{ui,design-tokens,brand-assets,api-client}`, `contracts/{openapi,events,schemas}`, `infra/*`, `docs/*`. Hoje existem documentação, assets, configuração, `apps/web` e `packages/{ui,design-tokens,brand-assets}` (ENG-002). Regras detalhadas em `.cursor/rules/` (00–11); elas referenciam este arquivo e não o substituem.
 
 ## Convenções Git
-Branches `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/`. Conventional Commits. Sem force push, sem commit direto na main, push/merge só com autorização.
+Branches `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/`, `ci/`, `release/`. Conventional Commits. Sem force push, sem commit direto na main, push/merge só com autorização.
+
+Toda missão que modifica arquivos inspeciona o Git, usa a branch da base que contém o trabalho vigente, commita em incrementos coerentes durante a evolução, revisa o diff, confere a ausência de segredos, atualiza `CURRENT_STATE.md` e o roadmap quando houver avanço, e registra branch e commits no relatório. Não há commit vazio. Push, merge e deploy continuam dependentes de autorização.
 
 ## Política de testes
 Relatar somente resultados executados, com comando e evidência. A fundação não implementa fluxos de negócio.
