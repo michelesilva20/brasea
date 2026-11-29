@@ -139,25 +139,6 @@ export function buildTokens(): BuiltTokens {
     return lines.join('\n')
   }
 
-  const editorialLight = [
-    '--brasea-editorial-bg: var(--brasea-color-brasa);',
-    '--brasea-editorial-fg: var(--brasea-color-creme);',
-    '--brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);',
-    '--brasea-editorial-line: var(--brasea-color-creme);',
-    '--brasea-editorial-accent-a: var(--brasea-color-terracota);',
-    '--brasea-editorial-accent-b: var(--brasea-color-creme);',
-    '--brasea-editorial-accent-c: var(--brasea-color-carvao);',
-  ]
-  const editorialDark = [
-    '--brasea-editorial-bg: var(--brasea-color-carvao);',
-    '--brasea-editorial-fg: var(--brasea-color-creme);',
-    '--brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);',
-    '--brasea-editorial-line: var(--brasea-color-creme);',
-    '--brasea-editorial-accent-a: var(--brasea-color-terracota);',
-    '--brasea-editorial-accent-b: var(--brasea-color-creme);',
-    '--brasea-editorial-accent-c: var(--brasea-color-brasa);',
-  ]
-
   const primitiveLines: string[] = []
   const brandLines = (
     [
@@ -215,12 +196,12 @@ export function buildTokens(): BuiltTokens {
 
   const componentLines = [
     `  --brasea-button-height-md: ${components.button.heightPx}px;`,
-    `  --brasea-button-height-lg: 52px;`, // ENG-002 (autenticação)
-    `  --brasea-input-height: 52px;`, // ENG-002 (autenticação)
+    `  --brasea-button-height-lg: 54px;`, // ENG-002-R01 (autenticação)
+    `  --brasea-input-height: 56px;`, // ENG-002-R01 (autenticação)
     `  --brasea-icon-button-size: 44px;`, // alvo de toque >= 44px
     `  --brasea-touch-pos: ${components.touch.posHeightPx}px;`,
     `  --brasea-touch-kitchen: ${components.touch.kitchenHeightPx}px;`,
-    `  --brasea-form-max-width: 400px;`,
+    `  --brasea-form-max-width: 480px;`, // ENG-002-R01
     `  --brasea-focus-ring-width: 2px;`,
     `  --brasea-focus-ring-offset: 2px;`,
   ]
@@ -254,21 +235,18 @@ export function buildTokens(): BuiltTokens {
     '[data-theme="light"] {',
     '  color-scheme: light;',
     semanticBlock(semanticLight, '  ', LIGHT_MIX),
-    ...editorialLight.map((l) => `  ${l}`),
     '}',
     '',
     '/* 2. Semantic tokens — tema escuro (canvas #191817; superfície #242321) */',
     '[data-theme="dark"] {',
     '  color-scheme: dark;',
     semanticBlock(semanticDark, '  ', DARK_MIX),
-    ...editorialDark.map((l) => `  ${l}`),
     '}',
     '',
     '@media (prefers-color-scheme: dark) {',
     '  :root:not([data-theme]) {',
     '    color-scheme: dark;',
     semanticBlock(semanticDark, '    ', DARK_MIX),
-    ...editorialDark.map((l) => `    ${l}`),
     '  }',
     '}',
     '',

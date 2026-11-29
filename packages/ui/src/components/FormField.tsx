@@ -16,6 +16,8 @@ export interface FormFieldProps {
   helperText?: string
   errorMessage?: string | undefined
   required?: boolean
+  /** Oculta o asterisco visual; a obrigatoriedade continua exposta por `aria-required`. */
+  hideRequiredMarker?: boolean
   /** Exibe o indicador visual "(opcional)" quando o campo não é obrigatório. */
   showOptional?: boolean
   className?: string
@@ -33,6 +35,7 @@ export function FormField({
   helperText,
   errorMessage,
   required,
+  hideRequiredMarker,
   showOptional,
   className,
   children,
@@ -49,7 +52,7 @@ export function FormField({
     <div className={cn('flex flex-col gap-2', className)}>
       <label htmlFor={controlId} className="text-sm font-semibold text-fg">
         {label}
-        {required ? (
+        {required && !hideRequiredMarker ? (
           <span aria-hidden="true" className="ml-1 text-danger">
             *
           </span>

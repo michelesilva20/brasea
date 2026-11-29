@@ -43,7 +43,7 @@ export function ForgotPasswordForm() {
       className="flex flex-col gap-6"
       data-testid="forgot-form"
     >
-      <Reveal delay={0.45}>
+      <Reveal delay={0.475}>
         <Input
           label="E-mail profissional"
           type="email"
@@ -53,6 +53,7 @@ export function ForgotPasswordForm() {
           spellCheck={false}
           placeholder="voce@empresa.com"
           required
+          hideRequiredMarker
           errorMessage={errors.email?.message}
           {...register('email')}
         />
@@ -70,10 +71,10 @@ export function ForgotPasswordForm() {
         ) : null}
       </Reveal>
 
-      <Reveal delay={0.58} className="flex justify-center">
+      <Reveal delay={0.565} className="flex justify-center">
         <Link
           to="/login"
-          className="inline-flex min-h-11 items-center gap-2 rounded-compact text-sm font-semibold text-fg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex min-h-11 items-center gap-2 rounded-compact text-[0.9375rem] font-medium text-fg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeft aria-hidden="true" size={18} />
           Voltar ao login

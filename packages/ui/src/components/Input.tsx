@@ -11,6 +11,8 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   /** Elemento interativo à direita (por exemplo, alternar visibilidade). */
   trailing?: ReactNode
   showOptional?: boolean
+  /** Oculta o asterisco visual (a obrigatoriedade segue em `aria-required`). */
+  hideRequiredMarker?: boolean
   containerClassName?: string
 }
 
@@ -26,6 +28,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     leadingIcon,
     trailing,
     showOptional,
+    hideRequiredMarker,
     containerClassName,
     className,
     id,
@@ -44,18 +47,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       helperText={helperText}
       errorMessage={errorMessage}
       required={required}
+      hideRequiredMarker={hideRequiredMarker}
       showOptional={showOptional}
       className={containerClassName}
     >
       {(control) => (
         <div
           className={cn(
-            'flex min-h-[var(--brasea-input-height)] items-center gap-2 rounded-controls border px-4',
+            'flex min-h-[var(--brasea-input-height)] items-center gap-2 rounded-controls border px-5',
             'transition-[border-color,background-color,box-shadow] duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)] motion-reduce:transition-none',
-            'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
+            'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus',
             invalid
-              ? 'border-danger border-2 bg-surface'
-              : 'border-line-control bg-surface hover:border-fg-muted focus-within:border-focus',
+              ? 'border-danger bg-surface'
+              : 'border-line-control bg-surface hover:border-fg-muted has-[input:focus]:border-focus has-[input:not(:placeholder-shown)]:border-fg-muted',
             readOnly && 'bg-elevated',
             disabled &&
               'cursor-not-allowed border-line bg-disabled-bg opacity-[var(--brasea-opacity-disabled)] hover:border-line',

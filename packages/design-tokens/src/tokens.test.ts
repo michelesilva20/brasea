@@ -65,10 +65,6 @@ export function contrast(a: Rgb, b: Rgb) {
 const color = (theme: 'light' | 'dark', token: string) =>
   resolve(themes[theme][`--brasea-${token}`]!, themes[theme])
 
-/** Mistura `fg` (com opacidade `alpha`) sobre `bg`, como o navegador renderiza. */
-const over = (fg: Rgb, alpha: number, bg: Rgb) =>
-  fg.map((channel, i) => channel * alpha + bg[i]! * (1 - alpha)) as Rgb
-
 describe('tokens: fidelidade aos kits oficiais', () => {
   it('mantém as cores institucionais da marca', () => {
     expect(brand).toMatchObject({
@@ -147,13 +143,6 @@ describe('contraste WCAG 2.2 (cálculo local sobre os tokens)', () => {
         expect(
           contrast(color(theme, `color-${fg}`), color(theme, `color-${bg}`)),
         ).toBeGreaterThanOrEqual(3)
-      })
-
-      it('painel editorial: texto >= 4.5:1 sobre o fundo editorial', () => {
-        const bg = color(theme, 'editorial-bg')
-        expect(contrast(color(theme, 'editorial-fg'), bg)).toBeGreaterThanOrEqual(4.5)
-        const muted = over(color(theme, 'editorial-fg'), 0.88, bg)
-        expect(contrast(muted, bg)).toBeGreaterThanOrEqual(4.5)
       })
     })
   }

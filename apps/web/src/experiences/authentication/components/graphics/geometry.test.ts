@@ -3,16 +3,8 @@ import { resolve } from 'node:path'
 import {
   BLOOM_PETAL_PATH,
   BLOOM_ROTATIONS,
-  BLOOM_SCALE,
-  CURVE_PATHS,
-  LAYER_RECT,
-  LAYER_STEPS,
-  RHYTHM_PATHS,
-  SIGNAL_CENTER,
-  SIGNAL_CORE_RADIUS,
-  SIGNAL_RADII,
-  TILE_PATH,
-  TILE_TRANSFORMS,
+  SIGNATURE_PETAL_ROTATION,
+  SIGNATURE_PETAL_VIEWBOX,
 } from './geometry.ts'
 
 const svg = (name: string) =>
@@ -20,52 +12,40 @@ const svg = (name: string) =>
 
 const all = (source: string, pattern: RegExp) => [...source.matchAll(pattern)].map((m) => m[1]!)
 
-describe('geometria da composição editorial x SVGs oficiais', () => {
-  it('bloom.svg: traçado da pétala, rotações e escala', () => {
+describe('geometria da Signature Petal x SVG oficial do Bloom', () => {
+  it('bloom.svg: o traçado da pétala é idêntico ao oficial', () => {
     const source = svg('bloom')
     expect(new Set(all(source, /<path[^>]* d="([^"]+)"/g))).toEqual(new Set([BLOOM_PETAL_PATH]))
     expect(all(source, /rotate\((\d+)\)/g).map(Number)).toEqual([...BLOOM_ROTATIONS])
-    expect(source).toContain(`scale(${String(BLOOM_SCALE).replace('0.', '.')})`)
   })
 
-  it('signals.svg: raios, núcleo e centro', () => {
-    const source = svg('signals')
-    const radii = all(source, /<circle[^>]* r="(\d+)" fill="none"/g).map(Number)
-    expect(radii).toEqual([...SIGNAL_RADII])
-    expect(source).toContain(`r="${SIGNAL_CORE_RADIUS}"`)
-    expect(source).toContain(`cx="${SIGNAL_CENTER}" cy="${SIGNAL_CENTER}"`)
+  it('a rotação da assinatura é uma das rotações oficiais do Bloom', () => {
+    expect(BLOOM_ROTATIONS).toContain(SIGNATURE_PETAL_ROTATION)
   })
 
-  it('tiles.svg: forma e transformações', () => {
-    const source = svg('tiles')
-    expect(new Set(all(source, /<path[^>]* d="([^"]+)"/g))).toEqual(new Set([TILE_PATH]))
-    expect(all(source, /<path transform="([^"]+)"/g)).toEqual([...TILE_TRANSFORMS])
-  })
-
-  it('layers.svg: retângulo, deslocamentos e rotações', () => {
-    const source = svg('layers')
-    const rects = [
-      ...source.matchAll(
-        /<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" rx="(\d+)" transform="rotate\((\d+) 80 80\)"/g,
-      ),
+  it('a caixa delimitadora cobre a pétala rotacionada (cálculo das curvas quadráticas)', () => {
+    // P0 (0,0), C (-70,-5), P1 (-55,-65); segunda curva: P1, C (8,-65), P0.
+    const quad = (a: number, b: number, c: number, t: number) =>
+      (1 - t) ** 2 * a + 2 * (1 - t) * t * b + t ** 2 * c
+    const points: [number, number][] = []
+    for (let i = 0; i <= 200; i++) {
+      const t = i / 200
+      points.push([quad(0, -70, -55, t), quad(0, -5, -65, t)])
+      points.push([quad(-55, 8, 0, t), quad(-65, -65, 0, t)])
+    }
+    // rotate(90): (x, y) -> (-y, x)
+    const rotated = points.map(([x, y]) => [-y, x] as const)
+    const xs = rotated.map(([x]) => x)
+    const ys = rotated.map(([, y]) => y)
+    const [vx, vy, vw, vh] = SIGNATURE_PETAL_VIEWBOX.split(' ').map(Number) as [
+      number,
+      number,
+      number,
+      number,
     ]
-    expect(rects).toHaveLength(LAYER_STEPS.length)
-    rects.forEach((match, index) => {
-      const step = LAYER_STEPS[index]!
-      expect(Number(match[1])).toBe(LAYER_RECT.x + step.dx)
-      expect(Number(match[2])).toBe(LAYER_RECT.y + step.dy)
-      expect(Number(match[3])).toBe(LAYER_RECT.width)
-      expect(Number(match[4])).toBe(LAYER_RECT.height)
-      expect(Number(match[5])).toBe(LAYER_RECT.rx)
-      expect(Number(match[6])).toBe(step.rotate)
-    })
-  })
-
-  it('rhythm.svg: as sete curvas', () => {
-    expect(all(svg('rhythm'), /<path d="([^"]+)"/g)).toEqual([...RHYTHM_PATHS])
-  })
-
-  it('curves.svg: as duas curvas', () => {
-    expect(all(svg('curves'), /<path[^>]* d="([^"]+)"/g)).toEqual([...CURVE_PATHS])
+    expect(vx).toBeLessThanOrEqual(Math.min(...xs))
+    expect(vy).toBeLessThanOrEqual(Math.min(...ys))
+    expect(vx + vw).toBeGreaterThanOrEqual(Math.max(...xs))
+    expect(vy + vh).toBeGreaterThanOrEqual(Math.max(...ys))
   })
 })

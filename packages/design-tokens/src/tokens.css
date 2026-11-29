@@ -57,12 +57,12 @@
 
   /* 3. Component tokens (independentes de tema) */
   --brasea-button-height-md: 40px;
-  --brasea-button-height-lg: 52px;
-  --brasea-input-height: 52px;
+  --brasea-button-height-lg: 54px;
+  --brasea-input-height: 56px;
   --brasea-icon-button-size: 44px;
   --brasea-touch-pos: 48px;
   --brasea-touch-kitchen: 56px;
-  --brasea-form-max-width: 400px;
+  --brasea-form-max-width: 480px;
   --brasea-focus-ring-width: 2px;
   --brasea-focus-ring-offset: 2px;
 }
@@ -89,13 +89,6 @@
   --brasea-color-info: #356D83;
   --brasea-color-disabled-bg: var(--brasea-color-border);
   --brasea-color-disabled-text: var(--brasea-color-text-secondary);
-  --brasea-editorial-bg: var(--brasea-color-brasa);
-  --brasea-editorial-fg: var(--brasea-color-creme);
-  --brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);
-  --brasea-editorial-line: var(--brasea-color-creme);
-  --brasea-editorial-accent-a: var(--brasea-color-terracota);
-  --brasea-editorial-accent-b: var(--brasea-color-creme);
-  --brasea-editorial-accent-c: var(--brasea-color-carvao);
 }
 
 /* 2. Semantic tokens — tema escuro (canvas #191817; superfície #242321) */
@@ -119,13 +112,6 @@
   --brasea-color-info: #A4D8ED;
   --brasea-color-disabled-bg: var(--brasea-color-border);
   --brasea-color-disabled-text: var(--brasea-color-text-secondary);
-  --brasea-editorial-bg: var(--brasea-color-carvao);
-  --brasea-editorial-fg: var(--brasea-color-creme);
-  --brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);
-  --brasea-editorial-line: var(--brasea-color-creme);
-  --brasea-editorial-accent-a: var(--brasea-color-terracota);
-  --brasea-editorial-accent-b: var(--brasea-color-creme);
-  --brasea-editorial-accent-c: var(--brasea-color-brasa);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -149,12 +135,5 @@
     --brasea-color-info: #A4D8ED;
     --brasea-color-disabled-bg: var(--brasea-color-border);
     --brasea-color-disabled-text: var(--brasea-color-text-secondary);
-    --brasea-editorial-bg: var(--brasea-color-carvao);
-    --brasea-editorial-fg: var(--brasea-color-creme);
-    --brasea-editorial-fg-muted: color-mix(in srgb, var(--brasea-color-creme) 88%, transparent);
-    --brasea-editorial-line: var(--brasea-color-creme);
-    --brasea-editorial-accent-a: var(--brasea-color-terracota);
-    --brasea-editorial-accent-b: var(--brasea-color-creme);
-    --brasea-editorial-accent-c: var(--brasea-color-brasa);
   }
 }

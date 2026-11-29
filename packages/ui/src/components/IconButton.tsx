@@ -8,7 +8,8 @@ export interface IconButtonProps extends Omit<
   /** Nome acessível obrigatório (o botão não tem texto visível). */
   label: string
   icon: ReactNode
-  variant?: 'ghost' | 'outline'
+  /** `subtle`: borda discreta integrada ao canvas (ex.: controle de tema). */
+  variant?: 'ghost' | 'outline' | 'subtle'
 }
 
 /** Botão compacto somente com ícone. Área de toque mínima de 44 px. */
@@ -27,9 +28,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         'active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
         'disabled:cursor-not-allowed disabled:opacity-[var(--brasea-opacity-disabled)]',
-        variant === 'outline'
-          ? 'border-line-control bg-transparent hover:bg-elevated'
-          : 'border-transparent bg-transparent hover:bg-elevated active:bg-line',
+        variant === 'outline' && 'border-line-control bg-transparent hover:bg-elevated',
+        variant === 'subtle' && 'border-line bg-transparent hover:bg-elevated active:bg-line',
+        variant === 'ghost' && 'border-transparent bg-transparent hover:bg-elevated active:bg-line',
         className,
       )}
       {...props}

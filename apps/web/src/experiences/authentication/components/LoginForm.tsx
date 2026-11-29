@@ -47,7 +47,7 @@ export function LoginForm() {
       data-testid="login-form"
     >
       <div className="flex flex-col gap-5">
-        <Reveal delay={0.55}>
+        <Reveal delay={0.475}>
           <Input
             label="E-mail profissional"
             type="email"
@@ -57,30 +57,32 @@ export function LoginForm() {
             spellCheck={false}
             placeholder="voce@empresa.com"
             required
+            hideRequiredMarker
             errorMessage={errors.email?.message}
             {...register('email')}
           />
         </Reveal>
-        <Reveal delay={0.62}>
+        <Reveal delay={0.52}>
           <PasswordInput
             label="Senha"
             placeholder="Sua senha"
             required
+            hideRequiredMarker
             errorMessage={errors.password?.message}
             {...register('password')}
           />
         </Reveal>
-        <Reveal delay={0.68} className="-mt-1 flex justify-end">
+        <Reveal delay={0.565} className="-mt-1 flex justify-end">
           <Link
             to="/forgot-password"
-            className="inline-flex min-h-11 items-center rounded-compact text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex min-h-11 items-center rounded-compact text-[0.9375rem] font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             Esqueci minha senha
           </Link>
         </Reveal>
       </div>
 
-      <Reveal delay={0.74} className="flex flex-col gap-4">
+      <Reveal delay={0.61} className="flex flex-col gap-4">
         <Button
           type="submit"
           size="lg"

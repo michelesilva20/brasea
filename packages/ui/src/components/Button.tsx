@@ -25,8 +25,8 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 const sizes: Record<ButtonSize, string> = {
-  md: 'min-h-[var(--brasea-button-height-md)] px-5 text-[0.9375rem]',
-  lg: 'min-h-[var(--brasea-button-height-lg)] px-6 text-base',
+  md: 'min-h-[var(--brasea-button-height-md)] px-5 text-[0.9375rem] font-semibold',
+  lg: 'min-h-[var(--brasea-button-height-lg)] px-6 text-[1.0625rem] font-bold',
 }
 
 /**
@@ -68,7 +68,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-loading={loading || undefined}
       onClick={handleClick}
       className={cn(
-        'relative inline-flex items-center justify-center gap-2 rounded-controls border font-semibold',
+        'group relative inline-flex items-center justify-center gap-2 rounded-controls border',
         'select-none whitespace-nowrap',
         'transition-[background-color,border-color,color,transform,filter] duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)]',
         'active:scale-[0.985] motion-reduce:transition-none motion-reduce:active:scale-100',
@@ -95,7 +95,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         ) : null}
         {children}
         {rightIcon ? (
-          <span aria-hidden="true" className="inline-flex">
+          <span
+            aria-hidden="true"
+            className="inline-flex transition-transform duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)] group-enabled:group-hover:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+          >
             {rightIcon}
           </span>
         ) : null}

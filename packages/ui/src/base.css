@@ -28,6 +28,16 @@
     outline: var(--brasea-focus-ring-width) solid var(--brasea-color-focus);
     outline-offset: var(--brasea-focus-ring-offset);
   }
+
+  /* Preenchimento automático: mantém a superfície e o texto do tema (sem amarelo do navegador). */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--brasea-color-text-primary);
+    caret-color: var(--brasea-color-text-primary);
+    -webkit-box-shadow: 0 0 0 1000px var(--brasea-color-surface) inset;
+    transition: background-color 600000s 0s;
+  }
 }
 
 /*

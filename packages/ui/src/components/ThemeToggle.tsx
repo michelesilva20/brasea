@@ -8,7 +8,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const toDark = resolvedTheme === 'light'
   return (
     <IconButton
-      variant="outline"
+      variant="subtle"
       className={className}
       label={toDark ? 'Ativar tema escuro' : 'Ativar tema claro'}
       icon={toDark ? <Moon size={20} /> : <Sun size={20} />}

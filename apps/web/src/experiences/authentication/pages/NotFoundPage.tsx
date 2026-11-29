@@ -10,10 +10,10 @@ export function NotFoundPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Text variant="overline">BRASEA / Erro 404</Text>
-        <Heading as="h1" size="h1" ref={headingRef} tabIndex={-1} className="outline-none">
+        <Heading as="h1" size="title" ref={headingRef} tabIndex={-1} className="outline-none">
           Página não encontrada.
         </Heading>
-        <Text variant="muted">O endereço informado não existe nesta aplicação.</Text>
+        <Text variant="lead">O endereço informado não existe nesta aplicação.</Text>
       </div>
       <Link
         to="/login"
