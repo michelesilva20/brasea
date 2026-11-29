@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="BRASEA — Food Service Operating System. Acesse seu espaço de trabalho."
+    />
+    <title>BRASEA</title>
+    <script>
+      /* Aplica o tema antes da primeira pintura (evita flash). Persistência: somente a preferência visual.
+         Manter chave e valores sincronizados com packages/design-tokens (THEME_STORAGE_KEY). */
+      ;(function () {
+        var mode = 'system'
+        try {
+          var stored = window.localStorage.getItem('brasea.theme')
+          if (stored === 'light' || stored === 'dark' || stored === 'system') mode = stored
+        } catch (e) {}
+        var dark =
+          mode === 'dark' ||
+          (mode === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        var theme = dark ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', theme)
+        document.documentElement.style.colorScheme = theme
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

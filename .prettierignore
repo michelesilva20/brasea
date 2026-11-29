@@ -1,0 +1,14 @@
+node_modules
+dist
+storybook-static
+playwright-report
+test-results
+pnpm-lock.yaml
+assets
+docs
+infra
+scripts
+.cursor
+**/*.generated.ts
+packages/design-tokens/src/tokens.css
+*.md
