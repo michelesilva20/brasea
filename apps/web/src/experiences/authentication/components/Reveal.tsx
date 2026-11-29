@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react'
+import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 
 /** Indica se a entrada inicial (revelação escalonada) está em curso. */
@@ -15,27 +16,38 @@ const tags = {
 
 export interface RevealProps {
   children: ReactNode
-  /** Atraso em segundos (escalonamento de 50–90 ms entre elementos). */
+  /** Atraso em segundos (escalonamento de 40–70 ms entre elementos). */
   delay?: number
-  /** Deslocamento inicial em px (12–24). */
+  /** Deslocamento inicial em px (8–16). */
   y?: number
+  /** Duração em segundos. */
+  duration?: number
   as?: keyof typeof tags
   className?: string
 }
 
 /**
  * Revelação por opacidade e deslocamento curto. Executa somente na entrada inicial; em navegações
- * posteriores o conteúdo aparece sem repetir a coreografia. Não bloqueia a interação.
+ * posteriores o conteúdo aparece sem repetir a coreografia. Com `prefers-reduced-motion`, o
+ * conteúdo é exibido de imediato. Não bloqueia a interação.
  */
-export function Reveal({ children, delay = 0, y = 16, as = 'div', className }: RevealProps) {
+export function Reveal({
+  children,
+  delay = 0,
+  y = 12,
+  duration = 0.4,
+  as = 'div',
+  className,
+}: RevealProps) {
   const intro = useContext(IntroContext)
+  const reduce = useReducedMotion()
   const Component = tags[as]
   return (
     <Component
       className={className}
-      initial={intro ? { opacity: 0, y } : false}
+      initial={intro && !reduce ? { opacity: 0, y } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.65, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </Component>
