@@ -43,11 +43,11 @@ export function LoginForm() {
       noValidate
       aria-label="Acessar meu espaço"
       onSubmit={(event) => void handleSubmit(onValid)(event)}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-7"
       data-testid="login-form"
     >
-      <div className="flex flex-col gap-5">
-        <Reveal delay={0.475}>
+      <div className="flex flex-col gap-3">
+        <Reveal delay={0.475} x={8}>
           <Input
             label="E-mail profissional"
             type="email"
@@ -62,7 +62,7 @@ export function LoginForm() {
             {...register('email')}
           />
         </Reveal>
-        <Reveal delay={0.52}>
+        <Reveal delay={0.52} x={8}>
           <PasswordInput
             label="Senha"
             placeholder="Sua senha"
@@ -72,12 +72,12 @@ export function LoginForm() {
             {...register('password')}
           />
         </Reveal>
-        <Reveal delay={0.565} className="-mt-1 flex justify-end">
+        <Reveal delay={0.565} className="flex justify-end">
           <Link
             to="/forgot-password"
-            className="inline-flex min-h-11 items-center rounded-compact text-[0.9375rem] font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="brasea-halo-focus inline-flex min-h-11 items-center rounded-full px-1 text-[0.8125rem] font-medium text-primary"
           >
-            Esqueci minha senha
+            <span className="brasea-link-draw">Esqueci minha senha</span>
           </Link>
         </Reveal>
       </div>

@@ -26,7 +26,7 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   md: 'min-h-[var(--brasea-button-height-md)] px-5 text-[0.9375rem] font-semibold',
-  lg: 'min-h-[var(--brasea-button-height-lg)] px-6 text-[1.0625rem] font-bold',
+  lg: 'min-h-14 px-7 text-[0.9375rem] font-semibold tracking-[-0.02em]',
 }
 
 /**
@@ -68,11 +68,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-loading={loading || undefined}
       onClick={handleClick}
       className={cn(
-        'group relative inline-flex items-center justify-center gap-2 rounded-controls border',
+        'brasea-cta group relative inline-flex items-center justify-center gap-2.5 rounded-full border',
         'select-none whitespace-nowrap',
-        'transition-[background-color,border-color,color,transform,filter] duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)]',
-        'active:scale-[0.985] motion-reduce:transition-none motion-reduce:active:scale-100',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+        'shadow-[inset_0_1px_0_color-mix(in_srgb,white_22%,transparent)]',
+        'transition-[background-color,border-color,color,transform,filter,box-shadow] duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)]',
+        'enabled:hover:brightness-[1.06] enabled:active:scale-[0.985]',
+        'data-[loading]:hover:brightness-100',
+        'motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:hover:brightness-100',
         'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled-bg disabled:text-disabled-fg disabled:opacity-[var(--brasea-opacity-disabled)] disabled:active:scale-100',
         loading && 'cursor-progress',
         variants[variant],

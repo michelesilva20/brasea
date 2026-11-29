@@ -20,6 +20,11 @@ export interface FormFieldProps {
   hideRequiredMarker?: boolean
   /** Exibe o indicador visual "(opcional)" quando o campo não é obrigatório. */
   showOptional?: boolean
+  /**
+   * `above`: rótulo empilhado (campos genéricos).
+   * `inside`: rótulo renderizado pelo controle (campos flutuantes).
+   */
+  layout?: 'above' | 'inside'
   className?: string
   children: (control: FieldControlProps) => ReactNode
 }
@@ -37,6 +42,7 @@ export function FormField({
   required,
   hideRequiredMarker,
   showOptional,
+  layout = 'above',
   className,
   children,
 }: FormFieldProps) {
@@ -49,18 +55,27 @@ export function FormField({
     undefined
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={controlId} className="text-sm font-semibold text-fg">
-        {label}
-        {required && !hideRequiredMarker ? (
-          <span aria-hidden="true" className="ml-1 text-danger">
-            *
-          </span>
-        ) : null}
-        {showOptional && !required ? (
-          <span className="ml-2 font-normal text-fg-muted">(opcional)</span>
-        ) : null}
-      </label>
+    <div className={cn('group/field flex flex-col gap-2', className)}>
+      {layout === 'above' ? (
+        <label
+          htmlFor={controlId}
+          className={cn(
+            'text-sm font-medium text-fg',
+            'transition-colors duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)] motion-reduce:transition-none',
+            errorMessage ? 'text-danger' : 'group-focus-within/field:text-primary',
+          )}
+        >
+          {label}
+          {required && !hideRequiredMarker ? (
+            <span aria-hidden="true" className="ml-1 text-danger">
+              *
+            </span>
+          ) : null}
+          {showOptional && !required ? (
+            <span className="ml-2 font-normal text-fg-muted">(opcional)</span>
+          ) : null}
+        </label>
+      ) : null}
       {children({
         id: controlId,
         'aria-describedby': describedBy,

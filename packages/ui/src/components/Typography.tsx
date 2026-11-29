@@ -6,7 +6,7 @@ export type HeadingSize = 'display' | 'title' | 'h1' | 'h2' | 'h3'
 const headingSizes: Record<HeadingSize, string> = {
   /** Título de experiência (42–48 px fluido; 32 px abaixo de 360 px), usado na autenticação. */
   title:
-    'text-[length:clamp(2.375rem,1.85rem+1.4vw,3rem)] max-[359px]:text-[length:2rem] leading-[1.15] tracking-[-0.04em] [word-spacing:0.06em] font-bold',
+    'text-[length:clamp(2rem,1.55rem+1.4vw,2.625rem)] max-[359px]:text-[length:1.75rem] leading-[1.12] tracking-[-0.045em] font-medium',
   display:
     'text-[length:var(--brasea-font-size-display)] leading-[1.04] tracking-[-0.03em] font-extrabold',
   h1: 'text-[length:var(--brasea-font-size-h1)] leading-[1.12] tracking-[-0.02em] font-extrabold',
@@ -31,12 +31,12 @@ export type TextVariant = 'body' | 'lead' | 'muted' | 'caption' | 'small' | 'ove
 const textVariants: Record<TextVariant, string> = {
   body: 'text-base text-fg',
   /** Texto de apoio de destaque (17–19 px). */
-  lead: 'text-[length:clamp(1.0625rem,1rem+0.2vw,1.1875rem)] leading-[1.5] text-fg-muted',
+  lead: 'text-[0.9375rem] leading-[1.55] text-fg-muted',
   muted: 'text-base text-fg-muted',
   caption: 'text-[length:var(--brasea-font-size-caption)] leading-4 text-fg-muted',
   /** Nota discreta (13 px). */
   small: 'text-[0.8125rem] leading-5 text-fg-muted',
-  overline: 'text-[0.75rem] leading-4 font-bold uppercase tracking-[0.22em] text-fg-muted',
+  overline: 'text-[0.6875rem] leading-4 font-medium uppercase tracking-[0.18em] text-primary',
 }
 
 export interface TextProps extends HTMLAttributes<HTMLElement> {

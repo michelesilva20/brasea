@@ -26,7 +26,7 @@
 
   :focus-visible {
     outline: var(--brasea-focus-ring-width) solid var(--brasea-color-focus);
-    outline-offset: var(--brasea-focus-ring-offset);
+    outline-offset: 3px;
   }
 
   /* Preenchimento automático: mantém a superfície e o texto do tema (sem amarelo do navegador). */
@@ -89,11 +89,158 @@ html.brasea-theme-transition *::after {
   animation: brasea-reveal var(--brasea-duration-short) var(--brasea-easing-decelerate) both;
 }
 
+/*
+ * Sublinhado que se desenha no hover/foco. Usado em links funcionais (recuperação de acesso).
+ * Uma única transição de tamanho; sem laço.
+ */
+.brasea-link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  padding-bottom: 0.125rem;
+  transition: background-size var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+a:hover > .brasea-link-draw,
+a:focus-visible > .brasea-link-draw,
+.brasea-link-draw:hover,
+.brasea-link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/*
+ * Campo suave (login premium): superfície preenchida, raio 16 px, rótulo flutuante.
+ * Foco = borda primária + halo, sem o retângulo offset de outline.
+ */
+.brasea-field {
+  position: relative;
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  border: 1px solid var(--brasea-color-border-control);
+  border-radius: var(--brasea-radius-panels);
+  background-color: var(--brasea-color-surface);
+  padding: 0 1.25rem;
+  transition:
+    border-color var(--brasea-duration-hover) var(--brasea-easing-standard),
+    box-shadow var(--brasea-duration-hover) var(--brasea-easing-standard),
+    background-color var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+.brasea-field:hover:not(:focus-within):not([data-invalid]) {
+  border-color: var(--brasea-color-text-secondary);
+}
+
+.brasea-field:focus-within {
+  outline: none;
+  border-color: var(--brasea-color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brasea-color-primary) 18%, transparent);
+}
+
+.brasea-field[data-invalid] {
+  border-color: var(--brasea-color-danger);
+}
+
+.brasea-field[data-invalid]:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brasea-color-danger) 18%, transparent);
+}
+
+.brasea-float-label {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: 50%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--brasea-color-text-secondary);
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  transition:
+    top var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    transform var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    font-size var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    letter-spacing var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    color var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+.brasea-field[data-trailing] .brasea-float-label {
+  right: 3.25rem;
+}
+
+.brasea-field:focus-within .brasea-float-label,
+.brasea-field:has(input:not(:placeholder-shown)) .brasea-float-label {
+  top: 0.55rem;
+  transform: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.brasea-field:focus-within .brasea-float-label {
+  color: var(--brasea-color-primary);
+}
+
+.brasea-field[data-invalid] .brasea-float-label {
+  color: var(--brasea-color-danger);
+}
+
+.brasea-field input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding-top: 1.15rem;
+  padding-bottom: 0.55rem;
+  border: 0;
+  background: transparent;
+  color: var(--brasea-color-text-primary);
+  caret-color: var(--brasea-color-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  outline: none;
+}
+
+.brasea-field input::placeholder {
+  color: var(--brasea-color-text-secondary);
+  opacity: 0;
+  transition: opacity var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+.brasea-field:focus-within input:placeholder-shown::placeholder {
+  opacity: 0;
+}
+
+.brasea-halo-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brasea-color-focus) 20%, transparent);
+}
+
+.brasea-cta:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--brasea-color-primary) 20%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brasea-spin {
     animation: none;
   }
   .brasea-reveal {
     animation: none;
+  }
+  .brasea-link-draw {
+    transition: none;
+  }
+  .brasea-field,
+  .brasea-float-label,
+  .brasea-field input::placeholder {
+    transition: none;
   }
 }

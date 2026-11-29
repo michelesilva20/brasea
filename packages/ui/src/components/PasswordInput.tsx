@@ -35,8 +35,15 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             label={visible ? hideLabel : showLabel}
             aria-pressed={visible}
             disabled={props.disabled}
-            icon={visible ? <EyeOff size={20} /> : <Eye size={20} />}
+            icon={
+              visible ? (
+                <EyeOff size={18} strokeWidth={1.75} />
+              ) : (
+                <Eye size={18} strokeWidth={1.75} />
+              )
+            }
             onClick={() => setVisible((current) => !current)}
+            className="text-fg-muted hover:bg-transparent hover:text-fg"
           />
         }
         {...props}

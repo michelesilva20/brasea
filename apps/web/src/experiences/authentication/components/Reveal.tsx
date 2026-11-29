@@ -20,6 +20,8 @@ export interface RevealProps {
   delay?: number
   /** Deslocamento inicial em px (8–16). */
   y?: number
+  /** Deslocamento horizontal inicial em px (0–12), usado nos campos. */
+  x?: number
   /** Duração em segundos. */
   duration?: number
   as?: keyof typeof tags
@@ -35,6 +37,7 @@ export function Reveal({
   children,
   delay = 0,
   y = 12,
+  x = 0,
   duration = 0.4,
   as = 'div',
   className,
@@ -45,8 +48,8 @@ export function Reveal({
   return (
     <Component
       className={className}
-      initial={intro && !reduce ? { opacity: 0, y } : false}
-      animate={{ opacity: 1, y: 0 }}
+      initial={intro && !reduce ? { opacity: 0, x, y } : false}
+      animate={{ opacity: 1, x: 0, y: 0 }}
       transition={{ duration, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}

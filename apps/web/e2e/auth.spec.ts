@@ -151,8 +151,8 @@ test.describe('Login', () => {
     await page.keyboard.press('Tab')
     const submit = page.getByRole('button', { name: 'Acessar meu espaço' })
     await expect(submit).toBeFocused()
-    const outline = await submit.evaluate((el) => getComputedStyle(el).outlineStyle)
-    expect(outline).not.toBe('none')
+    const ring = await submit.evaluate((el) => getComputedStyle(el).boxShadow)
+    expect(ring).not.toBe('none')
   })
 
   test('11b. envio por teclado (Enter) dispara a validação', async ({ page }) => {
@@ -233,6 +233,42 @@ test.describe('Login', () => {
     expect(after - before).toBeGreaterThan(0)
     expect(after - before).toBeLessThanOrEqual(3.01)
   })
+
+  test('microinteração: o rótulo flutua, o foco usa halo e o link desenha o sublinhado', async ({
+    page,
+  }) => {
+    await openLogin(page)
+    await page.waitForTimeout(1600)
+    const email = page.getByLabel('E-mail profissional')
+    const label = page
+      .locator('label.brasea-float-label')
+      .filter({ hasText: 'E-mail profissional' })
+    const field = email.locator('xpath=ancestor::div[contains(@class,"brasea-field")][1]')
+    const sizeBefore = await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    await email.focus()
+    await page.waitForTimeout(250)
+    const sizeAfter = await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(sizeAfter).toBeLessThan(sizeBefore)
+    const halo = await field.evaluate((el) => getComputedStyle(el).boxShadow)
+    expect(halo).not.toBe('none')
+    const primary = await page.evaluate(() => {
+      const probe = document.createElement('span')
+      probe.style.color = 'var(--brasea-color-primary)'
+      document.body.append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    })
+    await expect.poll(() => label.evaluate((el) => getComputedStyle(el).color)).toBe(primary)
+    const link = page.getByRole('link', { name: 'Esqueci minha senha' })
+    const draw = link.locator('.brasea-link-draw')
+    const underlineBefore = await draw.evaluate((el) => getComputedStyle(el).backgroundSize)
+    await link.hover()
+    await page.waitForTimeout(250)
+    const underlineAfter = await draw.evaluate((el) => getComputedStyle(el).backgroundSize)
+    expect(underlineAfter).not.toBe(underlineBefore)
+  })
+
   test('sem animações infinitas (a coreografia termina e não há movimento contínuo)', async ({
     page,
   }) => {

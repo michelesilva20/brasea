@@ -1,5 +1,9 @@
 import type { Preview } from '@storybook/react-vite'
-import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource/poppins/latin-400.css'
+import '@fontsource/poppins/latin-500.css'
+import '@fontsource/poppins/latin-600.css'
+import '@fontsource/poppins/latin-700.css'
+import '@fontsource/poppins/latin-800.css'
 import './preview.css'
 import { ThemeProvider } from '../src/theme/ThemeProvider.tsx'
 

@@ -50,7 +50,7 @@ Bloom L0–L3: observar, analisar, recomendar e preparar proposta para aprovaç�
 Reserva atômica de todos os ingredientes; consumo ao autorizar início; cancelar antes libera, após consumo não repõe automaticamente. Outbox/Inbox e consumidores idempotentes. Preço e versão da receita preservados no pedido. Nenhuma confirmação offline.
 
 ## Direção criativa e tokens
-Plus Jakarta Sans. Paleta institucional (marca): Brasa `#A92E23`, Terracota `#E46C42`, Creme `#F6E9D3`, Carvão `#242321`. Aplicar logos originais, nunca redesenhar. Bloom tem quatro pétalas. Expressões Immersive, Balanced e Functional conforme contexto. Movimento reduzido e meta WCAG 2.2 AA. Não gerar substitutos de assets.
+Interface em Poppins (instrução da proprietária, 29/11/2026). O kit oficial continua registrando Plus Jakarta Sans e não é sobrescrito. Paleta institucional (marca): Brasa `#A92E23`, Terracota `#E46C42`, Creme `#F6E9D3`, Carvão `#242321`. Aplicar logos originais, nunca redesenhar. Bloom tem quatro pétalas. Expressões Immersive, Balanced e Functional conforme contexto. Movimento reduzido e meta WCAG 2.2 AA. Não gerar substitutos de assets.
 
 Tokens de marca não se confundem com tokens semânticos da aplicação:
 - Carvão `#242321` permanece cor institucional e token de superfície escura.

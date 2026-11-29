@@ -56,7 +56,7 @@ Backend planejado, não instalado: Java 25, Spring, Maven por serviço, PostgreS
 
 ## Identidade visual
 
-Paleta institucional: Brasa `#A92E23`, Terracota `#E46C42`, Creme `#F6E9D3`, Carvão `#242321`. Tipografia: Plus Jakarta Sans. Logos originais apenas; não redesenhar.
+Paleta institucional: Brasa `#A92E23`, Terracota `#E46C42`, Creme `#F6E9D3`, Carvão `#242321`. Tipografia da interface: Poppins (instrução da proprietária, 29/11/2026). O kit oficial ainda registra Plus Jakarta Sans e não foi alterado. Logos originais apenas; não redesenhar.
 
 Carvão `#242321` é cor de marca e superfície escura. `#191817` é o canvas escuro semântico da aplicação. Os JSON dos kits não devem ser sobrescritos.
 

@@ -12,6 +12,16 @@ describe('Input', () => {
     expect(screen.getByLabelText('E-mail profissional')).toBeInTheDocument()
   })
 
+  it('renderiza o rótulo flutuante dentro da superfície do campo', () => {
+    render(<Input label="E-mail profissional" />)
+    const input = screen.getByLabelText('E-mail profissional')
+    const shell = input.closest('.brasea-field')
+    expect(shell).not.toBeNull()
+    expect(shell?.querySelector('label.brasea-float-label')).toHaveTextContent(
+      'E-mail profissional',
+    )
+  })
+
   it('marca campo obrigatório com aria-required sem expor o asterisco', () => {
     render(<Input label="Nome" required />)
     const input = screen.getByLabelText(/Nome/)

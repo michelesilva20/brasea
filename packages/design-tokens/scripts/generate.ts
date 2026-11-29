@@ -166,7 +166,9 @@ export function buildTokens(): BuiltTokens {
 
   const sizes = primitives.typography.sizePx
   const sizeLines = Object.entries(sizes).map(([name, px]) => `  --brasea-font-size-${name}: ${px}px;`)
-  const fontFamily = `"Plus Jakarta Sans Variable", "${creative.font.family}", ${creative.font.fallback}`
+  // Interface: Poppins, por instrução da proprietária (29/11/2026). O JSON oficial
+  // continua registrando Plus Jakarta Sans e não é alterado; entra só como fallback.
+  const fontFamily = `"Poppins", "${creative.font.family}", ${creative.font.fallback}`
 
   const motion = primitives.motionMs
   const motionLines = [

@@ -39,7 +39,7 @@ Não existem nos JSON oficiais; foram derivados nesta missão para atender WCAG 
 
 ## Tipografia
 
-Plus Jakarta Sans (variável) via `@fontsource-variable/plus-jakarta-sans` 5.3.0, licença OFL-1.1 conforme `package.json` do pacote. A fonte é empacotada localmente (sem CDN). Os arquivos de fonte oficiais da marca continuam ausentes do repositório (lacuna registrada).
+Poppins via `@fontsource/poppins` (pesos 400–800, latim, OFL-1.1), por instrução da proprietária em 29/11/2026. Empacotada localmente (sem CDN). A Poppins não tem corte variável publicado; cada peso é um arquivo. O kit oficial ainda registra Plus Jakarta Sans e não foi alterado; os arquivos de fonte oficiais da marca continuam ausentes.
 
 ## Tema
 

@@ -12,7 +12,7 @@
     "@brasea/brand-assets": "workspace:*",
     "@brasea/design-tokens": "workspace:*",
     "@brasea/ui": "workspace:*",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
     "@hookform/resolvers": "^7.0.9",
     "lucide-react": "^1.83.0",
     "motion": "^14.14.0",

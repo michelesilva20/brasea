@@ -8,8 +8,8 @@ export function ForgotPasswordPage() {
   usePageTitle('Recuperar acesso')
   const headingRef = useFocusHeading<HTMLHeadingElement>()
   return (
-    <div className="flex flex-col gap-[clamp(1.5rem,3.5vh,2rem)]">
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
         <Reveal delay={0.34}>
           <Text variant="overline">BRASEA / Acesso</Text>
         </Reveal>

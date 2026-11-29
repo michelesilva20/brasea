@@ -17,8 +17,9 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 /**
- * Campo de texto com label, texto de apoio e erro. Estados: default, hover, focus, filled,
- * error, disabled e read-only. A borda do controle usa `border-control` (contraste >= 3:1).
+ * Campo suave com rótulo flutuante. Estados: default, hover, focus, filled, error,
+ * disabled e read-only. A borda usa `border-control` (contraste não textual ≥ 3:1).
+ * O foco é um halo, sem o retângulo offset de outline.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
@@ -35,11 +36,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     required,
     disabled,
     readOnly,
+    placeholder,
     ...props
   },
   ref,
 ) {
   const invalid = Boolean(errorMessage)
+  const hint = placeholder && placeholder.trim().length > 0 ? placeholder : ' '
   return (
     <FormField
       label={label}
@@ -49,25 +52,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       required={required}
       hideRequiredMarker={hideRequiredMarker}
       showOptional={showOptional}
+      layout="inside"
       className={containerClassName}
     >
       {(control) => (
         <div
           className={cn(
-            'flex min-h-[var(--brasea-input-height)] items-center gap-2 rounded-controls border px-5',
-            'transition-[border-color,background-color,box-shadow] duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)] motion-reduce:transition-none',
-            'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus',
-            invalid
-              ? 'border-danger bg-surface'
-              : 'border-line-control bg-surface hover:border-fg-muted has-[input:focus]:border-focus has-[input:not(:placeholder-shown)]:border-fg-muted',
+            'brasea-field',
             readOnly && 'bg-elevated',
-            disabled &&
-              'cursor-not-allowed border-line bg-disabled-bg opacity-[var(--brasea-opacity-disabled)] hover:border-line',
+            disabled && 'cursor-not-allowed opacity-[var(--brasea-opacity-disabled)]',
           )}
           data-invalid={invalid || undefined}
+          data-trailing={trailing ? true : undefined}
         >
           {leadingIcon ? (
-            <span aria-hidden="true" className="inline-flex text-fg-muted">
+            <span aria-hidden="true" className="relative z-[1] mr-3 inline-flex text-fg-muted">
               {leadingIcon}
             </span>
           ) : null}
@@ -80,14 +79,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             required={required}
             disabled={disabled}
             readOnly={readOnly}
+            placeholder={hint}
             className={cn(
-              'h-full min-h-[calc(var(--brasea-input-height)-2px)] w-full min-w-0 flex-1 bg-transparent text-base text-fg',
-              'placeholder:text-fg-muted focus:outline-none disabled:cursor-not-allowed read-only:cursor-default',
+              disabled && 'cursor-not-allowed',
+              readOnly && 'cursor-default',
               className,
             )}
             {...props}
           />
-          {trailing ? <span className="-mr-2 inline-flex">{trailing}</span> : null}
+          <label htmlFor={control.id} className="brasea-float-label">
+            {label}
+          </label>
+          {trailing ? <span className="relative z-[1] -mr-2 inline-flex">{trailing}</span> : null}
         </div>
       )}
     </FormField>

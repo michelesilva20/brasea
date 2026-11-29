@@ -23,10 +23,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       type={type}
       aria-label={label}
       className={cn(
-        'inline-flex size-[var(--brasea-icon-button-size)] shrink-0 items-center justify-center rounded-controls border text-fg',
+        'brasea-halo-focus group inline-flex size-[var(--brasea-icon-button-size)] shrink-0 items-center justify-center rounded-full border text-fg',
         'transition-[background-color,border-color,color,transform] duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)]',
         'active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
         'disabled:cursor-not-allowed disabled:opacity-[var(--brasea-opacity-disabled)]',
         variant === 'outline' && 'border-line-control bg-transparent hover:bg-elevated',
         variant === 'subtle' && 'border-line bg-transparent hover:bg-elevated active:bg-line',
@@ -35,7 +34,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       )}
       {...props}
     >
-      <span aria-hidden="true" className="inline-flex">
+      <span
+        aria-hidden="true"
+        className="inline-flex transition-transform duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)] group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      >
         {icon}
       </span>
     </button>

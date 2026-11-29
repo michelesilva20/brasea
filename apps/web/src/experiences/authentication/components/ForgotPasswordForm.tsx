@@ -40,10 +40,10 @@ export function ForgotPasswordForm() {
       noValidate
       aria-label="Recuperar acesso"
       onSubmit={(event) => void handleSubmit(onValid)(event)}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-7"
       data-testid="forgot-form"
     >
-      <Reveal delay={0.475}>
+      <Reveal delay={0.475} x={8}>
         <Input
           label="E-mail profissional"
           type="email"
@@ -74,10 +74,14 @@ export function ForgotPasswordForm() {
       <Reveal delay={0.565} className="flex justify-center">
         <Link
           to="/login"
-          className="inline-flex min-h-11 items-center gap-2 rounded-compact text-[0.9375rem] font-medium text-fg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="brasea-halo-focus group inline-flex min-h-11 items-center gap-2 rounded-full px-1 text-[0.8125rem] font-medium text-fg"
         >
-          <ArrowLeft aria-hidden="true" size={18} />
-          Voltar ao login
+          <ArrowLeft
+            aria-hidden="true"
+            size={18}
+            className="transition-transform duration-[var(--brasea-duration-hover)] ease-[var(--brasea-easing-standard)] group-hover:-translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+          />
+          <span className="brasea-link-draw">Voltar ao login</span>
         </Link>
       </Reveal>
     </form>
