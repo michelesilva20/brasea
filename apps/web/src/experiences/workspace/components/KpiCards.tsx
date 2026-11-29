@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowDownRight, ArrowUpRight, Clock, Receipt, Tag, Wallet } from 'lucide-react'
-import { cn } from '@brasea/ui'
+import { Clock, Receipt, Tag, Wallet } from 'lucide-react'
+import { MetricCard, cn } from '@brasea/ui'
 import { smoothPath, toPoints } from '../chart.ts'
 import { kpis, type Kpi } from '../data.ts'
 
@@ -39,50 +39,18 @@ function Sparkline({ values, tone }: { values: number[]; tone: 'hero' | 'default
 
 function KpiCard({ kpi, index }: { kpi: Kpi; index: number }) {
   const hero = index === 0
-  const Arrow = kpi.trend === 'up' ? ArrowUpRight : ArrowDownRight
   return (
-    <article
-      className={cn('ws-card ws-lift ws-rise flex flex-col gap-4 p-5', hero && 'ws-kpi-hero')}
+    <MetricCard
+      className="ws-rise"
       style={{ '--ws-i': index + 1 } as CSSProperties}
-    >
-      <div className="flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'grid size-9 place-items-center rounded-cards',
-            hero ? 'bg-creme/18 text-on-primary' : 'bg-primary/10 text-primary',
-          )}
-        >
-          {ICONS[kpi.id]}
-        </span>
-        <h2
-          className={cn(
-            'm-0 text-[0.8125rem] font-medium',
-            hero ? 'text-on-primary/90' : 'text-fg-muted',
-          )}
-        >
-          {kpi.label}
-        </h2>
-      </div>
-      <p className="m-0 text-[1.75rem] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap [font-variant-numeric:tabular-nums]">
-        {kpi.value}
-      </p>
-      <div className="flex items-center justify-between gap-3">
-        <p
-          className={cn(
-            'm-0 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
-            hero ? 'bg-creme/20 text-on-primary' : 'bg-success/12 text-success',
-          )}
-        >
-          <Arrow aria-hidden="true" size={13} strokeWidth={2.25} />
-          <span>
-            <span className="sr-only">{kpi.trend === 'up' ? 'Alta de ' : 'Queda de '}</span>
-            {kpi.delta}
-          </span>
-        </p>
-        <Sparkline values={kpi.spark} tone={hero ? 'hero' : 'default'} />
-      </div>
-    </article>
+      signature={hero}
+      icon={ICONS[kpi.id]}
+      label={kpi.label}
+      value={kpi.value}
+      delta={kpi.delta}
+      trend={kpi.trend}
+      sparkline={<Sparkline values={kpi.spark} tone={hero ? 'hero' : 'default'} />}
+    />
   )
 }
 

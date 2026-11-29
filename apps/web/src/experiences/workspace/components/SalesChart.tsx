@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties } from 'react'
-import { cn } from '@brasea/ui'
+import { SegmentedControl, cn } from '@brasea/ui'
 import { niceDomain, smoothPath, toPoints } from '../chart.ts'
 import { WEEK_DAYS, chartSeries, type ChartMetric } from '../data.ts'
 
@@ -49,28 +49,12 @@ export function SalesChart() {
           </h2>
           <p className="m-0 mt-0.5 text-[0.8125rem] text-fg-muted">Comparado ao período anterior</p>
         </div>
-        <div
-          role="group"
-          aria-label="Métrica do gráfico"
-          className="flex rounded-full bg-elevated/70 p-1"
-        >
-          {metrics.map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={metric === key}
-              onClick={() => setMetric(key)}
-              className={cn(
-                'brasea-halo-focus min-h-9 rounded-full px-4 text-[0.8125rem] font-medium transition-colors motion-reduce:transition-none',
-                metric === key
-                  ? 'bg-surface text-primary shadow-[0_6px_14px_-8px_color-mix(in_srgb,var(--brasea-color-carvao)_45%,transparent)]'
-                  : 'text-fg-muted hover:text-fg',
-              )}
-            >
-              {chartSeries[key].label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Métrica do gráfico"
+          value={metric}
+          onChange={setMetric}
+          options={metrics.map((key) => ({ value: key, label: chartSeries[key].label }))}
+        />
       </header>
 
       <div className="relative">

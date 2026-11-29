@@ -34,10 +34,9 @@ test.describe('Login', () => {
     await openLogin(page)
     const logo = page.getByRole('img', { name: 'BRASEA' }).first()
     await expect(logo).toBeVisible()
-    const loaded = await logo.evaluate(
-      (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
-    )
-    expect(loaded).toBe(true)
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true)
     await expect(logo).toHaveAttribute('data-logo-variant', 'principal')
     await expect(page.getByText('The Food Service OS')).toHaveCount(0)
     await expect(page.getByRole('img', { name: 'BRASEA' })).toHaveCount(1)

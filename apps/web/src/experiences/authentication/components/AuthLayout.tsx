@@ -48,13 +48,13 @@ export function AuthLayout() {
               <ThemeToggle />
             </div>
             <div className="flex flex-1 flex-col px-4 py-16 sm:px-8">
-              <div className="auth-panel ws-card relative isolate my-auto flex min-h-[34rem] w-full max-w-[68rem] self-center overflow-hidden max-lg:min-h-0 max-lg:pb-36">
+              <div className="auth-panel ws-card relative isolate my-auto flex min-h-[34rem] w-full max-w-[68rem] self-center overflow-hidden max-lg:min-h-0 max-lg:pb-36 lg:h-[42rem]">
                 <AuthenticationArtwork className="absolute inset-y-0 right-0 -z-10 w-[62%] max-lg:inset-x-0 max-lg:top-auto max-lg:h-40 max-lg:w-full" />
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--brasea-color-surface)_46%,transparent_80%)] max-lg:bg-[linear-gradient(180deg,var(--brasea-color-surface)_58%,transparent)]"
                 />
-                <div className="flex w-full max-w-[calc(var(--brasea-form-max-width)+4rem)] flex-col justify-center gap-8 px-6 py-10 sm:px-10 lg:px-12 lg:py-14">
+                <div className="flex max-h-full w-full max-w-[calc(var(--brasea-form-max-width)+4rem)] flex-col justify-center gap-8 overflow-y-auto px-6 py-10 sm:px-10 lg:px-12 lg:py-14">
                   <AuthenticationBrand />
                   <main id="conteudo" className="min-w-0">
                     <AnimatePresence mode="wait" initial={false}>

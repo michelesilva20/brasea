@@ -228,12 +228,132 @@ a:focus-visible > .brasea-link-draw,
     0 0 0 4px color-mix(in srgb, var(--brasea-color-primary) 20%, transparent);
 }
 
+/* Superfície compartilhada. Os valores repetem o cartão aprovado da plataforma (.ws-card). */
+.ws-card,
+.brasea-card {
+  background: var(--brasea-color-surface);
+  border: 1px solid color-mix(in srgb, var(--brasea-color-border) 72%, transparent);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--brasea-color-carvao) 5%, transparent),
+    0 18px 36px -22px color-mix(in srgb, var(--brasea-color-carvao) 22%, transparent);
+}
+
+.brasea-card-interactive {
+  transition:
+    transform 220ms var(--brasea-easing-standard),
+    box-shadow 220ms var(--brasea-easing-standard),
+    border-color 220ms var(--brasea-easing-standard);
+}
+
+.brasea-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brasea-color-primary) 28%, var(--brasea-color-border));
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--brasea-color-carvao) 6%, transparent),
+    0 24px 40px -22px color-mix(in srgb, var(--brasea-color-primary) 34%, transparent);
+}
+
+.ws-kpi-hero,
+.brasea-card-signature {
+  color: var(--brasea-color-on-primary);
+  border-color: transparent;
+  background-image:
+    radial-gradient(
+      16rem 10rem at 100% 100%,
+      color-mix(in srgb, var(--brasea-color-terracota) 70%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--brasea-color-primary) 84%, var(--brasea-color-terracota)),
+      var(--brasea-color-primary-active)
+    );
+  box-shadow: 0 22px 36px -20px color-mix(in srgb, var(--brasea-color-primary) 70%, transparent);
+}
+
+.brasea-card-muted {
+  background: color-mix(
+    in srgb,
+    var(--brasea-color-surface-elevated) 55%,
+    var(--brasea-color-surface)
+  );
+}
+
+@keyframes brasea-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes brasea-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.brasea-overlay-in {
+  animation: brasea-overlay-in var(--brasea-duration-modal) var(--brasea-easing-standard) both;
+}
+
+.brasea-modal-in {
+  animation: brasea-modal-in var(--brasea-duration-modal) var(--brasea-easing-decelerate) both;
+}
+
+.brasea-drawer-in {
+  animation: brasea-modal-in var(--brasea-duration-drawer) var(--brasea-easing-decelerate) both;
+}
+
+@keyframes brasea-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.brasea-rise-in {
+  animation: brasea-rise-in var(--brasea-duration-enter) var(--brasea-easing-decelerate) both;
+}
+
+.brasea-chart-reveal {
+  animation: brasea-overlay-in var(--brasea-duration-chart) var(--brasea-easing-decelerate) both;
+}
+
+.brasea-brand-in {
+  animation: brasea-modal-in var(--brasea-duration-brand) var(--brasea-easing-decelerate) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brasea-spin {
     animation: none;
   }
   .brasea-reveal {
     animation: none;
+  }
+  .brasea-card-interactive,
+  .brasea-overlay-in,
+  .brasea-modal-in,
+  .brasea-drawer-in,
+  .brasea-rise-in,
+  .brasea-chart-reveal,
+  .brasea-brand-in {
+    animation: none;
+    transition: none;
+  }
+  .brasea-card-interactive:hover {
+    transform: none;
   }
   .brasea-link-draw {
     transition: none;

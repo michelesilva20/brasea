@@ -19,14 +19,7 @@
   background-attachment: fixed;
 }
 
-.ws-card {
-  background: var(--brasea-color-surface);
-  border: 1px solid color-mix(in srgb, var(--brasea-color-border) 72%, transparent);
-  border-radius: 1.25rem;
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--brasea-color-carvao) 5%, transparent),
-    0 18px 36px -22px color-mix(in srgb, var(--brasea-color-carvao) 22%, transparent);
-}
+/* .ws-card e .ws-kpi-hero vivem em packages/ui/src/base.css, junto de .brasea-card. */
 
 .ws-lift {
   transition:
@@ -40,23 +33,6 @@
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--brasea-color-carvao) 6%, transparent),
     0 24px 40px -22px color-mix(in srgb, var(--brasea-color-primary) 34%, transparent);
-}
-
-.ws-kpi-hero {
-  color: var(--brasea-color-on-primary);
-  border-color: transparent;
-  background-image:
-    radial-gradient(
-      16rem 10rem at 100% 100%,
-      color-mix(in srgb, var(--brasea-color-terracota) 70%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      150deg,
-      color-mix(in srgb, var(--brasea-color-primary) 84%, var(--brasea-color-terracota)),
-      var(--brasea-color-primary-active)
-    );
-  box-shadow: 0 22px 36px -20px color-mix(in srgb, var(--brasea-color-primary) 70%, transparent);
 }
 
 .ws-nav-item {
