@@ -179,6 +179,14 @@ export function buildTokens(): BuiltTokens {
     `  --brasea-duration-panel: ${motion['panel']}ms;`,
     `  --brasea-duration-editorial: ${creative.motion['editorial']}ms;`,
     `  --brasea-duration-narrative: ${creative.motion['narrative']}ms;`,
+    // Aliases ENG-004. Não substituem hover (180ms) nem tema (250ms), já homologados na interface.
+    `  --brasea-duration-micro: ${creative.motion['micro']}ms;`,
+    `  --brasea-duration-dropdown: ${creative.motion['component']}ms;`,
+    `  --brasea-duration-modal: 250ms;`,
+    `  --brasea-duration-drawer: 300ms;`, // DERIVED ENG-004
+    `  --brasea-duration-enter: 350ms;`, // DERIVED ENG-004
+    `  --brasea-duration-chart: 500ms;`, // DERIVED ENG-004
+    `  --brasea-duration-brand: 600ms;`, // DERIVED ENG-004
     `  --brasea-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);`,
     `  --brasea-easing-decelerate: cubic-bezier(0.16, 1, 0.3, 1);`,
   ]
@@ -204,6 +212,14 @@ export function buildTokens(): BuiltTokens {
     `  --brasea-touch-pos: ${components.touch.posHeightPx}px;`,
     `  --brasea-touch-kitchen: ${components.touch.kitchenHeightPx}px;`,
     `  --brasea-form-max-width: 480px;`, // ENG-002-R01
+    `  --brasea-icon-sm: 16px;`,
+    `  --brasea-icon-md: 20px;`,
+    `  --brasea-icon-lg: 24px;`,
+    `  --brasea-icon-xl: 32px;`,
+    `  --brasea-modal-sm: 400px;`,
+    `  --brasea-modal-md: 560px;`,
+    `  --brasea-modal-lg: 760px;`,
+    `  --brasea-modal-xl: 960px;`,
     `  --brasea-focus-ring-width: 2px;`,
     `  --brasea-focus-ring-offset: 2px;`,
   ]

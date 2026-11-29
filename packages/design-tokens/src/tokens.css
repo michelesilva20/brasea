@@ -44,6 +44,13 @@
   --brasea-duration-panel: 320ms;
   --brasea-duration-editorial: 700ms;
   --brasea-duration-narrative: 1200ms;
+  --brasea-duration-micro: 150ms;
+  --brasea-duration-dropdown: 200ms;
+  --brasea-duration-modal: 250ms;
+  --brasea-duration-drawer: 300ms;
+  --brasea-duration-enter: 350ms;
+  --brasea-duration-chart: 500ms;
+  --brasea-duration-brand: 600ms;
   --brasea-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --brasea-easing-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
   --brasea-opacity-disabled: 0.55;
@@ -63,6 +70,14 @@
   --brasea-touch-pos: 48px;
   --brasea-touch-kitchen: 56px;
   --brasea-form-max-width: 480px;
+  --brasea-icon-sm: 16px;
+  --brasea-icon-md: 20px;
+  --brasea-icon-lg: 24px;
+  --brasea-icon-xl: 32px;
+  --brasea-modal-sm: 400px;
+  --brasea-modal-md: 560px;
+  --brasea-modal-lg: 760px;
+  --brasea-modal-xl: 960px;
   --brasea-focus-ring-width: 2px;
   --brasea-focus-ring-offset: 2px;
 }
