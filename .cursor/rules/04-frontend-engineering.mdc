@@ -10,4 +10,4 @@ alwaysApply: false
 - Estado remoto: TanStack Query; local: Zustand; formulários: React Hook Form + Zod; contratos via packages/api-client.
 - Sessão pelo BFF: sem tokens no navegador; cookies seguros e CSRF.
 - Responsivo, acessível (WCAG 2.2 AA), respeitar movimento reduzido.
-- Não implementar telas antes de missão e mockup homologado.
+- Não implementar telas sem missão explícita e referência criativa homologada (ENG-002: apenas login e recuperação).

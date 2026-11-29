@@ -1,44 +1,56 @@
 # Estado atual — BRASEA
 
-Atualizado em 28/11/2026. Missão: BRASEA-ENG-001-FIX.
+Atualizado em 29/11/2026. Missão: BRASEA-ENG-002 (Authentication Experience). Relatório: `docs/engineering/reports/BRASEA-ENG-002-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
-- Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado via GitHub CLI; conta `michelesilva20`, sem exposição de token).
-- Branch: `chore/engineering-foundation` (base `main` `8ff0bd7`). Sem push/merge.
-- GitHub CLI autenticado no keyring; protocolo Git HTTPS; escopos do token não impressos.
+- Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
+- Branch atual: `feat/authentication-experience`, criada a partir de `chore/engineering-foundation` (`c16dc7e`). Commits locais listados no relatório.
 
 ## Código e testes
 
-- Código de aplicação: nenhum.
-- Testes existentes: nenhum. Testes executados: nenhum, além de `scripts/verify-foundation.ps1`.
-- Funcionalidades de negócio: não iniciadas.
+- Frontend implementado (somente interface): `apps/web` (`/login`, `/forgot-password`, 404) e `packages/{ui,design-tokens,brand-assets}`.
+- Não implementado: autenticação real, Keycloak, backend ou API (nem fictícia), sessão, rotas protegidas, landing, Workspace, dashboards, serviços Java.
+- Execução em 29/11/2026: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 124/124; `pnpm test:e2e` 55/55 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Detalhes e comandos no relatório.
+- Cobertura percentual: não medida.
+
+## Frontend
+
+- Stack (versões instaladas): React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, React Router 8.5.3, React Hook Form 7.92.0, Zod 4.6.7, Motion 14.14.0, Lucide 1.83.0, Fontsource Plus Jakarta Sans 5.3.0 (OFL-1.1), Vitest 5.1.2, Playwright 1.65.1, Storybook 10.6.9, ESLint 10.16.0, TypeScript 6.0.3. Node 24.16.0, pnpm 9.15.4.
+- Tema claro/escuro/sistema; preferência em `localStorage['brasea.theme']` (nenhum outro dado persistido).
+- O formulário valida e demonstra estados (processando, indisponível). **Não autentica, não envia credenciais, não envia e-mail.**
+- Tokens: JSON oficiais → `packages/design-tokens` (gerador). **Tokens DERIVADOS pendentes de homologação** (borda de controle, foco, hover/active, desabilitado, editorial, alturas de 52 px). Ver `docs/engineering/design-system-foundation.md`.
+- Bundle de produção: JS 562 kB (183 kB gzip), CSS 37 kB (9,5 kB gzip); o Vite avisa chunk > 500 kB (sem code-splitting ainda).
+- Revisão do Creative QA pela proprietária: pendente (capturas em `docs/engineering/evidence/BRASEA-ENG-002/`).
 
 ## Fundação
 
 - Cinco ZIPs originais em `docs/source-packages`; SHA-256 em `docs/governance/package-import.json`.
-- 50 arquivos originais extraídos sem alteração de bytes.
+- 50 arquivos originais extraídos sem alteração de bytes. Assets e JSON dos kits intactos.
 - Starter (exemplo Java, teste, script, workflow) permanece só no ZIP.
-- Regras Cursor 00–11 em `.cursor/rules/`. Formato `.mdc` conferido contra https://cursor.com/docs/rules (Always Apply, globs, Apply Intelligently).
-- `scripts/verify-foundation.ps1` existe e foi executado em 28/11/2026 18:34. Resultado: `REQUIRED: PASS`, exit 0. Única nota futura: Maven ausente.
+- Regras Cursor 00–11 em `.cursor/rules/`. `scripts/verify-foundation.ps1`: `REQUIRED: PASS` (exit 0) em 29/11/2026.
 
-## Tokens
+## Tokens de marca
 
-Paleta institucional inalterada. JSON oficiais dos kits não foram editados.
-- Carvão `#242321`: marca e superfície escura.
-- `#191817`: canvas escuro semântico da aplicação.
+Paleta institucional inalterada. Carvão `#242321`: marca e superfície escura. `#191817`: canvas escuro semântico da aplicação.
 
 ## Documentos ainda não recuperados
 
 Product Bible; PRD; registro integral das 63 decisões; detalhamento da fase AI / DEC-064; originais DOCX de várias bíblias (há extrações em `docs/reference/`). Lista em `docs/README.md`.
 
+## Lacunas e limitações conhecidas
+
+- Arquivos de fonte oficiais da marca ausentes (usada a variante OFL via npm).
+- WCAG 2.2 AA é meta, sem declaração de conformidade; falta teste manual com leitores de tela e outros navegadores (somente Chromium testado).
+- Regressão visual automatizada não implementada (capturas são evidência, não baseline).
+
 ## Ambiente
 
 - Git 2.55.0. Windows. Java Temurin 25.0.4.1 LTS. Node 24.16.0. npm 11.13.0. pnpm 9.15.4. Docker 29.5.3. Compose v5.1.4. gh 2.96.0.
-- Maven: ausente. Dependência futura de missões backend; não instalado nesta missão.
+- Maven: ausente. Dependência futura de missões backend; não instalado.
 
 ## Próxima missão
 
-BRASEA-CRE-001 — Authentication Creative Direction (ChatGPT).
+Revisão visual (Creative QA) pela proprietária e homologação dos tokens derivados; em seguida, Identity Integration (Keycloak/OIDC via BFF, depende de Maven).

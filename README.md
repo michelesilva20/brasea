@@ -2,15 +2,35 @@
 
 Food Service Operating System AI-native da EMILABS. Posicionamento: The Modern Table.
 
-Este repositório está em fundação documental. Não há aplicação, serviço, cobertura de testes nem deploy ativos.
+Este repositório contém a fundação documental e a **experiência de autenticação (somente interface)** da missão BRASEA-ENG-002. Não há backend, serviço, autenticação real, sessão nem deploy.
 
 ## Estado atual
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Remote privado: [github.com/michelesilva20/brasea](https://github.com/michelesilva20/brasea).
-- Branch principal: `main`. Trabalho de fundação em `chore/engineering-foundation` (sem merge nesta etapa).
+- Branch principal: `main`. Fundação em `chore/engineering-foundation`; frontend de autenticação em `feat/authentication-experience` (sem push nem merge nesta etapa).
 - Código de negócio: não iniciado. O exemplo Java do Starter permanece apenas no ZIP original.
-- Desenvolvimento de interfaces e serviços: não autorizado até nova instrução.
+- Frontend implementado: `/login` e `/forgot-password` (ver `CURRENT_STATE.md`). O formulário valida campos, mas **não autentica**, não envia credenciais, não cria sessão e não envia e-mail.
+
+## Executar o frontend
+
+Requisitos: Node 24 e pnpm 9.15.4 (`corepack` ou instalação existente).
+
+```powershell
+pnpm install          # instala as dependências do workspace
+pnpm dev              # http://localhost:5173/login
+pnpm build            # build de produção de apps/web
+pnpm preview          # serve o build em http://localhost:4173
+pnpm typecheck        # tsc --noEmit
+pnpm lint             # ESLint (inclui jsx-a11y)
+pnpm test             # Vitest + Testing Library
+pnpm test:e2e         # Playwright (build + preview automáticos); requer `pnpm exec playwright install chromium`
+pnpm storybook        # http://localhost:6006
+pnpm build-storybook  # saída em packages/ui/storybook-static
+pnpm tokens:check     # verifica se os tokens gerados estão atualizados
+```
+
+Capturas de Creative QA: `docs/engineering/evidence/BRASEA-ENG-002/` (geradas por `apps/web/e2e/creative-qa.spec.ts`).
 
 Leia, nesta ordem: [AGENTS.md](AGENTS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md).
 
@@ -20,14 +40,14 @@ Cinco serviços (identity, operations, production, analytics, bloom) e um gatewa
 
 ## Stack prevista
 
-Planejada, não instalada como produto: Java 25, Spring, Maven por serviço, PostgreSQL, Kafka, Keycloak, React, TypeScript, Vite, pnpm. Maven ainda não está no ambiente local e não é requisito da fundação.
+Backend planejado, não instalado: Java 25, Spring, Maven por serviço, PostgreSQL, Kafka, Keycloak. Maven ainda não está no ambiente local. Frontend em uso (ENG-002): React, TypeScript, Vite, pnpm workspaces, Tailwind CSS, React Router, React Hook Form + Zod, Motion, Vitest, Testing Library, Playwright e Storybook (versões em `CURRENT_STATE.md`).
 
 ## Organização
 
 | Caminho | Função hoje |
 | --- | --- |
-| `apps/` | Reservado às experiências web e landing |
-| `packages/` | Reservado a UI, tokens, cliente de API e marca; catálogo em `packages/brand-assets/` |
+| `apps/web` | Experiência de autenticação (login e recuperação) |
+| `packages/` | `ui`, `design-tokens` e `brand-assets` (ENG-002); `api-client` ainda não criado |
 | `assets/` | Logos, monogramas, grafismos Bloom e tokens originais dos kits |
 | `docs/` | ZIPs originais, bíblias, inventário e relatórios |
 | `infra/` | Notas de infraestrutura; nenhum provisionamento |

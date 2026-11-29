@@ -17,9 +17,9 @@ Não há datas de entrega confirmadas. A aprovação documental não homologa pr
 | # | Incremento | Responsável | Dependências | Status real |
 |---|---|---|---|---|
 | 1 | Engineering Foundation (ENG-001) | Cursor | — | Concluída com limitações; encerramento ENG-001-FIX aplicado |
-| 2 | Authentication Creative Direction (CRE-001) | ChatGPT | 1 | Não iniciada |
-| 3 | Frontend & Design System Foundation (ENG-002) | Cursor | 2 | Não iniciada |
-| 4 | Authentication Experience (ENG-003) | Cursor | 2, 3 | Não iniciada |
+| 2 | Authentication Creative Direction (CRE-001) | ChatGPT | 1 | Entregue (referência criativa) |
+| 3 | Frontend & Design System Foundation + Authentication Experience (ENG-002, absorve o antigo ENG-003) | Cursor | 2 | Implementada localmente (somente interface); aguarda Creative QA e homologação dos tokens derivados |
+| 4 | Refinamento visual da autenticação (se solicitado pelo Creative QA) | ChatGPT/Cursor | 3 | Não iniciada |
 | 5 | Identity Integration (ENG-004) | Cursor | 4; Maven instalado | Não iniciada |
 | 6 | Intelligent Workspace (CRE-002/ENG-005) | ChatGPT/Cursor | 5 | Não iniciada |
 | 7 | Management Platform | Cursor | 6 | Não iniciada |

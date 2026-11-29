@@ -4,7 +4,7 @@
 BRASEA (EMILABS) é um Food Service Operating System AI-native, com posicionamento The Modern Table. Não é um CRUD genérico nem um chatbot isolado.
 
 ## Escopo atual confirmado pela proprietária
-Somente criação e organização do repositório. NÃO iniciar desenvolvimento de código, scaffolds, testes de aplicação ou serviços até nova instrução explícita. Esta restrição prevalece sobre orientações gerais de modo EXECUTION. O bootstrap iniciado durante a implantação foi retirado.
+A fundação (ENG-001) foi concluída. A missão BRASEA-ENG-002 (Authentication Experience) autoriza explicitamente, e somente, o frontend de autenticação: workspace pnpm, `apps/web`, `packages/{ui,design-tokens,brand-assets}`, Design System, testes e Storybook, **somente interface**. Continuam NÃO autorizados, até nova instrução explícita: autenticação real, Keycloak, backend ou API fictícia, sessão, rotas protegidas, microsserviços, landing page, Workspace/dashboards e deploy. Esta restrição prevalece sobre orientações gerais de modo EXECUTION.
 
 Workspace oficial: `C:\projetos\brasea`. Não usar `C:\projetos\dev\brasea` nem `C:\projetos\dev\brasea-engineering-os`.
 
@@ -38,7 +38,7 @@ Cinco serviços independentes: identity, operations, production, analytics, bloo
 Java 25 LTS, Spring, Maven por serviço, hexagonal. Versões concretas de Spring Boot, Cloud e AI só com evidência da documentação oficial. Transações no limite do caso de uso; valores monetários em decimal. Maven é dependência futura de missões backend, não requisito da fundação.
 
 ## Regras frontend
-React, TypeScript, Vite, pnpm, organização por feature (DEC-059). Estado remoto: TanStack Query; local: Zustand; formulários: React Hook Form + Zod. Sessão pelo BFF: sem tokens no navegador. Não implementar telas antes de missão e mockup homologado.
+React, TypeScript, Vite, pnpm, organização por feature (DEC-059). Estado remoto: TanStack Query; local: Zustand; formulários: React Hook Form + Zod. Sessão pelo BFF: sem tokens no navegador. Não implementar telas sem missão explícita e referência criativa homologada (ENG-002 cobre apenas login e recuperação de acesso, a partir de BRASEA-CRE-001).
 
 ## Segurança e multi-tenancy
 Negar acesso por padrão. Tenant = organização; contexto de unidade validado no servidor. BFF/OIDC com PKCE; tokens no servidor, cookies seguros e CSRF. Não implementar endpoint próprio que receba senha do Keycloak. RLS como defesa adicional. Nunca versionar segredos ou dados reais.
@@ -58,7 +58,7 @@ Tokens de marca não se confundem com tokens semânticos da aplicação:
 - Não sobrescrever os JSON oficiais dos kits. Fonte: `assets/design-system/*.json` e `assets/creative/tokens/`.
 
 ## Estrutura do monorepo
-Estrutura-alvo (diretórios criados somente quando necessários): `apps/{web,landing}`, `services/{gateway,identity-service,operations-service,production-service,analytics-service,bloom-service}`, `packages/{ui,design-tokens,brand-assets,api-client}`, `contracts/{openapi,events,schemas}`, `infra/*`, `docs/*`. Hoje existem documentação, assets e configuração. Regras detalhadas em `.cursor/rules/` (00–11); elas referenciam este arquivo e não o substituem.
+Estrutura-alvo (diretórios criados somente quando necessários): `apps/{web,landing}`, `services/{gateway,identity-service,operations-service,production-service,analytics-service,bloom-service}`, `packages/{ui,design-tokens,brand-assets,api-client}`, `contracts/{openapi,events,schemas}`, `infra/*`, `docs/*`. Hoje existem documentação, assets, configuração, `apps/web` e `packages/{ui,design-tokens,brand-assets}` (ENG-002). Regras detalhadas em `.cursor/rules/` (00–11); elas referenciam este arquivo e não o substituem.
 
 ## Convenções Git
 Branches `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/`. Conventional Commits. Sem force push, sem commit direto na main, push/merge só com autorização.

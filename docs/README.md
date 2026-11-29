@@ -8,6 +8,7 @@
 - creative/: orientações originais do Creative Kit; SVGs e tokens em assets/creative/.
 - starter/: README e instruções originais do Starter, preservadas como referências.
 - reference/: Bíblias de arquitetura, design e UX recuperadas anteriormente em texto; marca e criação como extrações DOCX sem imagens.
+- engineering/: relatórios de missão (`reports/`), evidências visuais (`evidence/`) e `design-system-foundation.md` (tokens, componentes, tema e motion implementados).
 - governance/package-import.json: integridade, inventário completo dos ZIPs e mapeamento dos 50 arquivos extraídos.
 - governance/source-inventory.json: identidades e estado de incorporação das fontes.
 

@@ -1,6 +1,6 @@
 ﻿# Catálogo de assets da marca
 
-Os arquivos originais permanecem em `assets/` (preservados byte a byte; mapeamento e SHA-256 em `docs/governance/package-import.json`). Este diretório é o ponto de destino futuro do pacote `brand-assets`; nada foi movido para evitar quebrar referências. Status de aprovação: originais fornecidos pela proprietária nos kits v1.0 (tratados como APPROVED para uso; sem licença externa conhecida).
+Os arquivos originais permanecem em `assets/` (preservados byte a byte; mapeamento e SHA-256 em `docs/governance/package-import.json`). O pacote `@brasea/brand-assets` (`src/index.ts`) importa diretamente esses arquivos (logos, monogramas, favicon e ícones de app), sem copiá-los, movê-los, redesenhá-los ou converter PNG em SVG; nada foi movido para evitar quebrar referências. Status de aprovação: originais fornecidos pela proprietária nos kits v1.0 (tratados como APPROVED para uso; sem licença externa conhecida).
 
 | Categoria | Local | Formatos | Observações |
 |---|---|---|---|
@@ -24,4 +24,4 @@ A paleta institucional não foi alterada. Os JSON oficiais dos kits permanecem i
 `assets/creative/tokens/tokens.json` marca `dark.background` como `#242321` com status `proposed implementation tokens`. Isso é token de marca/proposta criativa, não o canvas semântico da aplicação. Na implementação futura de temas, usar canvas `#191817` e superfície `#242321`.
 
 ## Faltantes (não gerar substitutos)
-Logo alternativo/horizontal distinto, versões transparentes explicitamente rotuladas, fontes (Plus Jakarta Sans não está no repositório; confirmar licença OFL antes de incluir), ilustrações, fotografias, ícones de interface, motion assets, versões vetoriais nativas (originais de design).
+Logo alternativo/horizontal distinto, versões transparentes explicitamente rotuladas, arquivos de fonte oficiais (a interface usa `@fontsource-variable/plus-jakarta-sans` 5.3.0, OFL-1.1 conforme o `package.json` do pacote, como dependência npm; os arquivos oficiais da marca seguem ausentes), ilustrações, fotografias, ícones de interface, motion assets, versões vetoriais nativas (originais de design).
