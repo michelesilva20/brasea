@@ -1,4 +1,4 @@
-# Design System — fundação (BRASEA-ENG-002)
+# Design System — fundação (BRASEA-ENG-002 / ENG-002-R01)
 
 Implementação inicial dos tokens e componentes usados pela experiência de autenticação. Fontes oficiais: `assets/design-system/*.json` e `assets/creative/tokens/tokens.json` (nunca editados). Marca e semântica não se confundem: Carvão `#242321` é cor institucional e superfície escura; `#191817` é o canvas escuro semântico.
 
@@ -19,7 +19,7 @@ assets/creative/tokens/*.json ┴─> packages/design-tokens/scripts/generate.ts
 | Camada | Exemplos | Observação |
 | --- | --- | --- |
 | Primitive | `--brasea-color-brasa/terracota/creme/carvao`, espaçamento 4–96, raios, escala tipográfica, durações e easings, z-index | Independente de tema |
-| Semantic | `--brasea-color-canvas/surface/surface-elevated/border/border-control/text-primary/text-secondary/primary/on-primary/focus/success/warning/danger/info`; `--brasea-editorial-*` | Claro em `:root, [data-theme="light"]`; escuro em `[data-theme="dark"]` (e `prefers-color-scheme` quando não há `data-theme`) |
+| Semantic | `--brasea-color-canvas/surface/surface-elevated/border/border-control/text-primary/text-secondary/primary/on-primary/focus/success/warning/danger/info` | Claro em `:root, [data-theme="light"]`; escuro em `[data-theme="dark"]` (e `prefers-color-scheme` quando não há `data-theme`) |
 | Component | `--brasea-button-height-md/lg`, `--brasea-input-height`, `--brasea-icon-button-size`, `--brasea-form-max-width` | Independente de tema |
 
 O Tailwind CSS v4 consome as variáveis por `@theme inline` em `packages/ui/src/theme.css` (`bg-canvas`, `text-fg`, `border-line-control`, `rounded-controls` …). Não há cores soltas em componentes.
@@ -34,9 +34,8 @@ Não existem nos JSON oficiais; foram derivados nesta missão para atender WCAG 
 | `focus` | = `primary` (`#A92E23`) | = `primary` (`#E46C42`) | Anel de foco com ≥ 3:1 |
 | `primary-hover` / `primary-active` | mistura 88% / 78% com Carvão | mistura 88% / 78% com Creme | Estados do botão primário |
 | `disabled-bg` / `disabled-text` | `border` / `text-secondary` | idem | Estado desabilitado |
-| `--brasea-editorial-*` | Brasa sobre Creme/Terracota/Carvão | Carvão sobre Creme/Terracota/Brasa | Composição do painel editorial |
-| `--brasea-button-height-lg`, `--brasea-input-height` | 52 px | 52 px | Especificação da missão (controles de 52 px) |
-| `--brasea-form-max-width` | 400 px | 400 px | Especificação da missão |
+| `--brasea-button-height-lg`, `--brasea-input-height` | 54 px / 56 px | 54 px / 56 px | ENG-002-R01 (botão 54 px; campos 54–58 px) |
+| `--brasea-form-max-width` | 480 px | 480 px | ENG-002-R01 (coluna do formulário) |
 
 ## Tipografia
 
@@ -55,12 +54,17 @@ Acessibilidade embutida: label associada, `aria-describedby`/`aria-invalid`, reg
 
 ## Logo
 
-`selectLogoVariant(contexto, tema)`: editorial claro → mono claro; editorial escuro → negativo; canvas claro → principal; canvas escuro → negativo. Arquivos originais de `assets/brand/` importados sem alteração; nenhum redesenho nem conversão de PNG para SVG.
+`selectLogoVariant(contexto, tema)`: canvas claro → principal; canvas escuro → negativo (usado na autenticação, acima do formulário). O contexto `editorial` (mono claro/negativo sobre superfície de marca) permanece na API, sem uso na autenticação após a R01. Arquivos originais de `assets/brand/` importados sem alteração; nenhum redesenho nem conversão de PNG para SVG.
 
-## Motion — Kinetic Geometry
+## Direção criativa da autenticação — Gastronomic Signature (ENG-002-R01)
 
-Geometria oficial dos SVGs (`assets/creative/svg/`) reorganizada em componentes React (`geometry.ts`, conferida contra os SVGs por teste). Entrada e transições de rota com Motion (opacidade/deslocamento, 250–700 ms); laços contínuos em CSS, pausáveis pelo botão "Pausar animação" e desativados em `prefers-reduced-motion`. Sem WebGL.
+"Gastronomic Gallery + Signature Minimalism": canvas contínuo (`#FAF7F1` claro / `#191817` escuro), sem cartões nem divisórias; grupo esquerdo = fotografia vertical + uma Signature Petal; grupo direito = logo oficial + formulário funcional. Substitui a composição Kinetic Geometry (painel vermelho, Bloom central, círculos, linhas, pausa), rejeitada visualmente.
 
+- **Fotografia**: asset independente `assets/photography/authentication-gastronomic-editorial.webp` (ver `assets/photography/README.md`). Enquanto ausente, `GastronomicImage` exibe placeholder identificado como pendência; ao adicionar o arquivo, ele é detectado em tempo de build (`import.meta.glob`).
+- **Signature Petal**: uma pétala do Bloom oficial (`assets/creative/svg/bloom.svg`, rotação 90°), Terracota, decorativa; `geometry.ts` é conferido contra o SVG por teste.
+- **Forma de fundo**: círculo suave Creme/elevado no canto superior esquerdo, decorativo.
+- **Motion**: entrada única de ~1 s (foto, pétala, logo, título, campos e botão em sequência, só opacidade/transform); sem laços contínuos, parallax ou rotação; `prefers-reduced-motion` remove a coreografia; troca de tema 250 ms.
+- **Tipografia**: título fluido 42–48 px (`Heading size="title"`), overline 12 px/0,22 em, `Text variant="lead"` 17–19 px, `small` 13 px.
 ## Limites conhecidos
 
 - WCAG 2.2 AA é meta; esta fundação não declara conformidade. Verificações: cálculo local de contraste dos tokens, axe-core automatizado e testes de teclado. Falta teste manual com leitores de tela.

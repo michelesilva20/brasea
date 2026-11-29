@@ -1,13 +1,13 @@
 # Estado atual — BRASEA
 
-Atualizado em 29/11/2026. Missão: BRASEA-ENG-002 (Authentication Experience). Relatório: `docs/engineering/reports/BRASEA-ENG-002-RPT.md`.
+Atualizado em 29/11/2026. Missão: BRASEA-ENG-002-R01 (Authentication Experience Redesign, direção "Gastronomic Signature — Gastronomic Gallery + Signature Minimalism"). Relatórios: `docs/engineering/reports/BRASEA-ENG-002-R01-RPT.md` e `docs/engineering/reports/BRASEA-ENG-002-RPT.md` (missão original).
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/authentication-experience`, criada a partir de `chore/engineering-foundation` (`c16dc7e`). Commits locais listados no relatório.
+- Branch atual: `refactor/authentication-gastronomic-signature`, criada a partir de `feat/authentication-experience` (revisão visual R01). Commits locais listados no relatório. Sem push/merge.
 
 ## Código e testes
 
@@ -21,9 +21,9 @@ Atualizado em 29/11/2026. Missão: BRASEA-ENG-002 (Authentication Experience). R
 - Stack (versões instaladas): React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, React Router 8.5.3, React Hook Form 7.92.0, Zod 4.6.7, Motion 14.14.0, Lucide 1.83.0, Fontsource Plus Jakarta Sans 5.3.0 (OFL-1.1), Vitest 5.1.2, Playwright 1.65.1, Storybook 10.6.9, ESLint 10.16.0, TypeScript 6.0.3. Node 24.16.0, pnpm 9.15.4.
 - Tema claro/escuro/sistema; preferência em `localStorage['brasea.theme']` (nenhum outro dado persistido).
 - O formulário valida e demonstra estados (processando, indisponível). **Não autentica, não envia credenciais, não envia e-mail.**
-- Tokens: JSON oficiais → `packages/design-tokens` (gerador). **Tokens DERIVADOS pendentes de homologação** (borda de controle, foco, hover/active, desabilitado, editorial, alturas de 52 px). Ver `docs/engineering/design-system-foundation.md`.
+- Tokens: JSON oficiais → `packages/design-tokens` (gerador). **Tokens DERIVADOS pendentes de homologação** (borda de controle, foco, hover/active, desabilitado, alturas de botão/campo, largura do formulário). Ver `docs/engineering/design-system-foundation.md`.
 - Bundle de produção: JS 562 kB (183 kB gzip), CSS 37 kB (9,5 kB gzip); o Vite avisa chunk > 500 kB (sem code-splitting ainda).
-- Revisão do Creative QA pela proprietária: pendente (capturas em `docs/engineering/evidence/BRASEA-ENG-002/`).
+- Redesenho R01 aplicado: canvas contínuo, fotografia vertical + Signature Petal (pétala oficial do Bloom), logo acima do formulário, forma de fundo suave. Painel vermelho, Bloom central, geometria cinética e botão de pausa foram removidos. Tokens `--brasea-editorial-*` removidos; novos: botão 54 px, campo 56 px, coluna do formulário 480 px.\n- **Dependência aberta: fotografia oficial** `assets/photography/authentication-gastronomic-editorial.webp` ausente do repositório; a tela usa placeholder identificado (ver `assets/photography/README.md`). Nenhuma imagem foi gerada, baixada ou recortada do mockup.\n- Revisão do Creative QA pela proprietária: pendente (capturas R01 em `docs/engineering/evidence/BRASEA-ENG-002-R01/`; as da missão anterior permanecem em `.../BRASEA-ENG-002/` como histórico da composição rejeitada).
 
 ## Fundação
 
