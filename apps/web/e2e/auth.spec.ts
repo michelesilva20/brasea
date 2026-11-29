@@ -38,8 +38,20 @@ test.describe('Login', () => {
       (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
     )
     expect(loaded).toBe(true)
-    await expect(logo).toHaveAttribute('data-logo-variant', 'monoClaro')
-    await expect(page.getByText('The Food Service OS')).toBeVisible()
+    await expect(logo).toHaveAttribute('data-logo-variant', 'principal')
+    await expect(page.getByText('The Food Service OS')).toHaveCount(0)
+    await expect(page.getByRole('img', { name: 'BRASEA' })).toHaveCount(1)
+  })
+
+  test('2b. no tema escuro usa o logo negativo oficial', async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: 'dark' })
+    const page = await context.newPage()
+    await openLogin(page)
+    await expect(page.getByRole('img', { name: 'BRASEA' })).toHaveAttribute(
+      'data-logo-variant',
+      'negativo',
+    )
+    await context.close()
   })
 
   test('3. exibe os campos, rótulos e ações', async ({ page }) => {
@@ -118,7 +130,7 @@ test.describe('Login', () => {
     await openLogin(page)
     await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: 'Ir para o formulário' })).toBeFocused()
-    const order = ['Pausar animação', 'Ativar tema escuro', 'E-mail profissional', 'Senha']
+    const order = ['Ativar tema escuro', 'E-mail profissional', 'Senha']
     for (const name of order) {
       await page.keyboard.press('Tab')
       const focused = page.locator(':focus')
@@ -150,22 +162,105 @@ test.describe('Login', () => {
     await expect(page.getByText('Informe seu e-mail')).toBeVisible()
   })
 
-  test('pausa e retoma a animação do painel editorial', async ({ page }) => {
+  test('composição: fotografia à esquerda, formulário à direita e sem controle de pausa', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const page = await context.newPage()
     await openLogin(page)
-    const panel = page.getByRole('complementary', { name: 'Apresentação da BRASEA' })
-    await expect(panel).toHaveAttribute('data-motion', 'running')
-    await panel.getByRole('button', { name: /Pausar animação/ }).click()
-    await expect(panel).toHaveAttribute('data-motion', 'paused')
-    const state = await page
-      .locator('.ed-loop')
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationPlayState)
-    expect(state).toBe('paused')
-    await panel.getByRole('button', { name: /Retomar animação/ }).click()
-    await expect(panel).toHaveAttribute('data-motion', 'running')
+    await page.waitForTimeout(1600)
+    await expect(page.getByRole('complementary')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /Pausar|Retomar/ })).toHaveCount(0)
+
+    const photo = (await page.getByTestId('gastronomic-image').boundingBox())!
+    const petal = (await page.getByTestId('signature-petal').boundingBox())!
+    const logo = (await page.getByRole('img', { name: 'BRASEA' }).boundingBox())!
+    const form = (await page.getByTestId('login-form').boundingBox())!
+    const toggle = (await page.getByTestId('theme-toggle').boundingBox())!
+
+    // Fotografia vertical (3:4) e à esquerda do grupo funcional.
+    expect(photo.height).toBeGreaterThan(photo.width)
+    expect(photo.width / photo.height).toBeCloseTo(0.75, 1)
+    expect(photo.x + photo.width).toBeLessThan(logo.x)
+    // Logo acima do formulário, na mesma coluna, com largura entre 170 e 200 px.
+    expect(logo.y + logo.height).toBeLessThan(form.y)
+    expect(Math.abs(logo.x - form.x)).toBeLessThanOrEqual(2)
+    expect(logo.width).toBeGreaterThanOrEqual(170)
+    expect(logo.width).toBeLessThanOrEqual(200)
+    // Formulário com no máximo 480 px.
+    expect(form.width).toBeLessThanOrEqual(480)
+    // Pétala sobreposta ao canto inferior direito da fotografia.
+    expect(petal.x).toBeLessThan(photo.x + photo.width)
+    expect(petal.x + petal.width).toBeGreaterThan(photo.x + photo.width)
+    expect(petal.y + petal.height).toBeGreaterThan(photo.y + photo.height)
+    expect(petal.y).toBeLessThan(photo.y + photo.height)
+    // Controle de tema no canto superior direito, 44 x 44 px.
+    expect(toggle.x + toggle.width).toBeGreaterThan(1440 - 80)
+    expect(toggle.y).toBeLessThan(60)
+    expect(toggle.width).toBeGreaterThanOrEqual(44)
+    expect(toggle.height).toBeGreaterThanOrEqual(44)
+    await context.close()
+  })
+
+  test('fotografia: carrega o asset oficial ou exibe placeholder identificado', async ({
+    page,
+  }) => {
+    await openLogin(page)
+    const photo = page.getByTestId('gastronomic-image')
+    const state = await photo.getAttribute('data-photo-state')
+    if (state === 'image') {
+      const img = photo.locator('img')
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+        .toBe(true)
+      await expect(img).toHaveAttribute('fetchpriority', 'high')
+    } else {
+      // Asset oficial ausente: o placeholder é identificado como pendência.
+      expect(state).toBe('placeholder')
+      await expect(photo).toContainText('Fotografia editorial pendente')
+    }
+  })
+
+  test('microinteração: a seta do botão desloca no máximo 3 px no hover', async ({ page }) => {
+    await openLogin(page)
+    await page.waitForTimeout(1600)
+    const button = page.getByRole('button', { name: 'Acessar meu espaço' })
+    const arrow = button.locator('span[aria-hidden="true"]').last()
+    const before = await arrow.evaluate((el) => parseFloat(getComputedStyle(el).translate) || 0)
+    await button.hover()
+    await page.waitForTimeout(400)
+    const after = await arrow.evaluate((el) => parseFloat(getComputedStyle(el).translate) || 0)
+    expect(after - before).toBeGreaterThan(0)
+    expect(after - before).toBeLessThanOrEqual(3.01)
+  })
+  test('sem animações infinitas (a coreografia termina e não há movimento contínuo)', async ({
+    page,
+  }) => {
+    await openLogin(page)
+    await page.waitForTimeout(1800)
+    const infinite = await page.evaluate(
+      () =>
+        document.getAnimations().filter((a) => (a.effect?.getTiming().iterations ?? 1) === Infinity)
+          .length,
+    )
+    expect(infinite).toBe(0)
+  })
+
+  test('preserva a composição ao navegar entre login e recuperação', async ({ page }) => {
+    await openLogin(page)
+    await page.waitForTimeout(1600)
+    const before = await page.getByTestId('gastronomic-image').boundingBox()
+    await page.getByRole('link', { name: 'Esqueci minha senha' }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Recupere seu acesso.' }),
+    ).toBeVisible()
+    await page.waitForTimeout(600)
+    const after = await page.getByTestId('gastronomic-image').boundingBox()
+    for (const key of ['x', 'y', 'width', 'height'] as const) {
+      expect(after![key]).toBeCloseTo(before![key], 0)
+    }
   })
 })
-
 test.describe('Recuperação de acesso', () => {
   test('9 e 10. navega para a recuperação e retorna ao login', async ({ page }) => {
     await openLogin(page)
@@ -209,6 +304,7 @@ test.describe('Responsividade (12 e 13)', () => {
     [1366, 768],
     [1024, 768],
     [768, 1024],
+    [430, 932],
     [390, 844],
     [375, 667],
     [320, 640],
@@ -242,11 +338,15 @@ test.describe('Movimento reduzido (14)', () => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
     await openLogin(page)
-    const states = await page
-      .locator('.ed-loop')
-      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).animationName))
-    expect(states.length).toBeGreaterThan(0)
-    for (const name of states) expect(name).toBe('none')
+    // Sem coreografia: fotografia, pétala e logo já estão visíveis e sem deslocamento/escala.
+    for (const id of ['gastronomic-image', 'signature-petal']) {
+      const style = await page.getByTestId(id).evaluate((el) => {
+        const node = el.closest('[style]') as HTMLElement | null
+        return { opacity: getComputedStyle(el).opacity, transform: node?.style.transform ?? '' }
+      })
+      expect(Number(style.opacity)).toBe(1)
+      expect(style.transform === '' || style.transform === 'none').toBe(true)
+    }
     // O conteúdo funcional fica visível imediatamente.
     await expect(page.getByLabel('E-mail profissional')).toBeVisible()
     const opacity = await page

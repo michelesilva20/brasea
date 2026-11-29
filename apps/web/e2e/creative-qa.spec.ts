@@ -4,14 +4,14 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /**
- * Capturas reais para Creative QA (ENG-002). Salva em docs/engineering/evidence/BRASEA-ENG-002/.
+ * Capturas reais para Creative QA (ENG-002-R01). Salva em docs/engineering/evidence/BRASEA-ENG-002-R01/.
  * Nenhuma credencial real é usada: apenas texto de exemplo em campos de e-mail inválido.
  */
 const here = dirname(fileURLToPath(import.meta.url))
-const outDir = resolve(here, '../../../docs/engineering/evidence/BRASEA-ENG-002')
+const outDir = resolve(here, '../../../docs/engineering/evidence/BRASEA-ENG-002-R01')
 mkdirSync(outDir, { recursive: true })
 
-const INTRO_MS = 2000
+const INTRO_MS = 1800
 
 async function open(page: Page, path: string) {
   await page.goto(path)
@@ -32,6 +32,7 @@ const shots: Array<{
   { name: 'notebook-light-1366x768', width: 1366, height: 768, scheme: 'light' },
   { name: 'tablet-landscape-light-1024x768', width: 1024, height: 768, scheme: 'light' },
   { name: 'tablet-portrait-light-768x1024', width: 768, height: 1024, scheme: 'light' },
+  { name: 'mobile-light-430x932', width: 430, height: 932, scheme: 'light' },
   { name: 'mobile-light-390x844', width: 390, height: 844, scheme: 'light' },
   { name: 'mobile-dark-390x844', width: 390, height: 844, scheme: 'dark' },
   { name: 'mobile-light-375x667', width: 375, height: 667, scheme: 'light' },

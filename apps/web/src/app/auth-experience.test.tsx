@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { ThemeProvider } from '@brasea/ui'
@@ -53,14 +53,14 @@ describe('rotas', () => {
 })
 
 describe('Login', () => {
-  it('exibe o conteúdo oficial do painel editorial e do formulário', async () => {
+  it('exibe o conteúdo oficial do formulário e remove a composição rejeitada', async () => {
     renderAt('/login')
     expect(await screen.findByText('Bom ter você aqui.')).toBeInTheDocument()
     expect(screen.getByText('Entre no seu espaço de trabalho.')).toBeInTheDocument()
     expect(screen.getByText('BRASEA / Acesso')).toBeInTheDocument()
-    expect(screen.getByText('The Food Service OS')).toBeInTheDocument()
-    expect(screen.getByText('The Art of Operating')).toBeInTheDocument()
-    expect(screen.getByText(/Por trás de cada/)).toBeInTheDocument()
+    expect(screen.queryByText('The Food Service OS')).not.toBeInTheDocument()
+    expect(screen.queryByText(/The Art of Operating/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Por trás de cada/)).not.toBeInTheDocument()
     expect(screen.getByText('Seu espaço de trabalho BRASEA.')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('voce@empresa.com')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Sua senha')).toBeInTheDocument()
@@ -125,19 +125,33 @@ describe('Login', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark')
   })
 
-  it('o painel editorial permite pausar e retomar a animação', async () => {
+  it('compõe fotografia e Signature Petal decorativas, com uma única marca no formulário', async () => {
     renderAt('/login')
-    const aside = await screen.findByRole('complementary', { name: 'Apresentação da BRASEA' })
-    const pause = within(aside).getByRole('button', { name: /Pausar animação/ })
-    expect(aside).toHaveAttribute('data-motion', 'running')
-    await userEvent.click(pause)
-    expect(aside).toHaveAttribute('data-motion', 'paused')
-    expect(within(aside).getByRole('button', { name: /Retomar animação/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    await screen.findByRole('heading', { level: 1, name: 'Bom ter você aqui.' })
+    // Sem painel editorial nem controle de pausa.
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Pausar|Retomar/ })).not.toBeInTheDocument()
+    // Logo oficial único (tema claro: principal).
+    const logos = screen.getAllByRole('img', { name: 'BRASEA' })
+    expect(logos).toHaveLength(1)
+    expect(logos[0]).toHaveAttribute('src', expect.stringMatching(/brasea-logo-principal\.svg$/))
+    // Fotografia e geometria decorativas, ocultas de tecnologias assistivas.
+    const photo = screen.getByTestId('gastronomic-image')
+    expect(photo).toHaveAttribute('aria-hidden', 'true')
+    expect(['image', 'placeholder']).toContain(photo.getAttribute('data-photo-state'))
+    expect(screen.getByTestId('signature-petal')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByTestId('auth-backdrop-shape')).toHaveAttribute('aria-hidden', 'true')
+    // Uma única pétala: o Bloom de quatro pétalas não é usado.
+    expect(screen.getByTestId('signature-petal').querySelectorAll('path')).toHaveLength(1)
   })
 
+  it('preserva a composição visual ao navegar para a recuperação', async () => {
+    renderAt('/login')
+    const artwork = await screen.findByTestId('authentication-artwork')
+    await userEvent.click(await screen.findByRole('link', { name: 'Esqueci minha senha' }))
+    await screen.findByRole('heading', { level: 1, name: 'Recupere seu acesso.' })
+    expect(screen.getByTestId('authentication-artwork')).toBe(artwork)
+  })
   it('o link "Esqueci minha senha" leva à recuperação', async () => {
     const router = renderAt('/login')
     await userEvent.click(await screen.findByRole('link', { name: 'Esqueci minha senha' }))
