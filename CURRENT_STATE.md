@@ -7,12 +7,12 @@ Atualizado em 29/11/2026. Missão: BRASEA-ENG-002-R01 (Authentication Experience
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `refactor/authentication-gastronomic-signature`, criada a partir de `feat/authentication-experience` (revisão visual R01). Commits locais listados no relatório. Sem push/merge.
+- Branch atual: `feat/platform-layout` (a partir de `refactor/authentication-gastronomic-signature`). Commits locais; sem push/merge.
 
 ## Código e testes
 
 - Frontend implementado (somente interface): `apps/web` (`/login`, `/forgot-password`, 404) e `packages/{ui,design-tokens,brand-assets}`.
-- Não implementado: autenticação real, Keycloak, backend ou API (nem fictícia), sessão, rotas protegidas, landing, Workspace, dashboards, serviços Java.
+- Não implementado: autenticação real, Keycloak, backend ou API (nem fictícia), sessão, rotas protegidas, landing, módulos de negócio, serviços Java.`n- Layout da plataforma (29/11/2026, instrução explícita da proprietária, a partir dos mockups em `Downloads\mockups`): casca visual (menu lateral, barra superior) e tela "Visão geral" em `apps/web/src/experiences/workspace`, acessível apenas em `/preview/workspace`. **Somente interface, com dados de exemplo estáticos** (`data.ts`); sem ligação com o login, sem sessão, sem API; itens de menu e botões sem destino aparecem como `aria-disabled`. Verificado apenas com `typecheck`, `lint`, `format:check`, `tokens:check` e inspeção visual (claro/escuro). **Sem testes unitários, E2E nem axe para esta tela, por pedido da proprietária.**
 - Execução em 29/11/2026: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 124/124; `pnpm test:e2e` 55/55 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Detalhes e comandos no relatório.
 - Cobertura percentual: não medida.
 
