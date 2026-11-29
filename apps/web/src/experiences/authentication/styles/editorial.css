@@ -1,0 +1,83 @@
+/*
+ * Movimento contínuo da composição editorial (Kinetic Geometry).
+ * Lento, intencional e somente com transform. Pausável por [data-motion='paused'] e
+ * desativado com prefers-reduced-motion.
+ */
+.ed-loop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ed-bloom {
+  animation: ed-turn 26s var(--brasea-easing-standard) infinite alternate;
+}
+
+.ed-ring {
+  animation: ed-breathe 9s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.4s);
+}
+
+.ed-layers {
+  animation: ed-sway 20s ease-in-out infinite alternate;
+}
+
+.ed-tiles {
+  animation: ed-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes ed-turn {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes ed-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes ed-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes ed-drift {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(-6px, 8px) rotate(5deg);
+  }
+}
+
+[data-motion='paused'] .ed-loop {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-loop {
+    animation: none;
+  }
+}
+
+/* Painel editorial: superfície sólida (tokens), sem gradientes. */
+.ed-panel {
+  background-color: var(--brasea-editorial-bg);
+  color: var(--brasea-editorial-fg);
+}
+
+.ed-muted {
+  color: var(--brasea-editorial-fg-muted);
+}
