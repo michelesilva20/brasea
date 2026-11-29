@@ -182,7 +182,7 @@ Branch: `refactor/authentication-gastronomic-signature` (base `feat/authenticati
 | `286bd16` | refactor(auth): redesign authentication composition |
 | `05d6ace` | refactor(auth): refine typography and form surfaces |
 | `f3e4a9f` | test(auth): validate redesigned authentication experience |
-| (este commit) | docs(auth): document creative revision and evidence |
+| `c0673d1` | docs(auth): document creative revision and evidence |
 
 Observação: a composição e a integração da fotografia ficaram no mesmo commit por dependência de compilação (o layout importa os componentes de arte); a sequência de movimento está no commit de composição (`Reveal`, arte) e no de refinamento (atrasos de páginas/formulários).
 
