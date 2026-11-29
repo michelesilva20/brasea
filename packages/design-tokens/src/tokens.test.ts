@@ -4,7 +4,9 @@ import { buildTokens } from '../scripts/generate.ts'
 import { brand, semanticDark, semanticLight } from './index.ts'
 
 const here = (relative: string) => fileURLToPath(new URL(relative, import.meta.url))
-const css = readFileSync(here('./tokens.css'), 'utf8')
+/** Lê normalizando CRLF (checkout com autocrlf no Windows). */
+const read = (relative: string) => readFileSync(here(relative), 'utf8').replace(/\r\n/g, '\n')
+const css = read('./tokens.css')
 
 type Vars = Record<string, string>
 
@@ -90,8 +92,8 @@ describe('tokens: fidelidade aos kits oficiais', () => {
 
   it('o CSS e o TS gerados estão atualizados em relação aos JSON oficiais', () => {
     const fresh = buildTokens()
-    expect(fresh.css).toBe(readFileSync(here('./tokens.css'), 'utf8'))
-    expect(fresh.ts).toBe(readFileSync(here('./tokens.generated.ts'), 'utf8'))
+    expect(fresh.css).toBe(css)
+    expect(fresh.ts).toBe(read('./tokens.generated.ts'))
   })
 
   it('define as três camadas: primitivos, semânticos e de componente', () => {

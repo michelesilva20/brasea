@@ -297,7 +297,9 @@ function main() {
   const cssPath = resolve(pkgRoot, 'src', 'tokens.css')
   const tsPath = resolve(pkgRoot, 'src', 'tokens.generated.ts')
   if (process.argv.includes('--check')) {
-    const current = (p: string) => (existsSync(p) ? readFileSync(p, 'utf8') : '')
+    // Normaliza CRLF (checkout com autocrlf no Windows) antes de comparar.
+    const current = (p: string) =>
+      existsSync(p) ? readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : ''
     if (current(cssPath) !== css || current(tsPath) !== ts) {
       console.error('Tokens defasados. Execute: pnpm tokens:generate')
       process.exit(1)
