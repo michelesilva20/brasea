@@ -141,7 +141,7 @@ describe('Login', () => {
     expect(['image', 'placeholder']).toContain(photo.getAttribute('data-photo-state'))
     expect(screen.getByTestId('signature-petal')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByTestId('auth-backdrop-shape')).toHaveAttribute('aria-hidden', 'true')
-    // Uma única pétala: o Bloom de quatro pétalas não é usado.
+    // A assinatura continua sendo uma pétala; o Bloom de quatro pétalas não é usado.
     expect(screen.getByTestId('signature-petal').querySelectorAll('path')).toHaveLength(1)
   })
 

@@ -9,12 +9,7 @@ export function AuthenticationBrand({ className }: { className?: string }) {
   return (
     <header className={className}>
       <Reveal delay={0.3} y={8} duration={0.35}>
-        <Logo
-          context="canvas"
-          height={49}
-          alt="BRASEA"
-          className="h-auto w-[clamp(8.75rem,13vw,11.25rem)]"
-        />
+        <Logo context="canvas" height={36} alt="BRASEA" className="h-auto w-[8.25rem]" />
       </Reveal>
     </header>
   )

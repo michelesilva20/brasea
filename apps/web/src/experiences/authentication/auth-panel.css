@@ -1,0 +1,8 @@
+/*
+ * Painel de acesso sobre o mesmo canvas da plataforma. Os campos, desenhados para o canvas
+ * creme, ganham fundo do canvas para continuarem legíveis sobre o cartão branco.
+ */
+.auth-panel .brasea-field {
+  background-color: color-mix(in srgb, var(--brasea-color-canvas) 78%, var(--brasea-color-surface));
+  border-color: color-mix(in srgb, var(--brasea-color-border) 90%, transparent);
+}

@@ -162,7 +162,7 @@ test.describe('Login', () => {
     await expect(page.getByText('Informe seu e-mail')).toBeVisible()
   })
 
-  test('composição: fotografia à esquerda, formulário à direita e sem controle de pausa', async ({
+  test('composição: cartão com fotografia à direita, formulário à esquerda e sem controle de pausa', async ({
     browser,
   }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -178,21 +178,21 @@ test.describe('Login', () => {
     const form = (await page.getByTestId('login-form').boundingBox())!
     const toggle = (await page.getByTestId('theme-toggle').boundingBox())!
 
-    // Fotografia vertical (3:4) e à esquerda do grupo funcional.
-    expect(photo.height).toBeGreaterThan(photo.width)
-    expect(photo.width / photo.height).toBeCloseTo(0.75, 1)
-    expect(photo.x + photo.width).toBeLessThan(logo.x)
-    // Logo acima do formulário, na mesma coluna, com largura entre 170 e 200 px.
+    // Mesma pegada da plataforma: foto à direita do formulário, no cartão.
+    expect(photo.x).toBeGreaterThan(logo.x + logo.width)
+    expect(photo.x).toBeGreaterThan(form.x + form.width * 0.5)
+    expect(photo.x + photo.width).toBeGreaterThan(form.x + form.width)
+    // Logo acima do formulário, na mesma coluna.
     expect(logo.y + logo.height).toBeLessThan(form.y)
     expect(Math.abs(logo.x - form.x)).toBeLessThanOrEqual(2)
-    expect(logo.width).toBeGreaterThanOrEqual(170)
-    expect(logo.width).toBeLessThanOrEqual(200)
+    expect(logo.width).toBeGreaterThanOrEqual(120)
+    expect(logo.width).toBeLessThanOrEqual(160)
     // Formulário com no máximo 480 px.
     expect(form.width).toBeLessThanOrEqual(480)
     // Pétala sobreposta ao canto inferior direito da fotografia.
     expect(petal.x).toBeLessThan(photo.x + photo.width)
-    expect(petal.x + petal.width).toBeGreaterThan(photo.x + photo.width)
-    expect(petal.y + petal.height).toBeGreaterThan(photo.y + photo.height)
+    expect(petal.x + petal.width).toBeGreaterThan(photo.x + photo.width * 0.72)
+    expect(petal.y).toBeGreaterThan(photo.y)
     expect(petal.y).toBeLessThan(photo.y + photo.height)
     // Controle de tema no canto superior direito, 44 x 44 px.
     expect(toggle.x + toggle.width).toBeGreaterThan(1440 - 80)
