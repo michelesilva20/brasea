@@ -448,6 +448,273 @@ paths:
             application/problem+json:
               schema:
                 $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/context:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: resolveOrganizationContext
+      summary: Resolve o contexto autorizado da organização.
+      description: >
+        Exige vínculo ativo, organização ativa e permissão context.read.
+        A resposta é o resultado da autorização. O cliente não a envia de volta como credencial.
+        Permissão requerida: context.read. Escopo: organização.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Contexto efetivo. Sem unidade selecionada, unitId é nulo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessContext'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Perfil ou organização sem autorização.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Organização inexistente, vínculo ausente ou suspenso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/units/{unitId}/context:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: unitId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: resolveUnitContext
+      summary: Resolve o contexto autorizado de uma unidade.
+      description: >
+        A unidade precisa pertencer à organização e ao escopo do vínculo.
+        Proprietário vê as unidades da organização. Papéis subordinados só veem unidades atribuídas.
+        Permissão requerida: context.read. Escopo: unidade.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Contexto da unidade autorizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessContext'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Unidade inexistente, de outro tenant ou fora do escopo.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/members:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: listOrganizationMembers
+      summary: Lista os vínculos da organização atual.
+      description: >
+        Permissão requerida: membership.read. Não devolve e-mail nem dados de outras organizações.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Vínculos visíveis.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganizationMember'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Sem membership.read.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Organização inacessível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    post:
+      operationId: assignOrganizationMember
+      summary: Associa um perfil existente já identificado.
+      description: >
+        Permissão requerida: membership.assign. Aceita somente o identificador exato do perfil.
+        Não pesquisa e-mail, não cria usuário no Keycloak e não atribui OWNER.
+        Fora do ambiente local a operação responde 403.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 80
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignOrganizationMember'
+      responses:
+        '201':
+          description: Vínculo criado ou repetição fiel da mesma chave.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationMember'
+        '400':
+          description: Papel, unidades ou chave inválidos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Sem permissão, autoatribuição ou associação desabilitada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Organização ou perfil inexistente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '409':
+          description: Vínculo duplicado ou chave reutilizada com outro conteúdo.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/members/{membershipId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: membershipId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getOrganizationMember
+      summary: Consulta um vínculo da organização.
+      description: Permissão requerida membership.read. A resposta inclui ETag.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Vínculo visível.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationMember'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Vínculo inexistente nesta organização.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    patch:
+      operationId: updateOrganizationMember
+      summary: Altera papel, status ou unidades de um vínculo subordinado.
+      description: >
+        Campos aceitos: role, status e unitIds. If-Match é obrigatório.
+        Não atribui OWNER, não altera o proprietário e não move o vínculo de organização.
+        membership.update cobre papel e unidades. membership.suspend cobre suspensão e reativação.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrganizationMember'
+      responses:
+        '200':
+          description: Vínculo atualizado ou inalterado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationMember'
+        '400':
+          description: Campo não autorizado ou papel inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Sem a permissão da operação.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Vínculo inacessível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '412':
+          description: Versão desatualizada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '428':
+          description: If-Match ausente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
 components:
   securitySchemes:
     accessToken:
@@ -662,3 +929,102 @@ components:
           type: [string, 'null']
         timeZone:
           type: string
+    BusinessContext:
+      type: object
+      additionalProperties: false
+      required:
+        [profileId, organizationId, unitId, role, scope, catalogVersion, permissions, unitIds]
+      properties:
+        profileId:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        unitId:
+          type: [string, 'null']
+          format: uuid
+        role:
+          type: string
+          enum: [OWNER, MANAGER, CASHIER, KITCHEN]
+        scope:
+          type: string
+          enum: [ORGANIZATION, UNIT]
+        catalogVersion:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        unitIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    OrganizationMember:
+      type: object
+      additionalProperties: false
+      required: [id, organizationId, profileId, displayName, role, status, scope, unitIds, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        profileId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        role:
+          type: string
+          enum: [OWNER, MANAGER, CASHIER, KITCHEN]
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+        scope:
+          type: string
+          enum: [ORGANIZATION, UNIT]
+        unitIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        version:
+          type: integer
+          minimum: 0
+    AssignOrganizationMember:
+      type: object
+      additionalProperties: false
+      required: [userProfileId, role, unitIds]
+      properties:
+        userProfileId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [MANAGER, CASHIER, KITCHEN]
+        unitIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+    UpdateOrganizationMember:
+      type: object
+      additionalProperties: false
+      required: [role, status, unitIds]
+      properties:
+        role:
+          type: string
+          enum: [MANAGER, CASHIER, KITCHEN]
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+        unitIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid

@@ -417,6 +417,137 @@ paths:
             application/problem+json:
               schema:
                 $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/context:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      security:
+        - session: []
+      operationId: relayOrganizationContext
+      summary: Encaminha o contexto autorizado da organização.
+      description: A sessão não é autoridade sobre o vínculo. O identity-service resolve a permissão a cada chamada.
+      responses:
+        '200':
+          description: Contexto efetivo.
+        '404':
+          description: Vínculo ausente ou suspenso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/units/{unitId}/context:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: unitId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      security:
+        - session: []
+      operationId: relayUnitContext
+      summary: Encaminha o contexto autorizado da unidade.
+      responses:
+        '200':
+          description: Contexto da unidade.
+        '404':
+          description: Unidade fora do escopo.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/members:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      security:
+        - session: []
+      operationId: relayOrganizationMembers
+      summary: Encaminha a lista de vínculos.
+      responses:
+        '200':
+          description: Vínculos da organização da sessão.
+    post:
+      security:
+        - session: []
+      operationId: relayAssignOrganizationMember
+      summary: Encaminha a associação de um perfil existente.
+      description: Exige sessão, CSRF e Idempotency-Key. O gateway não decide o papel.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Vínculo associado.
+        '403':
+          description: CSRF inválido ou associação recusada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/members/{membershipId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: membershipId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      security:
+        - session: []
+      operationId: relayOrganizationMember
+      summary: Encaminha a consulta de um vínculo.
+      responses:
+        '200':
+          description: Vínculo visível.
+    patch:
+      security:
+        - session: []
+      operationId: relayUpdateOrganizationMember
+      summary: Encaminha a alteração de papel, status ou unidades.
+      description: Exige sessão, CSRF e If-Match.
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Vínculo atualizado.
+        '403':
+          description: CSRF inválido ou alteração recusada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
   /api/v1/identity/whoami:
     get:
       security:
