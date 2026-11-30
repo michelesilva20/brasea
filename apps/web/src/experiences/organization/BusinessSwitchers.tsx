@@ -22,7 +22,7 @@ export function BusinessSwitchers() {
     )
   }
   return (
-    <div className="flex w-full min-w-0 flex-wrap items-center gap-3">
+    <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
       <label className="grid min-w-0 max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm font-medium text-fg">
         Organização
         <select

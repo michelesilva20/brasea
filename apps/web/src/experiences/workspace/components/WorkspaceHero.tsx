@@ -1,5 +1,5 @@
 import { Heading, Logo, Text } from '@brasea/ui'
-import { BloomMark, PetalShape } from './BloomMark.tsx'
+import { BloomMark } from './BloomMark.tsx'
 
 export function WorkspaceHero({
   name,
@@ -17,17 +17,8 @@ export function WorkspaceHero({
       aria-labelledby="workspace-greeting"
       className="relative overflow-hidden rounded-panels border border-line bg-surface px-5 py-5 sm:px-7"
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-8 -right-2 opacity-25 sm:opacity-40"
-      >
-        <BloomMark size={112} />
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-24 bottom-0 hidden h-16 w-16 text-primary/20 sm:block"
-      >
-        <PetalShape rotation={18} className="h-full w-full" />
+      <span aria-hidden="true" className="pointer-events-none absolute top-4 right-4 opacity-80">
+        <BloomMark size={64} />
       </span>
       <Logo height={28} />
       <Text variant="overline" className="mt-4">

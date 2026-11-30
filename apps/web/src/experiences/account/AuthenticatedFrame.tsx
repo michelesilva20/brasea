@@ -70,7 +70,7 @@ function AuthenticatedBar({ sessionName }: { sessionName: string }) {
   }, [])
 
   return (
-    <header className="ws-canvas flex flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-center sm:px-8">
+    <header className="ws-canvas flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-5 sm:px-8">
       <div className="flex flex-wrap items-center gap-3">
         <BusinessSwitchers />
         {launcher.length > 0 ? (
