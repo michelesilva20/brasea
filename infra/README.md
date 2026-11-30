@@ -17,7 +17,7 @@ Docker Compose neste diretório é só desenvolvimento. A produção homologada 
 | Testcontainers | 2.0.5 | Gerido pelo BOM do Spring Boot 4.2.0. |
 | Apache Kafka | 4.4.0 | Imagem oficial `apache/kafka:4.4.0`, KRaft, sem ZooKeeper. |
 | Keycloak | 26.8.2 | Imagem oficial `quay.io/keycloak/keycloak:26.8.2`, comando `start-dev`. |
-| Spring Cloud | Não selecionada | Não é dependência desta fundação. |
+| Spring Cloud | 2026.0.0 | Release train estável para Spring Boot 4.2.0. Usada pelo gateway, não pelo identity-service. |
 | Spring AI | Não selecionada | DEC-064 pendente. Nenhum fornecedor de modelo foi escolhido. |
 | pgvector | Não habilitada | A imagem oficial do PostgreSQL não inclui a extensão. O banco `brasea_bloom` existe sem tabelas vetoriais. |
 
@@ -29,7 +29,7 @@ O checksum SHA-256 da distribuição `apache-maven-3.10.2-bin.zip`, conferido co
 | --- | --- | --- |
 | Vite | 5173 | Já em uso pela aplicação frontend. |
 | Storybook | 6006 | Convenção existente. |
-| Gateway, futuro | 8080 | Reservada, sem processo desta missão. |
+| Gateway | 8080 | Processo no host, restrito ao loopback. |
 | identity-service | 8081 | Processo no host, não no Compose. |
 | PostgreSQL | 5438 | A 5432 já estava ocupada. Containers de outros projetos mantiveram 5433, 5434, 5435 e 5444. |
 | Kafka | 9092 | Listener de desenvolvimento. Um broker não é alta disponibilidade. |

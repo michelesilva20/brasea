@@ -26,7 +26,7 @@ O PostgreSQL de desenvolvimento escuta em `127.0.0.1:5438`. A 5432 já estava oc
 ..\..\scripts\run-identity.ps1
 ```
 
-O script exporta a senha da role `identity_migrator` para o processo. Essa role é dona do banco e executa o Flyway dentro do serviço. A role `identity_app` existe, não é superusuária, não tem `BYPASSRLS` e ainda não é usada pelo processo: não há operação de dados de negócio.
+O script entrega duas senhas ao processo, sem imprimi-las. O Flyway usa `identity_migrator`. O pool de runtime usa `identity_app`. A migration `V2__identity_runtime_grants` concede somente `USAGE` no schema `identity` à role de runtime. Essa role não é superusuária, não tem `BYPASSRLS` e não cria tabelas. RLS não está implementada.
 
 Health, somente no loopback:
 
@@ -34,4 +34,4 @@ Health, somente no loopback:
 - http://127.0.0.1:8081/actuator/health/liveness
 - http://127.0.0.1:8081/actuator/health/readiness
 
-Não há Spring Security nesta fundação. A ausência de autenticação fica restrita a health e info, na interface de loopback, e não é uma regra `permitAll` para APIs futuras.
+Spring Security está ativo e nega por padrão. GET de health, liveness e readiness permanecem públicos. Os outros caminhos respondem 401 em `application/problem+json`. Não há usuário gerado, senha padrão nem login. A validação de token fica para a ENG-008.

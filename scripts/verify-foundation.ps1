@@ -200,7 +200,7 @@ if ($requiredFailures -eq 0) {
   Write-Output ("REQUIRED: FAIL ({0})" -f $requiredFailures)
 }
 Write-Output ("FUTURE missing notes: {0}" -f $futureNotes)
-Write-Output 'Maven global ausente continua esperado; o identity-service usa Maven Wrapper.'
+Write-Output 'Maven global ausente continua esperado; identity-service e gateway usam Maven Wrapper.'
 
 if ($requiredFailures -gt 0) { exit 1 }
 exit 0

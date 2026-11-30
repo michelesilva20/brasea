@@ -1,18 +1,18 @@
 # Estado atual — BRASEA
 
-Atualizado em 29/11/2026. Missão concluída localmente: BRASEA-ENG-006 (Local Infrastructure & Backend Foundation). Relatório: `docs/engineering/reports/BRASEA-ENG-006-RPT.md`. A ENG-005 permanece concluída: `docs/engineering/reports/BRASEA-ENG-005-RPT.md`.
+Atualizado em 29/11/2026. Missão concluída localmente: BRASEA-ENG-007 (Spring Cloud Gateway & Backend for Frontend). Relatório: `docs/engineering/reports/BRASEA-ENG-007-RPT.md`. A ENG-006 permanece concluída: `docs/engineering/reports/BRASEA-ENG-006-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-006-backend-foundation`, criada a partir de `feat/eng-005-application-shell` no commit `d5f6fcd` (que contém `dc80fce`). Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch atual: `feat/eng-007-gateway-bff`, criada a partir de `feat/eng-006-backend-foundation` no commit `a2af9c8`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
 - Frontend implementado (somente interface): `apps/web` (`/login`, `/forgot-password`, 404) e `packages/{ui,design-tokens,brand-assets}`.
-- Não implementado: autenticação real, realm Keycloak, BFF, sessão, rotas protegidas, landing, módulos de negócio e API. O `identity-service` existe só como fundação técnica.
+- Não implementado: autenticação real, realm Keycloak, sessão, login, rotas protegidas, landing, módulos de negócio e API de negócio. O `identity-service` e o `gateway` existem como fundação técnica. O gateway não guarda sessão.
 - Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. Não há sessão, API, rota protegida nem autorização no frontend.
 - Preferência visual da sidebar em `localStorage['brasea.sidebar']` (`expanded` ou `collapsed`). Não guarda pessoa, sessão ou permissão. Avisos marcados como lidos existem só na memória da tela.
 - Execução em 29/11/2026, ao fim de ENG-004: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 129/129; `pnpm test:e2e` 64/64 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Uma primeira passagem do e2e teve 2 falhas (logo ainda não decodificado e foto que mudava de lugar entre login e recuperação); a altura do cartão de acesso foi fixada e a leitura do logo passou a esperar o carregamento. A repetição completa ficou em 64/64.
@@ -56,7 +56,7 @@ Product Bible; PRD; registro integral das 63 decisões; detalhamento da fase AI 
 ## Ambiente
 
 - Git 2.55.0. Windows. Java Temurin 25.0.4.1 LTS. Node 24.16.0. npm 11.13.0. pnpm 9.15.4. Docker 29.5.3. Compose v5.1.4. gh 2.96.0.
-- Maven global: ausente. Maven Wrapper 3.10.2 em `services/identity-service`.
+- Maven global: ausente. Maven Wrapper 3.10.2 em `services/identity-service` e `services/gateway`.
 
 ## Execução ENG-005
 
@@ -66,6 +66,18 @@ Product Bible; PRD; registro integral das 63 decisões; detalhamento da fase AI 
 
 Fundação local concluída em 29/11/2026. Java Temurin 25.0.4.1, Spring Boot 4.2.0, Maven Wrapper 3.10.2, PostgreSQL 18.7 em `127.0.0.1:5438`, Kafka 4.4.0 em `127.0.0.1:9092`, Keycloak 26.8.2 em `http://127.0.0.1:8180` (`start-dev`) e health em `http://127.0.0.1:9190/health/ready`. O identity-service subiu em `http://127.0.0.1:8081`, aplicou a migration `V1__identity_schema` e respondeu health, liveness e readiness. A segunda subida encontrou o schema em dia. `.\mvnw.cmd -B verify`: 2 testes, BUILD SUCCESS. Não há API de negócio, realm da BRASEA nem autenticação. pgvector não foi habilitado. Spring Cloud e Spring AI não foram selecionados. Push não autorizado. O workflow `.github/workflows/backend-foundation.yml` não foi executado no GitHub.
 
+## Execução ENG-007
+
+Fundação do gateway concluída localmente em 29/11/2026. Spring Cloud 2026.0.0, Spring Cloud Gateway 5.1.0, Spring Boot 4.2.0 e Java Temurin 25.0.4.1. O gateway escuta em `http://127.0.0.1:8080`. A única rota encaminhada é `GET /api/v1/identity/foundation`, e ela exige autenticação. Health, liveness e readiness do gateway responderam 200. A chamada anônima da sonda respondeu 401 em `application/problem+json`. Com o identity-service no ar, a sonda autenticada de teste chegou ao health real e recebeu 200. Com o identity-service parado, a mesma sonda recebeu 503 sem endereço interno. Depois do retorno, o schema continuou em dia e a sonda voltou a 200.
+
+O Flyway do identity-service usa `identity_migrator`. O pool de runtime usa `identity_app`, sem superuser e sem `BYPASSRLS`. A migration `V2__identity_runtime_grants` foi aplicada no volume existente. `CREATE TABLE` pela role de runtime foi recusado. Não há RLS.
+
+`services/identity-service`: `.\mvnw.cmd -B verify`, 3 testes, BUILD SUCCESS. `services/gateway`: `.\mvnw.cmd -B verify`, 13 testes executados e 1 ignorado, BUILD SUCCESS. O teste ao vivo foi executado à parte, com `BRASEA_GATEWAY_LIVE=true`.
+
+Frontend: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm tokens:check` e `pnpm build` concluídos. A primeira `pnpm test`, com o Maven ainda carregando a máquina, falhou em 2 testes que ainda viam “Carregando”. Depois do pré-carregamento dos mesmos módulos que o roteador importa, a suíte ficou em 142/142. `pnpm test:e2e` ficou em 69/69. O build manteve a entrada em 368,38 kB (117,45 kB gzip) e o CSS em 75,21 kB (12,82 kB gzip). O contraste dos selos aprovados do painel não foi recolorido.
+
+O aviso 401 do Flyway continua vindo dos repositórios declarados no POM pai do Flyway. Os artefatos saem do Maven Central. Nenhuma credencial foi adicionada. O workflow de backend inclui os dois serviços e não foi executado no GitHub. Push não autorizado.
+
 ## Próxima missão
 
-BRASEA-ENG-007 — Spring Cloud Gateway & Backend for Frontend. Não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A fotografia continua bloqueando publicação comercial.
+BRASEA-ENG-008 — Keycloak & Authentication Integration. Não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A fotografia continua bloqueando publicação comercial.

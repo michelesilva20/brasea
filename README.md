@@ -41,21 +41,22 @@ powershell -NoProfile -File .\scripts\local-secrets.ps1
 powershell -NoProfile -File .\scripts\infra-up.ps1
 powershell -NoProfile -File .\scripts\kafka-smoke.ps1
 powershell -NoProfile -File .\scripts\run-identity.ps1
+powershell -NoProfile -File .\scripts\run-gateway.ps1
 powershell -NoProfile -File .\scripts\verify-backend.ps1
 powershell -NoProfile -File .\scripts\infra-down.ps1
 ```
 
-`infra-down` preserva os volumes. O health do identity-service, quando o processo está no ar, fica em `http://127.0.0.1:8081/actuator/health`. O login da interface não usa esse serviço.
+`infra-down` preserva os volumes. O health do identity-service, quando o processo está no ar, fica em `http://127.0.0.1:8081/actuator/health`. O do gateway fica em `http://127.0.0.1:8080/actuator/health`. O login da interface não usa esses serviços.
 
 Leia, nesta ordem: [AGENTS.md](AGENTS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md).
 
 ## Arquitetura prevista
 
-Cinco serviços (identity, operations, production, analytics, bloom) e um gateway-bff. Banco por serviço, contratos primeiro, eventos via Kafka com Outbox/Inbox. Autenticação Keycloak/OIDC com BFF. Produção em VPS Linux tradicional. Neste checkout, só o `identity-service` existe, e apenas como fundação técnica: sobe, migra o schema `identity` e expõe health. Não há API de negócio. PostgreSQL, Kafka e Keycloak locais estão no Compose de desenvolvimento. O gateway e os outros serviços não foram criados.
+Cinco serviços (identity, operations, production, analytics, bloom) e um gateway-bff. Banco por serviço, contratos primeiro, eventos via Kafka com Outbox/Inbox. Autenticação Keycloak/OIDC com BFF. Produção em VPS Linux tradicional. Neste checkout, o `identity-service` e o `gateway` existem como fundação técnica. O identity migra o schema `identity` e expõe health. O gateway encaminha somente a sonda `GET /api/v1/identity/foundation` e nega o restante. Não há API de negócio nem login. PostgreSQL, Kafka e Keycloak locais estão no Compose de desenvolvimento.
 
 ## Stack prevista
 
-Backend da fundação: Java 25, Spring Boot 4.2.0 e Maven Wrapper 3.10.2 no `identity-service`. PostgreSQL 18.7, Kafka 4.4.0 e Keycloak 26.8.2 rodam no Compose local. Maven global não foi instalado. Frontend em uso (ENG-002): React, TypeScript, Vite, pnpm workspaces, Tailwind CSS, React Router, React Hook Form + Zod, Motion, Vitest, Testing Library, Playwright e Storybook (versões em `CURRENT_STATE.md`).
+Backend da fundação: Java 25, Spring Boot 4.2.0, Spring Cloud 2026.0.0 no gateway e Maven Wrapper 3.10.2 no `identity-service` e no `gateway`. PostgreSQL 18.7, Kafka 4.4.0 e Keycloak 26.8.2 rodam no Compose local. Maven global não foi instalado. Frontend em uso (ENG-002): React, TypeScript, Vite, pnpm workspaces, Tailwind CSS, React Router, React Hook Form + Zod, Motion, Vitest, Testing Library, Playwright e Storybook (versões em `CURRENT_STATE.md`).
 
 ## Organização
 
@@ -66,6 +67,8 @@ Backend da fundação: Java 25, Spring Boot 4.2.0 e Maven Wrapper 3.10.2 no `ide
 | `assets/` | Logos, monogramas, grafismos Bloom e tokens originais dos kits |
 | `docs/` | ZIPs originais, bíblias, inventário e relatórios |
 | `services/identity-service` | Fundação técnica Spring Boot. Sem API de negócio |
+| `services/gateway` | Entrada HTTP reativa. Sem login e sem regra de negócio |
+| `contracts/` | OpenAPI 3.1 do gateway e Problem Details |
 | `infra/` | Compose local de PostgreSQL, Kafka e Keycloak. Produção continua em VPS |
 | `.cursor/rules/` | Regras persistentes do Cursor (00–11) |
 | `scripts/verify-foundation.ps1` | Verificação da fundação (arquivos, docs e ferramentas) |
