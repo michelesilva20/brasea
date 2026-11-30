@@ -15,21 +15,21 @@ paths:
       operationId: getGatewayHealth
       summary: Saúde do processo do gateway.
       responses:
-        "200":
+        '200':
           description: O processo está no ar. Não indica que um upstream está disponível.
   /actuator/health/liveness:
     get:
       operationId: getGatewayLiveness
       summary: Liveness do processo do gateway.
       responses:
-        "200":
+        '200':
           description: O processo está vivo.
   /actuator/health/readiness:
     get:
       operationId: getGatewayReadiness
       summary: Readiness do processo do gateway.
       responses:
-        "200":
+        '200':
           description: O gateway pode receber requisições.
   /api/v1/identity/foundation:
     get:
@@ -39,50 +39,50 @@ paths:
         Encaminha somente GET para o health do identity-service. Exige autenticação.
         Não é cadastro, organização, unidade nem login.
       parameters:
-        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: '#/components/parameters/CorrelationId'
       responses:
-        "200":
+        '200':
           description: O identity-service respondeu à sonda. Disponível apenas para uma chamada autenticada.
-        "401":
+        '401':
           description: Autenticação necessária.
           content:
             application/problem+json:
               schema:
-                $ref: "./common/problem-details.yaml#/Problem"
-        "503":
+                $ref: './common/problem-details.yaml#/Problem'
+        '503':
           description: O identity-service não aceitou a conexão.
           content:
             application/problem+json:
               schema:
-                $ref: "./common/problem-details.yaml#/Problem"
-        "504":
+                $ref: './common/problem-details.yaml#/Problem'
+        '504':
           description: O identity-service não respondeu no tempo configurado.
           content:
             application/problem+json:
               schema:
-                $ref: "./common/problem-details.yaml#/Problem"
+                $ref: './common/problem-details.yaml#/Problem'
     post:
       operationId: rejectIdentityFoundationPost
       summary: Método não aceito na sonda.
       responses:
-        "401":
+        '401':
           description: Autenticação necessária antes da avaliação do método.
           content:
             application/problem+json:
               schema:
-                $ref: "./common/problem-details.yaml#/Problem"
-        "403":
+                $ref: './common/problem-details.yaml#/Problem'
+        '403':
           description: A proteção CSRF recusa a escrita sem o token da sessão futura.
           content:
             application/problem+json:
               schema:
-                $ref: "./common/problem-details.yaml#/Problem"
-        "405":
+                $ref: './common/problem-details.yaml#/Problem'
+        '405':
           description: Método não permitido quando a requisição autenticada passa da proteção CSRF.
           content:
             application/problem+json:
               schema:
-                $ref: "./common/problem-details.yaml#/Problem"
+                $ref: './common/problem-details.yaml#/Problem'
 components:
   parameters:
     CorrelationId:
@@ -91,4 +91,4 @@ components:
       required: false
       schema:
         type: string
-        pattern: "^[A-Za-z0-9-]{1,64}$"
+        pattern: '^[A-Za-z0-9-]{1,64}$'
