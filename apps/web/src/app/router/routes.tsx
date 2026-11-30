@@ -17,6 +17,15 @@ const ForgotPasswordPage = lazy(() =>
     default: module.ForgotPasswordPage,
   })),
 )
+export function preloadAccessExperience() {
+  return Promise.all([
+    import('../../experiences/authentication/components/AuthLayout.tsx'),
+    import('../../experiences/authentication/pages/LoginPage.tsx'),
+    import('../../experiences/authentication/pages/ForgotPasswordPage.tsx'),
+    import('../../experiences/authentication/pages/NotFoundPage.tsx'),
+  ])
+}
+
 const NotFoundPage = lazy(() =>
   import('../../experiences/authentication/pages/NotFoundPage.tsx').then((module) => ({
     default: module.NotFoundPage,

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { ThemeProvider } from '@brasea/ui'
-import { routes } from './router/routes.tsx'
+import { preloadAccessExperience, routes } from './router/routes.tsx'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -35,6 +35,10 @@ const noNetwork = () => {
   expect(xhrOpen).not.toHaveBeenCalled()
   expect(beacon).not.toHaveBeenCalled()
 }
+
+beforeAll(async () => {
+  await preloadAccessExperience()
+})
 
 describe('rotas', () => {
   it('redireciona / para /login', async () => {
