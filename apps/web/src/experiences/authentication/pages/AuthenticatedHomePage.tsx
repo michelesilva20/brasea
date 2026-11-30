@@ -1,6 +1,14 @@
 import { Heading, Text } from '@brasea/ui'
 import { Link } from 'react-router'
 import { useBusiness } from '../../organization/BusinessProvider.tsx'
+import type { BusinessRole } from '../../organization/business.ts'
+
+const roleNames: Record<BusinessRole, string> = {
+  OWNER: 'proprietário',
+  MANAGER: 'gestor',
+  CASHIER: 'caixa',
+  KITCHEN: 'cozinha',
+}
 
 export function AuthenticatedHomePage() {
   const business = useBusiness()
@@ -22,8 +30,11 @@ export function AuthenticatedHomePage() {
         {organization ? (
           <Text>
             {organization.displayName}
-            {unit ? ` · ${unit.displayName}` : ''}. O vínculo ativo é de proprietário. Gestão, ponto
-            de venda, cozinha e Bloom ainda não estão disponíveis.
+            {unit ? ` · ${unit.displayName}` : ''}.
+            {business.access.status === 'ready'
+              ? ` O vínculo ativo é de ${roleNames[business.access.role]}.`
+              : ' O vínculo ainda está sendo confirmado.'}{' '}
+            Gestão, ponto de venda, cozinha e Bloom ainda não estão disponíveis.
           </Text>
         ) : (
           <Text>

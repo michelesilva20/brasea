@@ -154,7 +154,7 @@ export function TeamPage() {
                     : `${member.unitIds.length} unidade(s)`}
                 </p>
               </div>
-              <Badge tone={member.status === 'ACTIVE' ? 'success' : 'warning'}>
+              <Badge tone={member.status === 'ACTIVE' ? 'brand' : 'neutral'}>
                 {member.status === 'ACTIVE' ? 'Ativo' : 'Suspenso'}
               </Badge>
               {canUpdate && member.role !== 'OWNER' ? (

@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useProfile } from '../account/ProfileProvider.tsx'
 import {
   allows,
@@ -33,6 +41,11 @@ const BusinessContext = createContext<BusinessState | null>(null)
 const ORGANIZATION_KEY = 'brasea.organization'
 const UNIT_KEY = 'brasea.unit'
 
+function preferredOrganization(items: Organization[]) {
+  const stored = window.localStorage.getItem(ORGANIZATION_KEY)
+  return stored && items.some((item) => item.id === stored) ? stored : (items[0]?.id ?? null)
+}
+
 export function BusinessProvider({ children }: { children: ReactNode }) {
   const { snapshot } = useProfile()
   const [organizations, setOrganizations] = useState<Load<Organization>>({ status: 'idle' })
@@ -41,6 +54,18 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const [unitId, setUnitId] = useState<string | null>(null)
   const [access, setAccess] = useState<AccessState>({ status: 'idle', permissions: [] })
   const [tick, setTick] = useState(0)
+  const selectedOrganization = useRef<string | null>(null)
+
+  const chooseOrganization = useCallback((items: Organization[]) => {
+    const next = preferredOrganization(items)
+    setOrganizations({ status: 'ready', items })
+    if (selectedOrganization.current === next) return
+    selectedOrganization.current = next
+    setOrganizationId(next)
+    setUnitId(null)
+    setUnits(next ? { status: 'loading' } : { status: 'ready', items: [] })
+    setAccess({ status: next ? 'loading' : 'idle', permissions: [] })
+  }, [])
 
   async function refresh() {
     if (snapshot.status !== 'ready') return
@@ -51,14 +76,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       return
     }
     const items = Array.isArray(listed.body) ? listed.body.filter(isOrganization) : []
-    setOrganizations({ status: 'ready', items })
-    const stored = window.localStorage.getItem(ORGANIZATION_KEY)
-    const next =
-      stored && items.some((item) => item.id === stored) ? stored : (items[0]?.id ?? null)
-    setOrganizationId(next)
-    setUnitId(null)
-    setUnits(next ? { status: 'loading' } : { status: 'ready', items: [] })
-    setAccess({ status: next ? 'loading' : 'idle', permissions: [] })
+    chooseOrganization(items)
     setTick((current) => current + 1)
   }
 
@@ -72,24 +90,17 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         return
       }
       const items = Array.isArray(listed.body) ? listed.body.filter(isOrganization) : []
-      setOrganizations({ status: 'ready', items })
-      const stored = window.localStorage.getItem(ORGANIZATION_KEY)
-      const next =
-        stored && items.some((item) => item.id === stored) ? stored : (items[0]?.id ?? null)
-      setOrganizationId(next)
-      setUnitId(null)
-      setUnits(next ? { status: 'loading' } : { status: 'ready', items: [] })
-      setAccess({ status: next ? 'loading' : 'idle', permissions: [] })
+      chooseOrganization(items)
     })
     return () => controller.abort()
-  }, [snapshot])
+  }, [snapshot, chooseOrganization])
 
   useEffect(() => {
     if (!organizationId) return
     window.localStorage.setItem(ORGANIZATION_KEY, organizationId)
-    const controller = new AbortController()
-    listUnits(organizationId, controller.signal).then((listed) => {
-      if (controller.signal.aborted) return
+    let active = true
+    listUnits(organizationId).then((listed) => {
+      if (!active) return
       if (!listed.ok) {
         setUnits({ status: listed.status === 'expired' ? 'expired' : 'error' })
         return
@@ -102,12 +113,15 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       const next =
         stored && items.some((item) => item.id === stored) ? stored : (items[0]?.id ?? null)
       setUnitId(next)
+      if (next) window.localStorage.setItem(UNIT_KEY, next)
     })
-    return () => controller.abort()
+    return () => {
+      active = false
+    }
   }, [organizationId, tick])
 
   useEffect(() => {
-    if (!organizationId || units.status === 'loading') return
+    if (!organizationId) return
     const controller = new AbortController()
     readContext(organizationId, unitId, controller.signal).then((result) => {
       if (controller.signal.aborted) return
@@ -127,9 +141,11 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       setAccess({ ...result.body, status: 'ready' })
     })
     return () => controller.abort()
-  }, [organizationId, unitId, units.status])
+  }, [organizationId, unitId])
 
   function selectOrganization(id: string) {
+    if (id === selectedOrganization.current) return
+    selectedOrganization.current = id
     setOrganizationId(id)
     setUnitId(null)
     setUnits({ status: 'loading' })
@@ -173,5 +189,5 @@ function isOrganization(value: Organization) {
 }
 
 function isUnit(value: BusinessUnit) {
-  return typeof value?.id === 'string' && value.organizationId.length > 0
+  return typeof value?.id === 'string' && typeof value?.organizationId === 'string'
 }
