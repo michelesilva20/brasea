@@ -1,0 +1,24 @@
+# RFC 9457. Contrato compartilhado das respostas de erro do gateway.
+Problem:
+  type: object
+  additionalProperties: false
+  required: [type, title, status, detail, instance]
+  properties:
+    type:
+      type: string
+      format: uri
+    title:
+      type: string
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+    detail:
+      type: string
+    instance:
+      type: string
+    correlationId:
+      type: string
+      pattern: "^[A-Za-z0-9-]{1,64}$"
+    code:
+      type: string
