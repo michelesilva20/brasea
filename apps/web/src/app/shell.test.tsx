@@ -169,6 +169,10 @@ describe('application shell', () => {
     expect(within(dialog).getAllByRole('button', { name: 'Abrir' })).toHaveLength(1)
     expect(within(dialog).getAllByRole('button', { name: 'Ver aviso' })).toHaveLength(2)
     expect(within(dialog).queryByRole('button', { name: /sair|logout/i })).not.toBeInTheDocument()
+    await Promise.all([
+      import('../experiences/authentication/components/AuthLayout.tsx'),
+      import('../experiences/authentication/pages/LoginPage.tsx'),
+    ])
     await user.click(within(dialog).getByRole('link', { name: 'Encerrar pré-visualização' }))
     expect(await screen.findByRole('heading', { name: 'Bom ter você aqui.' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/login')
