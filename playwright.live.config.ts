@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 /** Ensaio local contra o Vite já em execução. Não sobe outro servidor. */
 export default defineConfig({
   testDir: './apps/web/e2e',
-  testMatch: 'roles-live.spec.ts',
+  testMatch: '**/*-live.spec.ts',
   timeout: 180_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
