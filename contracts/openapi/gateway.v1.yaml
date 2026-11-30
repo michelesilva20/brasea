@@ -335,12 +335,30 @@ paths:
       responses:
         '200':
           description: Unidades da organização.
+        '401':
+          description: Sem sessão.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Organização fora do vínculo autorizado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
     post:
       security:
         - session: []
       operationId: relayCreateUnit
       summary: Encaminha o cadastro de unidade.
       description: Exige sessão, CSRF e Idempotency-Key.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
       responses:
         '201':
           description: Unidade criada.
@@ -384,6 +402,12 @@ paths:
       operationId: relayUpdateUnit
       summary: Encaminha a atualização da unidade.
       description: Exige sessão, CSRF e If-Match.
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
       responses:
         '200':
           description: Unidade atualizada.

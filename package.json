@@ -19,10 +19,21 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "openapi:lint": "redocly lint contracts/openapi/identity.v1.yaml contracts/openapi/gateway.v1.yaml",
     "storybook": "pnpm --filter @brasea/ui storybook",
     "build-storybook": "pnpm --filter @brasea/ui build-storybook"
   },
   "pnpm": {
+    "overrides": {
+      "ajv-formats>ajv": "8.17.1"
+    },
+    "packageExtensions": {
+      "@redocly/openapi-core": {
+        "dependencies": {
+          "ajv": "8.17.1"
+        }
+      }
+    },
     "peerDependencyRules": {
       "allowedVersions": {
         "eslint-plugin-jsx-a11y>eslint": "10"
@@ -33,6 +44,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
+    "@redocly/cli": "2.14.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

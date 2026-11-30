@@ -8,6 +8,19 @@ permissions:
   contents: read
 
 jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Validar contratos OpenAPI
+        run: pnpm install --frozen-lockfile && pnpm openapi:lint
   services:
     runs-on: ubuntu-latest
     strategy:

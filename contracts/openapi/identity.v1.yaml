@@ -503,7 +503,18 @@ components:
     Organization:
       type: object
       additionalProperties: false
-      required: [id, displayName, businessType, status, countryCode, defaultCurrency, createdAt, updatedAt, version]
+      required:
+        [
+          id,
+          displayName,
+          businessType,
+          status,
+          countryCode,
+          defaultCurrency,
+          createdAt,
+          updatedAt,
+          version,
+        ]
       properties:
         id:
           type: string
@@ -514,7 +525,8 @@ components:
           maxLength: 80
         businessType:
           type: string
-          enum: [RESTAURANT, BURGER_SHOP, PIZZERIA, CAFE, BAKERY, BAR, FOOD_TRUCK, DELIVERY_ONLY, OTHER]
+          enum:
+            [RESTAURANT, BURGER_SHOP, PIZZERIA, CAFE, BAKERY, BAR, FOOD_TRUCK, DELIVERY_ONLY, OTHER]
         status:
           type: string
           enum: [ACTIVE, SUSPENDED]
