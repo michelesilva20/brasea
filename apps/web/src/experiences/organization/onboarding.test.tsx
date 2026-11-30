@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { ThemeProvider } from '@brasea/ui'
@@ -137,7 +137,7 @@ describe('onboarding empresarial', () => {
     )
     renderAt('/app/workspace')
     expect(await screen.findByLabelText('Organização')).toHaveValue(organization.id)
-    expect(await screen.findByLabelText('Unidade')).toHaveValue(unit.id)
+    await waitFor(() => expect(screen.getByLabelText('Unidade')).toHaveValue(unit.id))
     await userEvent.selectOptions(screen.getByLabelText('Organização'), second.id)
     expect(await screen.findByLabelText('Unidade')).toHaveValue(secondUnit.id)
     expect(screen.queryByRole('option', { name: 'Unidade Centro' })).not.toBeInTheDocument()

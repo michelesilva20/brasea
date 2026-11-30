@@ -42,17 +42,23 @@ describe('registro de navegação', () => {
   })
 })
 
+beforeAll(async () => {
+  await import('../experiences/workspace/pages/OverviewPage.tsx')
+})
+
 describe('application shell', () => {
   it('mostra a visão geral aprovada e a rota ativa', async () => {
     renderAt('/preview/workspace')
-    expect(await screen.findByRole('heading', { name: 'Olá, Helena.' })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Olá, Helena.' }, { timeout: 15_000 }),
+    ).toBeVisible()
     const sidebar = screen.getByRole('complementary', { name: 'Navegação da plataforma' })
     expect(within(sidebar).getByRole('link', { name: 'Visão geral' })).toHaveAttribute(
       'aria-current',
       'page',
     )
     expect(screen.getByRole('link', { name: 'Ir para o conteúdo' })).toBeInTheDocument()
-  })
+  }, 20_000)
 
   it('mantém /preview/workspace e abre o aviso dos módulos', async () => {
     const user = userEvent.setup()

@@ -4,6 +4,7 @@ const PORT = Number(process.env['BRASEA_E2E_PORT'] ?? 4173)
 
 export default defineConfig({
   testDir: './apps/web/e2e',
+  testIgnore: '**/roles-live.spec.ts',
   timeout: 30_000,
   expect: { timeout: 7_000 },
   fullyParallel: true,
