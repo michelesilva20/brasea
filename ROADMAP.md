@@ -1,6 +1,6 @@
 # BRASEA — Roadmap de engenharia
 
-Atualizado em 30/11/2026, com a ENG-010 em verificação. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface, a fundação dos serviços, a autenticação local e o perfil da pessoa não contam como operação de negócio concluída.
+Atualizado em 30/11/2026, com a ENG-010 concluída localmente. A V4, o onboarding real, o isolamento entre duas identidades, o ArchUnit no Java 25 e a suíte frontend integral foram exercidos. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface, a fundação dos serviços, a autenticação local, o perfil e a organização inicial não contam como operação de negócio concluída.
 
 ## Frentes
 
@@ -18,9 +18,9 @@ Atualizado em 30/11/2026, com a ENG-010 em verificação. A concepção homologa
 
 ## Próximas missões
 
-A ENG-009 está concluída localmente. A ENG-010 está implementada e ainda não encerrada: falta a verificação integral, o E2E com duas identidades e o Creative QA. A mensagem de recuperação da ENG-008 chegou ao Mailpit local; a senha não foi trocada.
+A ENG-009 está concluída localmente. A ENG-010 está concluída localmente, com RBAC, convite, cobrança e evento Kafka ainda fora. A mensagem de recuperação da ENG-008 chegou ao Mailpit local; a senha não foi trocada.
 
-- ENG-010 — Organizations & Business Units, em verificação.
+- ENG-010 — Organizations & Business Units, concluída localmente.
 - ENG-011 — RBAC & Tenant Context, não iniciada.
 
 ## Registro anterior
