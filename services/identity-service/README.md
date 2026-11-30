@@ -2,7 +2,7 @@
 
 Fundação técnica do primeiro serviço Spring Boot da BRASEA e dono do perfil de negócio. O Keycloak continua dono da autenticação e das credenciais. O processo valida Java 25, o Maven Wrapper, a configuração externa, o PostgreSQL, o Flyway e os health checks. Também valida access tokens JWT do realm `brasea` destinados à audiência `brasea-identity`. Não há organização, unidade, RBAC nem RLS.
 
-Namespace `dev.emilabs.brasea.identity`. Decisão técnica reversível, registrada na ENG-006: não havia namespace Java definido nos documentos recuperados.
+Namespace `dev.emilabs.brasea.identity`. Decisão técnica reversível, registrada na ENG-006: não havia namespace Java definido nos documentos recuperados. Organização, unidade e autorização contextual estão nas seções finais.
 
 ## Build e testes
 
@@ -51,3 +51,39 @@ A migration `V3__create_user_profiles` cria `identity.user_profiles` e `identity
 A auditoria grava `PROFILE_PROVISIONED` e `PROFILE_UPDATED` na mesma transação da alteração, com o correlation id e os nomes dos campos, sem valores nem tokens. Não há publicação em Kafka.
 
 O identity-service é resource server sem estado e sem CSRF. A proteção CSRF fica no gateway, que é a única entrada do navegador.
+
+## Autorização contextual
+
+O Keycloak autentica. O vínculo empresarial autoriza. Papéis do realm não substituem `OWNER`, `MANAGER`, `CASHIER` e `KITCHEN`. O catálogo `2026.11.30` é técnico e restritivo: a matriz oficial de produto não foi recuperada e esta versão não é uma decisão estratégica nova.
+
+A decisão exige, juntas, identidade do access token, perfil `ACTIVE`, membership `ACTIVE`, organização ativa, permissão da matriz e escopo. Sem unidade atribuída, o papel subordinado não acessa unidade. Ausência de atribuição não significa todas as unidades. O `OWNER` enxerga as unidades da própria organização e não recebe linha em `unit_assignments`. O fluxo comum não atribui, altera nem suspende `OWNER`.
+
+| Permissão | OWNER | MANAGER | CASHIER | KITCHEN |
+| --- | --- | --- | --- | --- |
+| organization.read | sim | sim | | |
+| organization.update | sim | | | |
+| unit.read | sim | sim | sim | sim |
+| unit.create / unit.update | sim | | | |
+| membership.read | sim | sim | | |
+| membership.assign / update / suspend | sim | | | |
+| context.read | sim | sim | sim | sim |
+| management.access | sim | sim | | |
+| catalog.read / inventory.read / analytics.read | sim | sim | | |
+| catalog.manage / inventory.manage | sim | | | |
+| pos.access | sim | | sim | |
+| kitchen.access | sim | | | sim |
+| bloom.access | sim | | | |
+
+`catalog`, `inventory`, `pos`, `kitchen`, `analytics` e `bloom` existem só na resolução de contexto. Não há endpoint operacional desses módulos.
+
+`GET .../context` e `GET .../units/{unitId}/context` devolvem o resultado da autorização. O objeto não é credencial. `GET/POST .../members` e `GET/PATCH .../members/{membershipId}` exigem a permissão correspondente. O `POST` aceita o UUID exato de um perfil existente, papel subordinado e ao menos uma unidade. Fica desligado fora de `local` e `test` (`brasea.identity.membership-assignment-enabled`). Não há busca por e-mail nem criação de usuário no Keycloak. O `PATCH` exige `If-Match` e só aceita `role`, `status` e `unitIds`.
+
+Suspensão e troca de papel valem na operação seguinte. Não há cache de permissão. A sessão do gateway não guarda o vínculo.
+
+A auditoria, na mesma transação, registra `MEMBERSHIP_CREATED`, `MEMBERSHIP_ROLE_CHANGED`, `MEMBERSHIP_SUSPENDED`, `MEMBERSHIP_REACTIVATED` e `UNIT_ASSIGNMENTS_CHANGED` em `organization_audit`.
+
+## Contexto no banco
+
+`set_config` não autentica. Os casos de uso gravam `brasea.profile_id` a partir do token e do perfil persistido. `brasea.member_read` e `brasea.member_admin` só são ligados depois que a matriz autoriza a leitura ou a gestão, e valem só na transação. `brasea.bootstrap=organization` continua restrito à criação inicial do proprietário. A role `identity_app` não é superusuária e não tem `BYPASSRLS`. Uma aplicação comprometida que execute SQL arbitrário com essa role ainda pode definir esses parâmetros. As policies impedem o que os grants e o `WITH CHECK` recusam, como reescrever um `OWNER` ou gravar papel `OWNER` pelo fluxo subordinado. O banco não impede o comprometimento completo do processo.
+
+Serviços futuros consultam o identity-service com principal autenticado, audiência própria e comunicação interna autenticada. Cabeçalhos `X-Organization-Id`, `X-Unit-Id` e `X-User-Id` do navegador não são autoridade. O access token de audiência `brasea-identity` não autoriza chamada a outro microsserviço. Essa chamada entre serviços ainda não foi executada.
