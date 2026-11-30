@@ -1,0 +1,49 @@
+import type { ReactNode } from 'react'
+import {
+  Building2,
+  ChefHat,
+  FileText,
+  LayoutGrid,
+  MonitorSmartphone,
+  Package,
+  Receipt,
+  Settings,
+  Store,
+  TrendingUp,
+  Users,
+  UtensilsCrossed,
+  Wallet,
+} from 'lucide-react'
+import { BloomMark } from './components/BloomMark.tsx'
+
+const ICON = { size: 19, strokeWidth: 1.75 } as const
+
+const navigationIcons: Record<string, ReactNode> = {
+  overview: <LayoutGrid {...ICON} />,
+  products: <UtensilsCrossed {...ICON} />,
+  inventory: <Package {...ICON} />,
+  orders: <Receipt {...ICON} />,
+  sales: <TrendingUp {...ICON} />,
+  operations: <ChefHat {...ICON} />,
+  team: <Users {...ICON} />,
+  finance: <Wallet {...ICON} />,
+  reports: <FileText {...ICON} />,
+  settings: <Settings {...ICON} />,
+  bloom: <BloomMark size={20} />,
+}
+
+export function navigationIcon(id: string) {
+  return navigationIcons[id] ?? <LayoutGrid {...ICON} />
+}
+
+const experienceIcons: Record<string, ReactNode> = {
+  workspace: <LayoutGrid {...ICON} />,
+  management: <Building2 {...ICON} />,
+  pos: <MonitorSmartphone {...ICON} />,
+  kitchen: <ChefHat {...ICON} />,
+  bloom: <BloomMark size={20} />,
+}
+
+export function experienceIcon(id: string) {
+  return experienceIcons[id] ?? <Store {...ICON} />
+}

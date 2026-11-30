@@ -1,25 +1,83 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
-import { AuthLayout } from '../../experiences/authentication/components/AuthLayout.tsx'
-import { ForgotPasswordPage } from '../../experiences/authentication/pages/ForgotPasswordPage.tsx'
-import { LoginPage } from '../../experiences/authentication/pages/LoginPage.tsx'
-import { WorkspaceLayout } from '../../experiences/workspace/components/WorkspaceLayout.tsx'
-import { OverviewPage } from '../../experiences/workspace/pages/OverviewPage.tsx'
-import { NotFoundPage } from '../../experiences/authentication/pages/NotFoundPage.tsx'
+import { navigation } from '../../shared/navigation/registry.ts'
+
+const AuthLayout = lazy(() =>
+  import('../../experiences/authentication/components/AuthLayout.tsx').then((module) => ({
+    default: module.AuthLayout,
+  })),
+)
+const LoginPage = lazy(() =>
+  import('../../experiences/authentication/pages/LoginPage.tsx').then((module) => ({
+    default: module.LoginPage,
+  })),
+)
+const ForgotPasswordPage = lazy(() =>
+  import('../../experiences/authentication/pages/ForgotPasswordPage.tsx').then((module) => ({
+    default: module.ForgotPasswordPage,
+  })),
+)
+const NotFoundPage = lazy(() =>
+  import('../../experiences/authentication/pages/NotFoundPage.tsx').then((module) => ({
+    default: module.NotFoundPage,
+  })),
+)
+const ApplicationShell = lazy(() =>
+  import('../../experiences/workspace/components/ApplicationShell.tsx').then((module) => ({
+    default: module.ApplicationShell,
+  })),
+)
+const OverviewPage = lazy(() =>
+  import('../../experiences/workspace/pages/OverviewPage.tsx').then((module) => ({
+    default: module.OverviewPage,
+  })),
+)
+const PreviewModulePage = lazy(() =>
+  import('../../experiences/workspace/pages/PreviewModulePage.tsx').then((module) => ({
+    default: module.PreviewModulePage,
+  })),
+)
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="grid min-h-dvh place-items-center bg-canvas text-sm text-fg-muted"
+    >
+      Carregando
+    </div>
+  )
+}
 
 /**
- * Rotas de autenticação (somente interface) e pré-visualização do layout da plataforma.
- * Não há rotas protegidas nem sessão: /preview/workspace é apenas uma demonstração visual com
- * dados de exemplo, sem ligação com o login (nenhum acesso é simulado).
+ * Acesso e pré-visualização. Não há rota protegida nem sessão.
+ * `/preview/*` permanece demonstração: a visão geral é a tela aprovada e os demais destinos
+ * informam que o módulo ainda não existe.
  */
 export const routes: RouteObject[] = [
   { path: '/', element: <Navigate to="/login" replace /> },
   {
-    path: '/preview/workspace',
-    element: <WorkspaceLayout />,
-    children: [{ index: true, element: <OverviewPage /> }],
+    path: '/preview',
+    element: (
+      <Suspense fallback={<RouteFallback />}>
+        <ApplicationShell />
+      </Suspense>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/preview/workspace" replace /> },
+      ...navigation.map((item) => ({
+        path: item.path.slice('/preview/'.length),
+        element: item.id === 'overview' ? <OverviewPage /> : <PreviewModulePage />,
+      })),
+    ],
   },
   {
-    element: <AuthLayout />,
+    element: (
+      <Suspense fallback={<RouteFallback />}>
+        <AuthLayout />
+      </Suspense>
+    ),
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },

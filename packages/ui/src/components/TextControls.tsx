@@ -121,12 +121,15 @@ export function Switch({
   )
 }
 
-export function SearchInput(props: Omit<InputProps, 'leadingIcon' | 'type'>) {
-  return (
-    <Input
-      type="search"
-      leadingIcon={<Search size={iconSize.sm} strokeWidth={1.75} />}
-      {...props}
-    />
-  )
-}
+export const SearchInput = forwardRef<HTMLInputElement, Omit<InputProps, 'leadingIcon' | 'type'>>(
+  function SearchInput(props, ref) {
+    return (
+      <Input
+        ref={ref}
+        type="search"
+        leadingIcon={<Search size={iconSize.sm} strokeWidth={1.75} />}
+        {...props}
+      />
+    )
+  },
+)

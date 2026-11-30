@@ -55,6 +55,16 @@
   border-radius: 0 4px 4px 0;
   background: var(--brasea-color-primary);
 }
+.shell-sidebar,
+.shell-main {
+  transition:
+    width 180ms var(--brasea-easing-standard),
+    padding 180ms var(--brasea-easing-standard);
+}
+.shell-sidebar[data-collapsed='true'] .ws-nav-item[aria-current='page']::before {
+  left: 0;
+}
+
 .ws-nav-item:not([aria-current='page']):hover {
   background: color-mix(in srgb, var(--brasea-color-primary) 6%, transparent);
   color: var(--brasea-color-text-primary);
@@ -142,7 +152,9 @@
     stroke-dasharray: none;
   }
   .ws-lift,
-  .ws-nav-item {
+  .ws-nav-item,
+  .shell-sidebar,
+  .shell-main {
     transition: none;
   }
   .ws-lift:hover {

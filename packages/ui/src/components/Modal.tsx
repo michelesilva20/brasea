@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../cn.ts'
@@ -24,6 +24,8 @@ export interface ModalProps {
   size?: ModalSize
   /** Quando falso, Escape e o clique no scrim não fecham. */
   dismissible?: boolean
+  /** Foco inicial. Sem isto, o primeiro controle do diálogo recebe o foco. */
+  initialFocusRef?: RefObject<HTMLElement | null>
   children: ReactNode
   footer?: ReactNode
 }
@@ -39,6 +41,7 @@ export function Modal({
   description,
   size = 'md',
   dismissible = true,
+  initialFocusRef,
   children,
   footer,
 }: ModalProps) {
@@ -46,6 +49,13 @@ export function Modal({
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
+  const onCloseRef = useRef(onClose)
+  const initialFocusRefRef = useRef(initialFocusRef)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+    initialFocusRefRef.current = initialFocusRef
+  })
 
   useEffect(() => {
     if (!open) return
@@ -58,13 +68,17 @@ export function Modal({
       root
         ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex !== -1)
         : []
-    const initial = focusable()
-    ;(initial[0] ?? root)?.focus()
+    const preferred = initialFocusRefRef.current?.current
+    if (preferred) preferred.focus()
+    else {
+      const initial = focusable()
+      ;(initial[0] ?? root)?.focus()
+    }
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && dismissible) {
         event.preventDefault()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== 'Tab' || !root) return
@@ -90,7 +104,7 @@ export function Modal({
       document.body.style.overflow = previousOverflow
       previouslyFocused.current?.focus()
     }
-  }, [open, dismissible, onClose])
+  }, [open, dismissible])
 
   if (!open || typeof document === 'undefined') return null
 

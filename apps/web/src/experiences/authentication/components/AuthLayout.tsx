@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { useLocation, useOutlet } from 'react-router'
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import * as m from 'motion/react-m'
@@ -65,7 +65,15 @@ export function AuthLayout() {
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
                       >
-                        {outlet}
+                        <Suspense
+                          fallback={
+                            <p role="status" className="m-0 text-sm text-fg-muted">
+                              Carregando
+                            </p>
+                          }
+                        >
+                          {outlet}
+                        </Suspense>
                       </m.div>
                     </AnimatePresence>
                   </main>

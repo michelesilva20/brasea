@@ -1,9 +1,19 @@
-import { Bell, ChevronDown, Menu, Search } from 'lucide-react'
+import type { Ref } from 'react'
+import { Menu, Search } from 'lucide-react'
 import { IconButton, ThemeToggle } from '@brasea/ui'
-import { user } from '../data.ts'
+import { NotificationCenter } from './NotificationCenter.tsx'
+import { ProfileMenu } from './ProfileMenu.tsx'
 
-/** Barra superior: menu (mobile), busca, avisos, tema e perfil. Apenas interface. */
-export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
+/** Barra superior da pré-visualização. Permanece no fluxo, como no layout aprovado. */
+export function Topbar({
+  onOpenMenu,
+  onOpenSearch,
+  searchRef,
+}: {
+  onOpenMenu: () => void
+  onOpenSearch: () => void
+  searchRef?: Ref<HTMLButtonElement>
+}) {
   return (
     <header className="flex items-center gap-3 px-4 pt-5 sm:px-8 lg:px-10 lg:pt-7">
       <IconButton
@@ -15,12 +25,13 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
       />
 
       <button
+        ref={searchRef}
         type="button"
-        aria-disabled="true"
-        title="Busca indisponível nesta pré-visualização"
-        className="ws-card brasea-halo-focus flex min-h-12 min-w-0 flex-1 cursor-default items-center gap-3 rounded-full! px-5 text-left text-[0.875rem] text-fg-muted sm:max-w-md"
+        onClick={onOpenSearch}
+        className="ws-card brasea-halo-focus flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full! px-5 text-left text-[0.875rem] text-fg-muted sm:max-w-md"
       >
         <Search aria-hidden="true" size={18} strokeWidth={1.75} />
+        <span className="sr-only">Abrir busca. </span>
         <span className="flex-1 truncate">Buscar na BRASEA…</span>
         <kbd
           aria-hidden="true"
@@ -36,35 +47,9 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
       </p>
 
       <div className="ml-auto flex items-center gap-2 xl:ml-0">
-        <IconButton
-          label="Avisos (sem novidades nesta pré-visualização)"
-          variant="subtle"
-          icon={
-            <span className="relative inline-flex">
-              <Bell size={20} strokeWidth={1.75} />
-              <span
-                aria-hidden="true"
-                className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary ring-2 ring-surface"
-              />
-            </span>
-          }
-        />
+        <NotificationCenter />
         <ThemeToggle />
-        <button
-          type="button"
-          aria-disabled="true"
-          title="Perfil indisponível nesta pré-visualização"
-          className="brasea-halo-focus ml-1 flex cursor-default items-center gap-2.5 rounded-full py-1 pr-2 pl-1"
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-10 place-items-center rounded-full bg-primary text-[0.8125rem] font-semibold text-on-primary"
-          >
-            {user.initials}
-          </span>
-          <span className="hidden text-[0.875rem] font-medium text-fg md:inline">{user.name}</span>
-          <ChevronDown aria-hidden="true" size={16} className="hidden text-fg-muted md:block" />
-        </button>
+        <ProfileMenu />
       </div>
     </header>
   )

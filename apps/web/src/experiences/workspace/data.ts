@@ -1,3 +1,5 @@
+import { previewOrganization } from '../../shared/context/organization.ts'
+
 /**
  * DADOS DE EXEMPLO — somente para a pré-visualização do layout da plataforma.
  *
@@ -46,7 +48,10 @@ export const chartSeries: Record<ChartMetric, ChartSeries> = {
   },
 }
 
-export const unit = { name: 'Forno 27', place: 'Unidade Centro' } as const
+export const unit = {
+  name: previewOrganization.organization?.name ?? 'Forno 27',
+  place: previewOrganization.unit?.name ?? 'Unidade Centro',
+} as const
 export const user = { name: 'Helena Lima', initials: 'HL' } as const
 
 export interface Kpi {
