@@ -1,19 +1,19 @@
 # Estado atual — BRASEA
 
-Atualizado em 29/11/2026. Missão concluída localmente: BRASEA-ENG-007 (Spring Cloud Gateway & Backend for Frontend). Relatório: `docs/engineering/reports/BRASEA-ENG-007-RPT.md`. A ENG-006 permanece concluída: `docs/engineering/reports/BRASEA-ENG-006-RPT.md`.
+Atualizado em 29/11/2026. Missão concluída localmente: BRASEA-ENG-008 (Keycloak & Authentication Integration). Relatório: `docs/engineering/reports/BRASEA-ENG-008-RPT.md`. A ENG-007 permanece concluída: `docs/engineering/reports/BRASEA-ENG-007-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-007-gateway-bff`, criada a partir de `feat/eng-006-backend-foundation` no commit `a2af9c8`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch atual: `feat/eng-008-authentication-integration`, criada a partir de `feat/eng-007-gateway-bff` no commit `5dc2486`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
-- Frontend implementado (somente interface): `apps/web` (`/login`, `/forgot-password`, 404) e `packages/{ui,design-tokens,brand-assets}`.
-- Não implementado: autenticação real, realm Keycloak, sessão, login, rotas protegidas, landing, módulos de negócio e API de negócio. O `identity-service` e o `gateway` existem como fundação técnica. O gateway não guarda sessão.
-- Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. Não há sessão, API, rota protegida nem autorização no frontend.
+- Frontend: `apps/web` (`/login`, `/forgot-password`, `/app`, `/app/workspace`, `/preview/*`, 404) e `packages/{ui,design-tokens,brand-assets}`.
+- Autenticação local: realm Keycloak `brasea`, cliente confidencial `brasea-gateway`, Authorization Code com PKCE S256, sessão em memória no gateway e cookie `BRASEA_SESSION` HttpOnly. A senha é informada somente ao Keycloak. Não há organização, unidade, RBAC, RLS, landing, módulos de negócio nem API de negócio.
+- Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo e sem vínculo com a sessão. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. `/app` e `/app/workspace` exigem sessão e informam que o contexto empresarial ainda não existe.
 - Preferência visual da sidebar em `localStorage['brasea.sidebar']` (`expanded` ou `collapsed`). Não guarda pessoa, sessão ou permissão. Avisos marcados como lidos existem só na memória da tela.
 - Execução em 29/11/2026, ao fim de ENG-004: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 129/129; `pnpm test:e2e` 64/64 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Uma primeira passagem do e2e teve 2 falhas (logo ainda não decodificado e foto que mudava de lugar entre login e recuperação); a altura do cartão de acesso foi fixada e a leitura do logo passou a esperar o carregamento. A repetição completa ficou em 64/64.
 - Design System (`packages/ui`): cartões, modal centralizado, confirmação, stepper, wizard, formulários adicionais, feedback, navegação, padrões de página, componentes de assinatura e primitives de movimento. A Visão geral passou a usar `MetricCard` e `SegmentedControl` com as mesmas classes visuais. Tipografia permanece Poppins. Sem Radix: o foco do modal foi implementado no próprio pacote.
@@ -23,10 +23,10 @@ Atualizado em 29/11/2026. Missão concluída localmente: BRASEA-ENG-007 (Spring 
 
 - Stack (versões instaladas): React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, React Router 8.5.3, React Hook Form 7.92.0, Zod 4.6.7, Motion 14.14.0, Lucide 1.83.0, Fontsource Poppins variável (OFL-1.1; instrução da proprietária em 29/11/2026), Vitest 5.1.2, Playwright 1.65.1, Storybook 10.6.9, ESLint 10.16.0, TypeScript 6.0.3. Node 24.16.0, pnpm 9.15.4.
 - Tema claro/escuro/sistema; preferência em `localStorage['brasea.theme']`. A única outra chave de interface é `brasea.sidebar`.
-- O formulário valida e demonstra estados (processando, indisponível). **Não autentica, não envia credenciais, não envia e-mail.**
+- `/login` inicia o fluxo OIDC no gateway. O formulário de credenciais da interface permanece apenas como fixture de teste e não é montado. A recuperação abre o fluxo oficial do Keycloak. Uma mensagem local foi capturada pelo Mailpit e apagada; a senha de desenvolvimento não foi alterada.
 - Tokens: JSON oficiais → `packages/design-tokens` (gerador). **Tokens DERIVADOS pendentes de homologação** (borda de controle, foco, hover/active, desabilitado, alturas de botão/campo, largura do formulário). Ver `docs/engineering/design-system-foundation.md`.
 - Bundle de produção após a ENG-005 (`pnpm build`, Vite 8.4.0): entrada `index` 368,38 kB (117,45 kB gzip). CSS 75,21 kB (12,82 kB gzip). Antes desta missão, no mesmo commit-base, o JS único era 599,78 kB (193,52 kB gzip) e o Vite avisava chunk acima de 500 kB. O aviso não aparece mais. O limite de aviso não foi elevado. Gráficos e páginas de acesso carregam em chunks separados.
-- Acesso alinhado à plataforma (29/11/2026, pedido da proprietária depois de aprovar o front): `/login`, `/forgot-password` e 404 usam o mesmo canvas e o mesmo cartão da Visão geral — marca e formulário à esquerda, fotografia com fade e pétalas à direita (no celular, a foto fica na base do cartão). A coluna do formulário continua em no máximo 480 px. Sem autenticação real.
+- Acesso alinhado à plataforma (29/11/2026, pedido da proprietária depois de aprovar o front): `/login`, `/forgot-password` e 404 usam o mesmo canvas e o mesmo cartão da Visão geral — marca e formulário à esquerda, fotografia com fade e pétalas à direita (no celular, a foto fica na base do cartão). A coluna do formulário continua em no máximo 480 px. As credenciais passaram a ser preenchidas no tema Keycloak, que reutiliza a paleta, a Poppins e o logotipo.
 - Área funcional redesenhada (29/11/2026, pedido da proprietária): campos suaves com rótulo flutuante, raio 16 px, foco em halo (sem retângulo offset), tipografia Poppins em peso médio, botão em cápsula. Sem laços; `prefers-reduced-motion` desliga transições de deslocamento.
 - Fotografia: `assets/photography/authentication-gastronomic-editorial.webp` integrada. Autoria/licença do original PNG a confirmar (ver `assets/photography/README.md`).
 - Revisão do Creative QA pela proprietária: em curso (capturas R01 em `docs/engineering/evidence/BRASEA-ENG-002-R01/`).
@@ -78,6 +78,20 @@ Frontend: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm tokens:check
 
 O aviso 401 do Flyway continua vindo dos repositórios declarados no POM pai do Flyway. Os artefatos saem do Maven Central. Nenhuma credencial foi adicionada. O workflow de backend inclui os dois serviços e não foi executado no GitHub. Push não autorizado.
 
+## Execução ENG-008
+
+Integração local de autenticação concluída em 29/11/2026, com a recuperação de acesso bloqueada. Origem canônica do Keycloak: `http://localhost:8180`. O navegador fala com `http://localhost:5173`, e o Vite encaminha `/api`, `/oauth2` e `/login/oauth2` ao gateway em `127.0.0.1:8080`. O issuer publicado é `http://localhost:8180/realms/brasea`. Redirect fixo: `http://localhost:5173/login/oauth2/code/keycloak`. Pós-logout: `http://localhost:5173/login`.
+
+O realm `brasea` está versionado em `infra/keycloak/realm/brasea-realm.json`, sem segredo. `scripts/provision-keycloak.ps1` cria ou reconcilia o realm, o cliente e o usuário sintético `brasea.dev`. A senha e o client secret ficam só em `infra/compose/.env`, ignorado pelo Git. Cadastro público, Direct Access Grants, fluxo implícito, device flow e service account estão desligados. PKCE S256 é exigido no cliente e incluído pelo gateway. A audiência do access token é `brasea-identity`.
+
+A sessão do BFF é WebSession em memória, com rotação do identificador após o login. Cookie `BRASEA_SESSION`: HttpOnly, SameSite=Lax, Path=/, Secure desligado apenas no HTTP local. CSRF permanece ativo. O cookie `XSRF-TOKEN` é legível pelo JavaScript e o logout é `POST /api/v1/auth/logout` com o cabeçalho `X-XSRF-TOKEN`. `GET /api/v1/auth/session` devolve somente `authenticated`, e, quando há sessão, `subject` e `displayName`. Não devolve token.
+
+`GET /api/v1/identity/foundation` continua sendo a sonda de health. A prova do JWT é `GET /api/v1/identity/whoami`, no identity-service, alcançada pelo gateway com TokenRelay. A consulta ao vivo devolveu a audiência `brasea-identity` e não continha token. O logout do BFF respondeu 302 para `http://localhost:8180/realms/brasea/protocol/openid-connect/logout`, e o Keycloak devolveu o navegador a `http://localhost:5173/login`. A sessão seguinte estava anônima. Isso não revoga access tokens JWT já emitidos.
+
+Mailpit 1.27.1 escuta em `127.0.0.1:8025` e `127.0.0.1:1025`. O realm aponta o SMTP para ele. O fluxo oficial de redefinição produziu uma mensagem local, depois apagada, sem troca da senha. A fotografia gastronômica não foi copiada para o tema. O contraste dos selos do painel permanece dívida técnica.
+
+`services/gateway`: `.\mvnw.cmd -B verify`, 17 testes, 1 ignorado, BUILD SUCCESS. `services/identity-service`: `.\mvnw.cmd -B verify`, 4 testes, BUILD SUCCESS. Frontend: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros. `pnpm test` 143/143. `pnpm test:e2e` 66/66 no Chromium. `pnpm build` concluiu com a entrada em 367,41 kB (117,18 kB gzip) e o CSS em 75,54 kB (12,85 kB gzip). `pnpm build-storybook` concluiu. `scripts/verify-foundation.ps1`: REQUIRED PASS. `scripts/verify-auth.ps1` e `scripts/verify-auth-login.ps1` concluíram sem imprimir segredo. O tema do Keycloak ficou sem rolagem horizontal de 1920×1080 até 320 px de largura. A fonte computada foi Poppins. O canvas escuro medido foi `rgb(25, 24, 23)`. A recuperação oficial gerou uma mensagem em Mailpit, com assunto de redefinição, para o usuário sintético; a mensagem foi apagada em seguida e a senha não foi trocada. O workflow de backend não foi executado no GitHub. Push não autorizado.
+
 ## Próxima missão
 
-BRASEA-ENG-008 — Keycloak & Authentication Integration. Não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A fotografia continua bloqueando publicação comercial.
+BRASEA-ENG-009 — Identity Service Domain Foundation. Não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A fotografia continua bloqueando publicação comercial. A troca efetiva da senha pelo link de recuperação não foi executada.
