@@ -78,15 +78,25 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_HTTP_ENABLED: "true"
       KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: "8180"
+      KC_HOSTNAME_STRICT: "false"
     ports:
       - "127.0.0.1:8180:8080"
       - "127.0.0.1:9190:9000"
+    volumes:
+      - ../keycloak/themes/brasea:/opt/keycloak/themes/brasea:ro
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000"]
       interval: 15s
       timeout: 5s
       retries: 20
       start_period: 60s
+
+  mailpit:
+    image: axllent/mailpit:v1.27.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
 volumes:
   brasea_postgres:

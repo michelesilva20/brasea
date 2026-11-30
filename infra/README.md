@@ -35,6 +35,7 @@ O checksum SHA-256 da distribuição `apache-maven-3.10.2-bin.zip`, conferido co
 | Kafka | 9092 | Listener de desenvolvimento. Um broker não é alta disponibilidade. |
 | Keycloak HTTP | 8180 | `start-dev`, somente localhost. |
 | Keycloak management | 9190 | Health da interface de gerenciamento, mapeada da porta 9000 do container. |
+| Mailpit | 8025 e 1025 | Captura local de e-mail. Não envia mensagem para fora. |
 
 ## Subir e encerrar
 
@@ -75,4 +76,4 @@ Broker único em KRaft. O `CLUSTER_ID` é o identificador de desenvolvimento pub
 
 ## Keycloak
 
-Configuração identificada como desenvolvimento (`start-dev`), com banco próprio e senha administrativa só no `.env`. Não há realm da BRASEA, cliente OIDC, RBAC de negócio nem integração com o frontend. Isso fica para ENG-007 e ENG-008.
+Configuração identificada como desenvolvimento (`start-dev`), com banco próprio e senha administrativa só no `.env`. O realm de aplicação é `brasea`, com cliente confidencial `brasea-gateway` e tema `brasea`. O segredo e a senha do usuário sintético ficam só no `.env`. O provisionamento é `scripts/provision-keycloak.ps1`. Não há RBAC de negócio. Detalhes em `infra/keycloak/README.md`.
