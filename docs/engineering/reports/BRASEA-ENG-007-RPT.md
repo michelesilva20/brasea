@@ -24,7 +24,7 @@ Commits desta missão, do mais antigo ao mais novo:
 | `50bd13d` | `style: formatar contratos e o workflow do backend` |
 | `e2bd5b5` | `fix(web): precarregar o acesso antes da navegacao assincrona` |
 
-O commit de documentação entra depois desta lista. O commit seguinte registra o hash dele.
+Commit de documentação: `3cb1346`. O commit seguinte apenas registra este hash no relatório.
 
 ## Matriz de compatibilidade
 
