@@ -3,6 +3,7 @@ import { ThemeToggle } from '@brasea/ui'
 import { readCsrfToken, type SessionSnapshot } from '../authentication/session.ts'
 import { BusinessProvider } from '../organization/BusinessProvider.tsx'
 import { BusinessSwitchers } from '../organization/BusinessSwitchers.tsx'
+import { useBusiness } from '../organization/BusinessProvider.tsx'
 import { ProfileProvider, useProfile } from './ProfileProvider.tsx'
 import { initials } from './profile.ts'
 
@@ -20,6 +21,7 @@ export function AuthenticatedFrame() {
 
 function AuthenticatedBar({ sessionName }: { sessionName: string }) {
   const { snapshot } = useProfile()
+  const { can } = useBusiness()
   const name =
     snapshot.status === 'ready' || snapshot.status === 'suspended'
       ? snapshot.profile.displayName
@@ -28,12 +30,22 @@ function AuthenticatedBar({ sessionName }: { sessionName: string }) {
     <header className="ws-canvas flex flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-center sm:px-8">
       <BusinessSwitchers />
       <nav className="flex flex-wrap items-center gap-3 sm:ml-auto" aria-label="Conta">
-        <NavLink
-          to="/app/settings/organization"
-          className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
-        >
-          Empresa
-        </NavLink>
+        {can('organization.update') ? (
+          <NavLink
+            to="/app/settings/organization"
+            className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
+          >
+            Empresa
+          </NavLink>
+        ) : null}
+        {can('membership.read') ? (
+          <NavLink
+            to="/app/settings/team"
+            className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
+          >
+            Equipe
+          </NavLink>
+        ) : null}
         <NavLink
           to="/app/workspace"
           className="brasea-halo-focus rounded-full text-sm font-medium text-fg"

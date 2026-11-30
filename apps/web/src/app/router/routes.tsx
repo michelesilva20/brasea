@@ -56,6 +56,16 @@ const UnitsPage = lazy(() =>
     default: module.UnitsPage,
   })),
 )
+const TeamPage = lazy(() =>
+  import('../../experiences/organization/TeamPage.tsx').then((module) => ({
+    default: module.TeamPage,
+  })),
+)
+const AccessGate = lazy(() =>
+  import('../../experiences/organization/AccessGate.tsx').then((module) => ({
+    default: module.AccessGate,
+  })),
+)
 const RequireSession = lazy(() =>
   import('../../experiences/authentication/components/RequireSession.tsx').then((module) => ({
     default: module.RequireSession,
@@ -115,8 +125,30 @@ export const routes: RouteObject[] = [
           { path: 'workspace', element: <AuthenticatedHomePage /> },
           { path: 'account', element: <AccountPage /> },
           { path: 'onboarding', element: <OnboardingPage /> },
-          { path: 'settings/organization', element: <OrganizationSettingsPage /> },
-          { path: 'settings/units', element: <UnitsPage /> },
+          {
+            path: 'settings/organization',
+            element: (
+              <AccessGate permission="organization.update">
+                <OrganizationSettingsPage />
+              </AccessGate>
+            ),
+          },
+          {
+            path: 'settings/units',
+            element: (
+              <AccessGate permission="unit.create">
+                <UnitsPage />
+              </AccessGate>
+            ),
+          },
+          {
+            path: 'settings/team',
+            element: (
+              <AccessGate permission="membership.read">
+                <TeamPage />
+              </AccessGate>
+            ),
+          },
         ],
       },
     ],

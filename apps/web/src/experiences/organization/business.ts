@@ -20,6 +20,35 @@ export type BusinessUnit = {
   version: number
 }
 
+export type BusinessRole = 'OWNER' | 'MANAGER' | 'CASHIER' | 'KITCHEN'
+
+export type BusinessAccess = {
+  profileId: string
+  organizationId: string
+  unitId: string | null
+  role: BusinessRole
+  scope: 'ORGANIZATION' | 'UNIT'
+  catalogVersion: string
+  permissions: string[]
+  unitIds: string[]
+}
+
+export type MemberAccess = {
+  id: string
+  organizationId: string
+  profileId: string
+  displayName: string
+  role: BusinessRole
+  status: 'ACTIVE' | 'SUSPENDED'
+  scope: 'ORGANIZATION' | 'UNIT'
+  unitIds: string[]
+  version: number
+}
+
+export function allows(permissions: string[] | undefined, permission: string) {
+  return Boolean(permissions?.includes(permission))
+}
+
 export type OnboardingDraft = {
   displayName: string
   countryCode: string
@@ -46,6 +75,39 @@ type Failure = 'expired' | 'conflict' | 'invalid' | 'denied' | 'unavailable' | '
 
 export function listOrganizations(signal?: AbortSignal) {
   return request<Organization[]>('/api/v1/identity/organizations', { method: 'GET', signal })
+}
+
+export function readContext(organizationId: string, unitId: string | null, signal?: AbortSignal) {
+  const path = unitId
+    ? `/api/v1/identity/organizations/${organizationId}/units/${unitId}/context`
+    : `/api/v1/identity/organizations/${organizationId}/context`
+  return request<BusinessAccess>(path, { method: 'GET', signal })
+}
+
+export function listMembers(organizationId: string, signal?: AbortSignal) {
+  return request<MemberAccess[]>(`/api/v1/identity/organizations/${organizationId}/members`, {
+    method: 'GET',
+    signal,
+  })
+}
+
+export function updateMember(
+  organizationId: string,
+  member: MemberAccess,
+  changes: {
+    role: BusinessRole
+    status: MemberAccess['status']
+    unitIds: string[]
+  },
+) {
+  return request<MemberAccess>(
+    `/api/v1/identity/organizations/${organizationId}/members/${member.id}`,
+    {
+      method: 'PATCH',
+      etag: `"${member.version}"`,
+      body: JSON.stringify(changes),
+    },
+  )
 }
 
 export function listUnits(organizationId: string, signal?: AbortSignal) {
