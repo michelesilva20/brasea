@@ -39,6 +39,7 @@ class UserProfileTest {
     assertThat(renamed.displayName().value()).isEqualTo("Nome novo");
     assertThat(renamed.externalIdentity()).isEqualTo(identity);
     assertThat(renamed.id()).isEqualTo(original.id());
+    assertThat(original.rename(new DisplayName("  Usuário   de desenvolvimento "), now.plusSeconds(9))).isSameAs(original);
     UserProfile suspended = original.suspend(now.plusSeconds(1));
     assertThat(suspended.status()).isEqualTo(ProfileStatus.SUSPENDED);
     assertThatThrownBy(() -> suspended.rename(new DisplayName("Outro nome"), now.plusSeconds(2)))

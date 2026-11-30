@@ -26,6 +26,9 @@ public final class UpdateCurrentUserProfile {
     }
     var now = clock.instant();
     var renamed = current.rename(displayName, now);
+    if (renamed == current) {
+      return current;
+    }
     var audit = ProfileAudit.updated(current.id(), identity, correlationId, "displayName", now);
     return store.update(renamed, expectedVersion, audit);
   }

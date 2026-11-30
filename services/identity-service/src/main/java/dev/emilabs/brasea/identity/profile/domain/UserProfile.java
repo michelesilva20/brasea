@@ -59,6 +59,9 @@ public final class UserProfile {
 
   public UserProfile rename(DisplayName next, Instant now) {
     requireActive();
+    if (displayName.value().equals(next.value())) {
+      return this;
+    }
     return new UserProfile(id, externalIdentity, next, email, status, createdAt, now, version);
   }
 
