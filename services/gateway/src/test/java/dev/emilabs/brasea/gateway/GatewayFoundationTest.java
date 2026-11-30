@@ -175,6 +175,9 @@ class GatewayFoundationTest {
         .header("X-XSRF-TOKEN", "token-b")
         .exchange()
         .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).put().uri("/api/v1/identity/profiles/me")
+        .exchange()
+        .expectStatus().isForbidden();
   }
 
   @Test
