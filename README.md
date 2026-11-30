@@ -2,7 +2,7 @@
 
 Food Service Operating System AI-native da EMILABS. Posicionamento: The Modern Table.
 
-Este repositório contém a fundação documental, a experiência de autenticação (somente interface), a pré-visualização navegável da plataforma e a fundação local de backend. Não há autenticação real, sessão, API de negócio nem deploy.
+Este repositório contém a fundação documental, a experiência de autenticação, a pré-visualização navegável da plataforma, a fundação local de backend e o perfil de negócio da pessoa autenticada. Não há organização, unidade, RBAC, RLS nem deploy.
 
 ## Estado atual
 
@@ -52,7 +52,7 @@ Leia, nesta ordem: [AGENTS.md](AGENTS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.
 
 ## Arquitetura prevista
 
-Cinco serviços (identity, operations, production, analytics, bloom) e um gateway-bff. Banco por serviço, contratos primeiro, eventos via Kafka com Outbox/Inbox. Autenticação Keycloak/OIDC com BFF. Produção em VPS Linux tradicional. Neste checkout, o `identity-service` e o `gateway` existem como fundação técnica com a primeira autenticação OIDC. O identity migra o schema `identity`, expõe health e valida access tokens da audiência `brasea-identity`. O gateway mantém a sessão e encaminha o token autorizado. Não há API de negócio, organização nem unidade. PostgreSQL, Kafka e Keycloak locais estão no Compose de desenvolvimento.
+Cinco serviços (identity, operations, production, analytics, bloom) e um gateway-bff. Banco por serviço, contratos primeiro, eventos via Kafka com Outbox/Inbox. Autenticação Keycloak/OIDC com BFF. Produção em VPS Linux tradicional. Neste checkout, o `identity-service` valida access tokens da audiência `brasea-identity` e persiste o perfil de negócio da pessoa autenticada. O gateway mantém a sessão e encaminha o token autorizado, inclusive para `/api/v1/identity/profiles/me`. Não há organização nem unidade. PostgreSQL, Kafka e Keycloak locais estão no Compose de desenvolvimento.
 
 ## Stack prevista
 
@@ -62,13 +62,13 @@ Backend da fundação: Java 25, Spring Boot 4.2.0, Spring Cloud 2026.0.0 no gate
 
 | Caminho | Função hoje |
 | --- | --- |
-| `apps/web` | Experiência de autenticação (login e recuperação) |
+| `apps/web` | Acesso, área autenticada e Minha conta |
 | `packages/` | `ui`, `design-tokens` e `brand-assets` (ENG-002); `api-client` ainda não criado |
 | `assets/` | Logos, monogramas, grafismos Bloom e tokens originais dos kits |
 | `docs/` | ZIPs originais, bíblias, inventário e relatórios |
-| `services/identity-service` | Fundação técnica Spring Boot. Sem API de negócio |
-| `services/gateway` | Entrada HTTP reativa e cliente OIDC do BFF. Sem regra de negócio |
-| `contracts/` | OpenAPI 3.1 do gateway e Problem Details |
+| `services/identity-service` | Validação do access token e perfil de negócio |
+| `services/gateway` | Entrada HTTP reativa, sessão do BFF e TokenRelay |
+| `contracts/` | OpenAPI 3.1 do gateway, do perfil e Problem Details |
 | `infra/` | Compose local de PostgreSQL, Kafka e Keycloak. Produção continua em VPS |
 | `.cursor/rules/` | Regras persistentes do Cursor (00–11) |
 | `scripts/verify-foundation.ps1` | Verificação da fundação (arquivos, docs e ferramentas) |

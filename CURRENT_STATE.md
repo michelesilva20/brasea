@@ -1,19 +1,19 @@
 # Estado atual — BRASEA
 
-Atualizado em 29/11/2026. Missão concluída localmente: BRASEA-ENG-008 (Keycloak & Authentication Integration). Relatório: `docs/engineering/reports/BRASEA-ENG-008-RPT.md`. A ENG-007 permanece concluída: `docs/engineering/reports/BRASEA-ENG-007-RPT.md`.
+Atualizado em 30/11/2026. Missão concluída localmente: BRASEA-ENG-009 (Identity Service Domain Foundation). Relatório: `docs/engineering/reports/BRASEA-ENG-009-RPT.md`. A ENG-008 permanece concluída: `docs/engineering/reports/BRASEA-ENG-008-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-008-authentication-integration`, criada a partir de `feat/eng-007-gateway-bff` no commit `5dc2486`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch atual: `feat/eng-009-identity-domain`, criada a partir de `feat/eng-008-authentication-integration` no commit `8c5145b`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
 - Frontend: `apps/web` (`/login`, `/forgot-password`, `/app`, `/app/workspace`, `/preview/*`, 404) e `packages/{ui,design-tokens,brand-assets}`.
-- Autenticação local: realm Keycloak `brasea`, cliente confidencial `brasea-gateway`, Authorization Code com PKCE S256, sessão em memória no gateway e cookie `BRASEA_SESSION` HttpOnly. A senha é informada somente ao Keycloak. Não há organização, unidade, RBAC, RLS, landing, módulos de negócio nem API de negócio.
-- Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo e sem vínculo com a sessão. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. `/app` e `/app/workspace` exigem sessão e informam que o contexto empresarial ainda não existe.
+- Autenticação local: realm Keycloak `brasea`, cliente confidencial `brasea-gateway`, Authorization Code com PKCE S256, sessão em memória no gateway e cookie `BRASEA_SESSION` HttpOnly. A senha é informada somente ao Keycloak. O identity-service persiste o perfil de negócio da pessoa autenticada. Não há organização, unidade, RBAC, RLS, landing, módulos de negócio nem deploy.
+- Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo e sem vínculo com a sessão. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. `/app` e `/app/workspace` exigem sessão e informam que o contexto empresarial ainda não existe. `/app/account` mostra o perfil persistido e também informa a ausência de organização.
 - Preferência visual da sidebar em `localStorage['brasea.sidebar']` (`expanded` ou `collapsed`). Não guarda pessoa, sessão ou permissão. Avisos marcados como lidos existem só na memória da tela.
 - Execução em 29/11/2026, ao fim de ENG-004: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 129/129; `pnpm test:e2e` 64/64 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Uma primeira passagem do e2e teve 2 falhas (logo ainda não decodificado e foto que mudava de lugar entre login e recuperação); a altura do cartão de acesso foi fixada e a leitura do logo passou a esperar o carregamento. A repetição completa ficou em 64/64.
 - Design System (`packages/ui`): cartões, modal centralizado, confirmação, stepper, wizard, formulários adicionais, feedback, navegação, padrões de página, componentes de assinatura e primitives de movimento. A Visão geral passou a usar `MetricCard` e `SegmentedControl` com as mesmas classes visuais. Tipografia permanece Poppins. Sem Radix: o foco do modal foi implementado no próprio pacote.
@@ -92,6 +92,18 @@ Mailpit 1.27.1 escuta em `127.0.0.1:8025` e `127.0.0.1:1025`. O realm aponta o S
 
 `services/gateway`: `.\mvnw.cmd -B verify`, 17 testes, 1 ignorado, BUILD SUCCESS. `services/identity-service`: `.\mvnw.cmd -B verify`, 4 testes, BUILD SUCCESS. Frontend: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros. `pnpm test` 143/143. `pnpm test:e2e` 66/66 no Chromium. `pnpm build` concluiu com a entrada em 367,41 kB (117,18 kB gzip) e o CSS em 75,54 kB (12,85 kB gzip). `pnpm build-storybook` concluiu. `scripts/verify-foundation.ps1`: REQUIRED PASS. `scripts/verify-auth.ps1` e `scripts/verify-auth-login.ps1` concluíram sem imprimir segredo. O tema do Keycloak ficou sem rolagem horizontal de 1920×1080 até 320 px de largura. A fonte computada foi Poppins. O canvas escuro medido foi `rgb(25, 24, 23)`. A recuperação oficial gerou uma mensagem em Mailpit, com assunto de redefinição, para o usuário sintético; a mensagem foi apagada em seguida e a senha não foi trocada. O workflow de backend não foi executado no GitHub. Push não autorizado.
 
+## Execução ENG-009
+
+Perfil de negócio concluído localmente em 30/11/2026. O Keycloak continua dono da autenticação. O identity-service passou a ser dono do perfil. A identidade externa é issuer + subject do access token validado. E-mail não identifica a pessoa e não vincula contas. Não há senha, token, organização nem permissão na tabela.
+
+`PUT /api/v1/identity/profiles/me` cria ou devolve o próprio perfil. `GET` só consulta. `PATCH` altera somente o nome de apresentação e exige `If-Match`. Ausência do cabeçalho responde 428. Versão antiga responde 412. O provisionamento inicial fica desligado no arquivo base e ligado apenas nos perfis `local` e `test`. A migration `V3__create_user_profiles` foi aplicada no volume existente, sobre V1 e V2. `identity_app` não recebe DDL nem UPDATE/DELETE da auditoria.
+
+No PostgreSQL local ficou um perfil, id `1eec6b79-8c7e-4b85-830c-1e3c762b10ed`, status `ACTIVE`, versão 4 depois das capturas. A auditoria tem um `PROFILE_PROVISIONED` e quatro `PROFILE_UPDATED`. O fluxo `scripts/verify-profile.ps1` autenticou, provisionou com 201, atualizou o nome para “Usuário da plataforma”, fez logout e, no novo login, leu o mesmo id e o nome atualizado. A resposta não trouxe token nem organização.
+
+`/app/account` é Minha conta. A barra autenticada usa o nome persistido. A pré-visualização continua com Helena Lima e Forno 27, separada da sessão. Não há story nova: nenhum componente novo entrou em `packages/ui`.
+
+`services/identity-service`: `.\mvnw.cmd -B verify`, 15 testes, BUILD SUCCESS. `services/gateway`: a primeira `.\mvnw.cmd -B verify`, sob carga, teve 1 timeout 504 na sonda já existente. A repetição completa, depois, ficou em 17 testes, 0 falhas, 1 ignorado, BUILD SUCCESS. Frontend: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros. `pnpm test` 146/146 na repetição sem carga paralela. `pnpm test:e2e` teve 8 timeouts na primeira passagem, com 58 aprovados; a repetição só desses 8 passou. `pnpm build` deixou a entrada em 368,53 kB (117,46 kB gzip) e o CSS em 75,77 kB (12,89 kB gzip). Minha conta sai em chunk próprio. `pnpm build-storybook` concluiu. Redocly CLI 2.14.0 aceitou os dois contratos, com 12 avisos e nenhum erro. `scripts/verify-foundation.ps1`: REQUIRED PASS. O workflow de backend não foi executado no GitHub. Push não autorizado.
+
 ## Próxima missão
 
-BRASEA-ENG-009 — Identity Service Domain Foundation. Não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A fotografia continua bloqueando publicação comercial. A troca efetiva da senha pelo link de recuperação não foi executada.
+BRASEA-ENG-010 — Organizations & Business Units. Não iniciada. Deve introduzir organização, unidade, vínculo do proprietário e o primeiro onboarding empresarial. Não antecipa membership nem RBAC. Tokens derivados e a licença da fotografia continuam pendentes. A fotografia continua bloqueando publicação comercial. A troca efetiva da senha pelo link de recuperação não foi executada. A sessão do gateway continua em memória.
