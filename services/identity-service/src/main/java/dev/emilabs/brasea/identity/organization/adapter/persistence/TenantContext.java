@@ -17,5 +17,17 @@ class TenantContext {
     jdbc.queryForObject("select set_config('brasea.profile_id', ?, true)", String.class, profileId.toString());
     jdbc.queryForObject(
         "select set_config('brasea.bootstrap', ?, true)", String.class, bootstrap ? "organization" : "");
+    jdbc.queryForObject("select set_config('brasea.member_admin', '', true)", String.class);
+    jdbc.queryForObject("select set_config('brasea.member_read', '', true)", String.class);
+  }
+
+  void applyMemberReader(UUID profileId, UUID organizationId) {
+    apply(profileId, false);
+    jdbc.queryForObject("select set_config('brasea.member_read', ?, true)", String.class, organizationId.toString());
+  }
+
+  void applyMemberAdmin(UUID profileId, UUID organizationId) {
+    applyMemberReader(profileId, organizationId);
+    jdbc.queryForObject("select set_config('brasea.member_admin', ?, true)", String.class, organizationId.toString());
   }
 }

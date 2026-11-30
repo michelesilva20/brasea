@@ -303,6 +303,90 @@ class OrganizationIT {
     assertThat(count("select count(*) from identity.organizations where display_name = 'Casa Invadida'")).isZero();
   }
 
+  @Test
+  void rolesAreDeniedByDefaultAndRevocationDoesNotWaitForLogin() throws Exception {
+    var client = client();
+    String owner = IdentityTestJwtConfiguration.profileToken("dona", "Dona Aurora", "dona@localhost", true);
+    String manager = IdentityTestJwtConfiguration.profileToken("gerente", "Gestor Aurora", "gestor@localhost", true);
+    String cashier = IdentityTestJwtConfiguration.profileToken("caixa", "Caixa Aurora", "caixa@localhost", true);
+    String kitchen = IdentityTestJwtConfiguration.profileToken("cozinha", "Cozinha Aurora", "cozinha@localhost", true);
+    String outsider = IdentityTestJwtConfiguration.profileToken("fora", "Fora Aurora", "fora@localhost", true);
+    provision(client, owner);
+    provision(client, manager);
+    provision(client, cashier);
+    provision(client, kitchen);
+    provision(client, outsider);
+    var created = client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + owner)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "rbac-onboarding-001")
+        .body(payload("Casa Papéis", "America/Sao_Paulo")).retrieve().toEntity(String.class);
+    String organizationId = idOf(created.getBody(), "organization");
+    String firstUnit = idOf(created.getBody(), "firstUnit");
+    var second = client.post().uri("/api/v1/identity/organizations/" + organizationId + "/units").header("Authorization", "Bearer " + owner)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "rbac-unit-0000002")
+        .body("{\"displayName\":\"Unidade Reservada\",\"city\":\"Santos\",\"timeZone\":\"America/Sao_Paulo\"}")
+        .retrieve().toEntity(String.class);
+    String hiddenUnit = rootId(second.getBody());
+    String managerId = profileId(client, manager);
+    String cashierId = profileId(client, cashier);
+    String kitchenId = profileId(client, kitchen);
+
+    assertProblem(client.post().uri("/api/v1/identity/organizations/" + organizationId + "/members").header("Authorization", "Bearer " + owner)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "rbac-owner-denied1")
+        .body(memberBody(cashierId, "OWNER", firstUnit)).header("X-Organization-Id", organizationId), 400, "ORGANIZATION_VALIDATION_FAILED");
+    var cashierMembership = assign(client, owner, organizationId, cashierId, "CASHIER", firstUnit, "rbac-cashier-0001");
+    assign(client, owner, organizationId, managerId, "MANAGER", firstUnit, "rbac-manager-0001");
+    assign(client, owner, organizationId, kitchenId, "KITCHEN", firstUnit, "rbac-kitchen-0001");
+
+    String cashierContext = client.get().uri("/api/v1/identity/organizations/" + organizationId + "/context")
+        .header("Authorization", "Bearer " + cashier).header("X-User-Id", managerId).retrieve().body(String.class);
+    assertThat(cashierContext).contains("\"role\":\"CASHIER\"").contains("pos.access").doesNotContain("membership.read");
+    String kitchenContext = client.get().uri("/api/v1/identity/organizations/" + organizationId + "/units/" + firstUnit + "/context")
+        .header("Authorization", "Bearer " + kitchen).retrieve().body(String.class);
+    assertThat(kitchenContext).contains("kitchen.access").doesNotContain("pos.access");
+    assertProblem(client.get().uri("/api/v1/identity/organizations/" + organizationId + "/units/" + hiddenUnit + "/context")
+        .header("Authorization", "Bearer " + cashier), 404, "BUSINESS_UNIT_NOT_FOUND");
+    assertProblem(client.get().uri("/api/v1/identity/organizations/" + organizationId + "/members")
+        .header("Authorization", "Bearer " + cashier), 403, "ORGANIZATION_ACCESS_DENIED");
+    assertProblem(client.post().uri("/api/v1/identity/organizations/" + organizationId + "/members").header("Authorization", "Bearer " + manager)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "rbac-manager-assign")
+        .body(memberBody(cashierId, "MANAGER", firstUnit)), 403, "ORGANIZATION_ACCESS_DENIED");
+    String members = client.get().uri("/api/v1/identity/organizations/" + organizationId + "/members")
+        .header("Authorization", "Bearer " + manager).retrieve().body(String.class);
+    assertThat(members).contains("CASHIER").doesNotContain("@");
+
+    String membershipId = rootId(cashierMembership.getBody());
+    client.patch().uri("/api/v1/identity/organizations/" + organizationId + "/members/" + membershipId)
+        .header("Authorization", "Bearer " + owner).header("Content-Type", "application/json").header("If-Match", "\"0\"")
+        .body("{\"role\":\"CASHIER\",\"status\":\"SUSPENDED\",\"unitIds\":[\"" + firstUnit + "\"]}").retrieve().toBodilessEntity();
+    assertProblem(client.get().uri("/api/v1/identity/organizations/" + organizationId + "/context")
+        .header("Authorization", "Bearer " + cashier), 404, "ORGANIZATION_NOT_FOUND");
+    client.patch().uri("/api/v1/identity/organizations/" + organizationId + "/members/" + membershipId)
+        .header("Authorization", "Bearer " + owner).header("Content-Type", "application/json").header("If-Match", "\"1\"")
+        .body("{\"role\":\"CASHIER\",\"status\":\"ACTIVE\",\"unitIds\":[\"" + firstUnit + "\"]}").retrieve().toBodilessEntity();
+    assertThat(client.get().uri("/api/v1/identity/organizations/" + organizationId + "/context")
+        .header("Authorization", "Bearer " + cashier).retrieve().body(String.class)).contains("\"role\":\"CASHIER\"");
+    assertProblem(client.get().uri("/api/v1/identity/organizations/" + organizationId + "/context")
+        .header("Authorization", "Bearer " + outsider), 404, "ORGANIZATION_NOT_FOUND");
+  }
+
+  private static org.springframework.http.ResponseEntity<String> assign(
+      RestClient client, String token, String organizationId, String profileId, String role, String unitId, String key) {
+    var response = client.post().uri("/api/v1/identity/organizations/" + organizationId + "/members")
+        .header("Authorization", "Bearer " + token).header("Content-Type", "application/json").header("Idempotency-Key", key)
+        .body(memberBody(profileId, role, unitId)).retrieve().toEntity(String.class);
+    assertThat(response.getStatusCode().value()).isEqualTo(201);
+    return response;
+  }
+
+  private static String memberBody(String profileId, String role, String unitId) {
+    return "{\"userProfileId\":\"" + profileId + "\",\"role\":\"" + role + "\",\"unitIds\":[\"" + unitId + "\"]}";
+  }
+
+  private static String profileId(RestClient client, String token) {
+    String body = client.get().uri("/api/v1/identity/profiles/me").header("Authorization", "Bearer " + token).retrieve().body(String.class);
+    return body.substring(body.indexOf("\"id\":\"") + 6).split("\"")[0];
+  }
+
   private <T> T withBootstrap(String profileId, java.util.function.Supplier<T> work) {
     jdbc.queryForObject("select set_config('brasea.profile_id', ?, true)", String.class, profileId);
     jdbc.queryForObject("select set_config('brasea.bootstrap', ?, true)", String.class, "organization");
@@ -350,6 +434,10 @@ class OrganizationIT {
       result.next();
       return result.getString(1);
     }
+  }
+
+  private static String rootId(String body) {
+    return body.substring(body.indexOf("\"id\":\"") + 6).split("\"")[0];
   }
 
   private static String idOf(String body, String objectName) {

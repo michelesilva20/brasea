@@ -5,9 +5,11 @@ import dev.emilabs.brasea.identity.businessunit.domain.BusinessUnitSuspendedExce
 import dev.emilabs.brasea.identity.businessunit.domain.InvalidBusinessUnitException;
 import dev.emilabs.brasea.identity.infrastructure.security.ProblemJson;
 import dev.emilabs.brasea.identity.infrastructure.web.CorrelationIdFilter;
+import dev.emilabs.brasea.identity.membership.domain.DuplicateMembershipException;
 import dev.emilabs.brasea.identity.membership.domain.InvalidMembershipException;
 import dev.emilabs.brasea.identity.organization.domain.IdempotencyConflictException;
 import dev.emilabs.brasea.identity.organization.domain.InvalidOrganizationException;
+import dev.emilabs.brasea.identity.organization.domain.MembershipAssignmentDisabledException;
 import dev.emilabs.brasea.identity.organization.domain.OrganizationAccessDeniedException;
 import dev.emilabs.brasea.identity.organization.domain.OrganizationCreationDisabledException;
 import dev.emilabs.brasea.identity.organization.domain.OrganizationNotFoundException;
@@ -63,6 +65,17 @@ class OrganizationExceptionHandler {
   void conflict(RuntimeException exception, HttpServletRequest request, HttpServletResponse response) throws IOException {
     int status = exception instanceof MissingOrganizationVersionException ? 428 : 412;
     problem(request, response, status, "Conflito de versão.", "A versão enviada não corresponde ao recurso atual.", "VERSION_CONFLICT");
+  }
+
+  @ExceptionHandler(DuplicateMembershipException.class)
+  void duplicate(DuplicateMembershipException exception, HttpServletRequest request, HttpServletResponse response) throws IOException {
+    problem(request, response, 409, "Vínculo já existe.", exception.getMessage(), "MEMBERSHIP_CONFLICT");
+  }
+
+  @ExceptionHandler(MembershipAssignmentDisabledException.class)
+  void assignmentDisabled(MembershipAssignmentDisabledException exception, HttpServletRequest request, HttpServletResponse response)
+      throws IOException {
+    problem(request, response, 403, "Associação indisponível.", exception.getMessage(), "MEMBERSHIP_ASSIGNMENT_DISABLED");
   }
 
   @ExceptionHandler(IdempotencyConflictException.class)

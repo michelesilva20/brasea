@@ -2,7 +2,10 @@ package dev.emilabs.brasea.identity.organization.application;
 
 import dev.emilabs.brasea.identity.businessunit.domain.BusinessUnit;
 import dev.emilabs.brasea.identity.membership.domain.Membership;
+import dev.emilabs.brasea.identity.membership.domain.RolePermissions;
 import dev.emilabs.brasea.identity.organization.domain.Organization;
+import java.util.List;
+import java.util.UUID;
 
 public final class BusinessJson {
 
@@ -33,6 +36,21 @@ public final class BusinessJson {
         + ",\"createdAt\":" + quote(unit.createdAt().toString())
         + ",\"updatedAt\":" + quote(unit.updatedAt().toString())
         + ",\"version\":" + unit.version()
+        + "}";
+  }
+
+  public static String member(Membership membership, String displayName, List<UUID> unitIds) {
+    String units = unitIds.stream().map(id -> quote(id.toString())).reduce((left, right) -> left + "," + right).orElse("");
+    return "{"
+        + "\"id\":" + quote(membership.id().toString())
+        + ",\"organizationId\":" + quote(membership.organizationId().toString())
+        + ",\"profileId\":" + quote(membership.userProfileId().toString())
+        + ",\"displayName\":" + quote(displayName)
+        + ",\"role\":" + quote(membership.role().name())
+        + ",\"status\":" + quote(membership.status().name())
+        + ",\"scope\":" + quote(RolePermissions.scope(membership.role()).name())
+        + ",\"unitIds\":[" + units + "]"
+        + ",\"version\":" + membership.version()
         + "}";
   }
 

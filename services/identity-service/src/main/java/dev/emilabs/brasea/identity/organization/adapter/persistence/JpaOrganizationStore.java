@@ -255,7 +255,8 @@ class JpaOrganizationStore implements OrganizationStore {
         membership.role().name(),
         membership.status().name(),
         membership.createdAt(),
-        membership.updatedAt());
+        membership.updatedAt(),
+        membership.version());
   }
 
   private static OrganizationAuditEntity toAudit(OrganizationAudit audit) {
@@ -263,6 +264,7 @@ class JpaOrganizationStore implements OrganizationStore {
         audit.id(),
         audit.organizationId(),
         audit.unitId(),
+        audit.membershipId(),
         audit.eventType(),
         audit.actorProfileId(),
         audit.correlationId(),
@@ -296,7 +298,7 @@ class JpaOrganizationStore implements OrganizationStore {
         entity.version());
   }
 
-  private static Membership toMembership(MembershipEntity entity) {
+  static Membership toMembership(MembershipEntity entity) {
     return Membership.restore(
         entity.id(),
         entity.organizationId(),
@@ -304,6 +306,7 @@ class JpaOrganizationStore implements OrganizationStore {
         MembershipRole.valueOf(entity.role()),
         MembershipStatus.valueOf(entity.status()),
         entity.createdAt(),
-        entity.updatedAt());
+        entity.updatedAt(),
+        entity.version());
   }
 }

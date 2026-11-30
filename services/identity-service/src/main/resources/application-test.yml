@@ -6,6 +6,7 @@ brasea:
     audience: brasea-identity
     provisioning-enabled: true
     organization-creation-enabled: true
+    membership-assignment-enabled: true
 spring:
   datasource:
     hikari:

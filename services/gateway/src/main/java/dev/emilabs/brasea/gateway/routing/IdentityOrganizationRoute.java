@@ -21,8 +21,12 @@ public class IdentityOrganizationRoute {
             .path(
                 "/api/v1/identity/organizations",
                 "/api/v1/identity/organizations/*",
+                "/api/v1/identity/organizations/*/context",
+                "/api/v1/identity/organizations/*/members",
+                "/api/v1/identity/organizations/*/members/*",
                 "/api/v1/identity/organizations/*/units",
-                "/api/v1/identity/organizations/*/units/*")
+                "/api/v1/identity/organizations/*/units/*",
+                "/api/v1/identity/organizations/*/units/*/context")
             .filters(filter -> filter.tokenRelay())
             .uri(properties.identityBaseUrl()))
         .build();

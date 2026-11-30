@@ -34,6 +34,7 @@ brasea:
     audience: brasea-identity
     provisioning-enabled: false
     organization-creation-enabled: false
+    membership-assignment-enabled: false
 
 server:
   address: 127.0.0.1

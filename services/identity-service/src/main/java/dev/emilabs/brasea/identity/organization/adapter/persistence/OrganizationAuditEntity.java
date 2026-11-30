@@ -20,6 +20,9 @@ class OrganizationAuditEntity {
   @Column(name = "unit_id", updatable = false)
   private UUID unitId;
 
+  @Column(name = "membership_id", updatable = false)
+  private UUID membershipId;
+
   @Column(name = "event_type", nullable = false, updatable = false, length = 40)
   private String eventType;
 
@@ -41,6 +44,7 @@ class OrganizationAuditEntity {
       UUID id,
       UUID organizationId,
       UUID unitId,
+      UUID membershipId,
       String eventType,
       UUID actorProfileId,
       String correlationId,
@@ -50,6 +54,7 @@ class OrganizationAuditEntity {
     entity.id = id;
     entity.organizationId = organizationId;
     entity.unitId = unitId;
+    entity.membershipId = membershipId;
     entity.eventType = eventType;
     entity.actorProfileId = actorProfileId;
     entity.correlationId = correlationId;

@@ -32,6 +32,9 @@ class MembershipEntity {
   @Column(name = "updated_at", nullable = false)
   private Instant updatedAt;
 
+  @Column(nullable = false)
+  private long version;
+
   protected MembershipEntity() {}
 
   UUID id() {
@@ -62,8 +65,26 @@ class MembershipEntity {
     return updatedAt;
   }
 
+  long version() {
+    return version;
+  }
+
+  void replace(String role, String status, Instant updatedAt, long version) {
+    this.role = role;
+    this.status = status;
+    this.updatedAt = updatedAt;
+    this.version = version;
+  }
+
   static MembershipEntity create(
-      UUID id, UUID organizationId, UUID userProfileId, String role, String status, Instant createdAt, Instant updatedAt) {
+      UUID id,
+      UUID organizationId,
+      UUID userProfileId,
+      String role,
+      String status,
+      Instant createdAt,
+      Instant updatedAt,
+      long version) {
     MembershipEntity entity = new MembershipEntity();
     entity.id = id;
     entity.organizationId = organizationId;
@@ -72,6 +93,7 @@ class MembershipEntity {
     entity.status = status;
     entity.createdAt = createdAt;
     entity.updatedAt = updatedAt;
+    entity.version = version;
     return entity;
   }
 }

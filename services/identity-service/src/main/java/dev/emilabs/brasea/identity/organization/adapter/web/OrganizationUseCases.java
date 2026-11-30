@@ -6,8 +6,13 @@ import dev.emilabs.brasea.identity.organization.application.GetAccessibleBusines
 import dev.emilabs.brasea.identity.organization.application.GetAccessibleOrganization;
 import dev.emilabs.brasea.identity.organization.application.ListAccessibleBusinessUnits;
 import dev.emilabs.brasea.identity.organization.application.ListAccessibleOrganizations;
+import dev.emilabs.brasea.identity.organization.application.AssignOrganizationMember;
+import dev.emilabs.brasea.identity.organization.application.ListOrganizationMembers;
+import dev.emilabs.brasea.identity.organization.application.ResolveBusinessContext;
 import dev.emilabs.brasea.identity.organization.application.UpdateBusinessUnit;
 import dev.emilabs.brasea.identity.organization.application.UpdateOrganization;
+import dev.emilabs.brasea.identity.organization.application.UpdateOrganizationMember;
+import dev.emilabs.brasea.identity.organization.application.port.MembershipStore;
 import dev.emilabs.brasea.identity.organization.application.port.OrganizationStore;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,5 +63,28 @@ class OrganizationUseCases {
   @Bean
   UpdateBusinessUnit updateBusinessUnit(OrganizationStore store, Clock profileClock) {
     return new UpdateBusinessUnit(store, profileClock);
+  }
+
+  @Bean
+  ResolveBusinessContext resolveBusinessContext(MembershipStore memberships) {
+    return new ResolveBusinessContext(memberships);
+  }
+
+  @Bean
+  ListOrganizationMembers listOrganizationMembers(MembershipStore memberships) {
+    return new ListOrganizationMembers(memberships);
+  }
+
+  @Bean
+  AssignOrganizationMember assignOrganizationMember(
+      MembershipStore memberships,
+      Clock profileClock,
+      @Value("${brasea.identity.membership-assignment-enabled:false}") boolean enabled) {
+    return new AssignOrganizationMember(memberships, profileClock, enabled);
+  }
+
+  @Bean
+  UpdateOrganizationMember updateOrganizationMember(MembershipStore memberships, Clock profileClock) {
+    return new UpdateOrganizationMember(memberships, profileClock);
   }
 }

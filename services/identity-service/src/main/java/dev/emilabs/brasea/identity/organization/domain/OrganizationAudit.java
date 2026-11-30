@@ -7,6 +7,7 @@ public record OrganizationAudit(
     UUID id,
     UUID organizationId,
     UUID unitId,
+    UUID membershipId,
     String eventType,
     UUID actorProfileId,
     String correlationId,
@@ -36,8 +37,20 @@ public record OrganizationAudit(
     return event(organizationId, null, "OWNER_MEMBERSHIP_CREATED", actorProfileId, correlationId, "role", now);
   }
 
+  public static OrganizationAudit membership(
+      UUID organizationId,
+      UUID membershipId,
+      String eventType,
+      UUID actorProfileId,
+      String correlationId,
+      String changedFields,
+      Instant now) {
+    return new OrganizationAudit(
+        UUID.randomUUID(), organizationId, null, membershipId, eventType, actorProfileId, correlationId, changedFields, now);
+  }
+
   private static OrganizationAudit event(
       UUID organizationId, UUID unitId, String type, UUID actorProfileId, String correlationId, String changedFields, Instant now) {
-    return new OrganizationAudit(UUID.randomUUID(), organizationId, unitId, type, actorProfileId, correlationId, changedFields, now);
+    return new OrganizationAudit(UUID.randomUUID(), organizationId, unitId, null, type, actorProfileId, correlationId, changedFields, now);
   }
 }
