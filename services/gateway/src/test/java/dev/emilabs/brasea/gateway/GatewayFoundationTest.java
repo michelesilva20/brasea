@@ -178,6 +178,9 @@ class GatewayFoundationTest {
     client.mutateWith(mockUser("probe")).put().uri("/api/v1/identity/profiles/me")
         .exchange()
         .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).post().uri("/api/v1/identity/organizations")
+        .exchange()
+        .expectStatus().isForbidden();
   }
 
   @Test

@@ -86,7 +86,8 @@ public class GatewaySecurityConfiguration {
     CorsConfiguration configuration = new CorsConfiguration();
     configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
     configuration.setAllowedMethods(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-    configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Correlation-Id", "X-XSRF-TOKEN", "If-Match"));
+    configuration.setAllowedHeaders(List.of(
+        "Authorization", "Content-Type", "X-Correlation-Id", "X-XSRF-TOKEN", "If-Match", "Idempotency-Key"));
     configuration.setAllowCredentials(true);
     configuration.setMaxAge(3600L);
     return exchange -> {
