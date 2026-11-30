@@ -5,6 +5,7 @@ brasea:
     issuer: http://127.0.0.1/realms/brasea-test
     audience: brasea-identity
     provisioning-enabled: true
+    organization-creation-enabled: true
 spring:
   datasource:
     hikari:

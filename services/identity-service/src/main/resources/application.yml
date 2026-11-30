@@ -33,6 +33,7 @@ brasea:
     issuer: ${BRASEA_IDENTITY_ISSUER:http://localhost:8180/realms/brasea}
     audience: brasea-identity
     provisioning-enabled: false
+    organization-creation-enabled: false
 
 server:
   address: 127.0.0.1

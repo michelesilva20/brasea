@@ -1,0 +1,315 @@
+package dev.emilabs.brasea.identity.organization;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import dev.emilabs.brasea.identity.infrastructure.security.IdentityTestJwtConfiguration;
+import java.sql.DriverManager;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+@Testcontainers(disabledWithoutDocker = true)
+class OrganizationIT {
+
+  private static final String MIGRATOR_PASSWORD = "migrator-secret";
+  private static final String APP_PASSWORD = "app-secret";
+
+  @Container
+  static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:18.7");
+
+  @DynamicPropertySource
+  static void datasource(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", postgres::getJdbcUrl);
+    registry.add("spring.datasource.username", () -> "identity_app");
+    registry.add("spring.datasource.password", () -> APP_PASSWORD);
+    registry.add("spring.flyway.url", postgres::getJdbcUrl);
+    registry.add("spring.flyway.user", () -> "identity_migrator");
+    registry.add("spring.flyway.password", () -> MIGRATOR_PASSWORD);
+    registry.add("spring.datasource.hikari.maximum-pool-size", () -> "1");
+  }
+
+  @BeforeAll
+  static void roles() throws Exception {
+    try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        var statement = connection.createStatement()) {
+      statement.execute("create role identity_migrator login password '" + MIGRATOR_PASSWORD + "' nosuperuser nobypassrls nocreatedb nocreaterole");
+      statement.execute("create role identity_app login password '" + APP_PASSWORD + "' nosuperuser nobypassrls nocreatedb nocreaterole");
+      statement.execute("grant connect, create on database " + postgres.getDatabaseName() + " to identity_migrator");
+      statement.execute("grant connect on database " + postgres.getDatabaseName() + " to identity_app");
+    }
+  }
+
+  @LocalServerPort
+  private int port;
+
+  @Autowired
+  private JdbcTemplate jdbc;
+
+  @Autowired
+  private PlatformTransactionManager transactions;
+
+  @Autowired
+  private Flyway flyway;
+
+  @Test
+  void onboardingIsAtomicIdempotentAndIsolated() throws Exception {
+    assertThat(flyway.migrate().migrationsExecuted).isZero();
+    var client = client();
+    String alice = IdentityTestJwtConfiguration.profileToken("alice", "Alice Costa", "alice@localhost", true);
+    String bruno = IdentityTestJwtConfiguration.profileToken("bruno", "Bruno Costa", "bruno@localhost", true);
+    provision(client, alice);
+    provision(client, bruno);
+
+    assertProblem(client.post().uri("/api/v1/identity/organizations"), 401, "UNAUTHORIZED");
+    assertProblem(
+        client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + alice)
+            .header("Content-Type", "application/json").body(payload("Casa Invalida", "America/Sao_Paulo")),
+        400,
+        "ORGANIZATION_VALIDATION_FAILED");
+    assertProblem(
+        client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + alice)
+            .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-massa-0001")
+            .body("{\"organization\":{\"displayName\":\"Casa Massa\",\"businessType\":\"CAFE\",\"countryCode\":\"BR\",\"defaultCurrency\":\"BRL\",\"ownerId\":\""
+                + UUID.randomUUID() + "\"},\"firstUnit\":{\"displayName\":\"Unidade\",\"timeZone\":\"America/Sao_Paulo\"},\"role\":\"OWNER\"}"),
+        400,
+        "ORGANIZATION_VALIDATION_FAILED");
+
+    var created = client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + alice)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-alice-0001")
+        .header("X-Correlation-Id", "org-create-001").header("X-Organization-Id", UUID.randomUUID().toString())
+        .body(payload("Casa Alice", "America/Sao_Paulo")).retrieve().toEntity(String.class);
+    assertThat(created.getStatusCode().value()).isEqualTo(201);
+    assertThat(created.getBody()).contains("\"displayName\":\"Casa Alice\"").contains("\"role\":\"OWNER\"").contains("\"status\":\"ACTIVE\"");
+    assertThat(created.getHeaders().getFirst("X-Correlation-Id")).isEqualTo("org-create-001");
+    String aliceOrg = idOf(created.getBody(), "organization");
+    String aliceUnit = idOf(created.getBody(), "firstUnit");
+
+    var replay = client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + alice)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-alice-0001")
+        .body(payload("Casa Alice", "America/Sao_Paulo")).retrieve().toEntity(String.class);
+    assertThat(replay.getStatusCode().value()).isEqualTo(201);
+    assertThat(replay.getBody()).isEqualTo(created.getBody());
+    assertProblem(
+        client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + alice)
+            .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-alice-0001")
+            .body(payload("Casa Diferente", "America/Sao_Paulo")),
+        409,
+        "IDEMPOTENCY_CONFLICT");
+
+    var brunoCreated = client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + bruno)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-alice-0001")
+        .body(payload("Casa Bruno", "America/Manaus")).retrieve().toEntity(String.class);
+    String brunoOrg = idOf(brunoCreated.getBody(), "organization");
+    String brunoUnit = idOf(brunoCreated.getBody(), "firstUnit");
+    assertThat(brunoOrg).isNotEqualTo(aliceOrg);
+
+    String aliceList = client.get().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + alice).retrieve().body(String.class);
+    assertThat(aliceList).contains(aliceOrg).doesNotContain(brunoOrg);
+    String brunoList = client.get().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + bruno).retrieve().body(String.class);
+    assertThat(brunoList).contains(brunoOrg).doesNotContain(aliceOrg);
+
+    assertProblem(client.get().uri("/api/v1/identity/organizations/" + brunoOrg).header("Authorization", "Bearer " + alice), 404, "ORGANIZATION_NOT_FOUND");
+    assertProblem(client.get().uri("/api/v1/identity/organizations/" + brunoOrg + "/units").header("Authorization", "Bearer " + alice), 404, "ORGANIZATION_NOT_FOUND");
+    assertProblem(
+        client.patch().uri("/api/v1/identity/organizations/" + brunoOrg).header("Authorization", "Bearer " + alice)
+            .header("If-Match", "\"0\"").header("Content-Type", "application/json").body("{\"displayName\":\"Casa Invadida\"}"),
+        404,
+        "ORGANIZATION_NOT_FOUND");
+    assertProblem(
+        client.get().uri("/api/v1/identity/organizations/" + aliceOrg + "/units/" + brunoUnit).header("Authorization", "Bearer " + alice),
+        404,
+        "BUSINESS_UNIT_NOT_FOUND");
+
+    assertProblem(
+        client.patch().uri("/api/v1/identity/organizations/" + aliceOrg).header("Authorization", "Bearer " + alice)
+            .header("Content-Type", "application/json").body("{\"displayName\":\"Casa Alice Norte\"}"),
+        428,
+        "VERSION_CONFLICT");
+    var patched = client.patch().uri("/api/v1/identity/organizations/" + aliceOrg).header("Authorization", "Bearer " + alice)
+        .header("If-Match", "\"0\"").header("Content-Type", "application/json").body("{\"displayName\":\"Casa Alice Norte\"}")
+        .retrieve().toEntity(String.class);
+    assertThat(patched.getBody()).contains("\"version\":1");
+    var unchanged = client.patch().uri("/api/v1/identity/organizations/" + aliceOrg).header("Authorization", "Bearer " + alice)
+        .header("If-Match", patched.getHeaders().getETag()).header("Content-Type", "application/json")
+        .body("{\"displayName\":\"Casa Alice Norte\"}").retrieve().toEntity(String.class);
+    assertThat(unchanged.getHeaders().getETag()).isEqualTo(patched.getHeaders().getETag());
+
+    var secondUnit = client.post().uri("/api/v1/identity/organizations/" + aliceOrg + "/units").header("Authorization", "Bearer " + alice)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "unit-alice-norte-01")
+        .body("{\"displayName\":\"Unidade Norte\",\"city\":\"Santos\",\"timeZone\":\"America/Sao_Paulo\"}")
+        .retrieve().toEntity(String.class);
+    assertThat(secondUnit.getStatusCode().value()).isEqualTo(201);
+    assertProblem(
+        client.post().uri("/api/v1/identity/organizations/" + brunoOrg + "/units").header("Authorization", "Bearer " + alice)
+            .header("Content-Type", "application/json").header("Idempotency-Key", "unit-alice-invasao")
+            .body("{\"displayName\":\"Unidade Invasora\",\"timeZone\":\"America/Sao_Paulo\"}"),
+        404,
+        "ORGANIZATION_NOT_FOUND");
+
+    Integer orgs = count("select count(*) from identity.organizations where display_name in ('Casa Alice Norte', 'Casa Bruno')");
+    Integer owners = count("select count(*) from identity.memberships m join identity.organizations o on o.id = m.organization_id where o.display_name in ('Casa Alice Norte', 'Casa Bruno') and m.role = 'OWNER'");
+    Integer units = count("select count(*) from identity.business_units u join identity.organizations o on o.id = u.organization_id where o.display_name in ('Casa Alice Norte', 'Casa Bruno')");
+    Integer audits = count("select count(*) from identity.organization_audit a join identity.organizations o on o.id = a.organization_id where a.event_type = 'ORGANIZATION_CREATED' and o.display_name in ('Casa Alice Norte', 'Casa Bruno')");
+    Integer updates = count("select count(*) from identity.organization_audit a join identity.organizations o on o.id = a.organization_id where a.event_type = 'ORGANIZATION_UPDATED' and o.display_name = 'Casa Alice Norte'");
+    assertThat(orgs).isEqualTo(2);
+    assertThat(owners).isEqualTo(2);
+    assertThat(units).isEqualTo(3);
+    assertThat(audits).isEqualTo(2);
+    assertThat(updates).isEqualTo(1);
+
+    var pool = Executors.newFixedThreadPool(2);
+    List<Callable<Integer>> calls = List.of(race(alice), race(alice));
+    var results = new ArrayList<Integer>();
+    for (var future : pool.invokeAll(calls)) {
+      results.add(future.get());
+    }
+    pool.shutdown();
+    assertThat(results).containsOnly(201);
+    assertThat(count("select count(*) from identity.organizations where display_name = 'Casa Paralela'")).isEqualTo(1);
+
+    assertThatThrownBy(() -> jdbc.execute("create table identity.blocked(id integer)")).isInstanceOf(DataAccessException.class);
+    assertThatThrownBy(() -> jdbc.execute("delete from identity.organization_audit")).isInstanceOf(DataAccessException.class);
+    assertThatThrownBy(() -> jdbc.execute("update identity.organization_audit set changed_fields = 'x'")).isInstanceOf(DataAccessException.class);
+  }
+
+  @Test
+  void rowSecurityFailsClosedAndDoesNotLeakAcrossConnections() throws Exception {
+    var client = client();
+    String token = IdentityTestJwtConfiguration.profileToken("clara", "Clara Luz", null, false);
+    provision(client, token);
+    client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + token)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-clara-0001")
+        .body(payload("Casa Clara", "America/Sao_Paulo")).retrieve().toBodilessEntity();
+    String profileId = countText("select id::text from identity.user_profiles where external_subject = 'clara'");
+
+    var tx = new TransactionTemplate(transactions);
+    Integer visible = tx.execute(status -> {
+      jdbc.queryForObject("select set_config('brasea.profile_id', ?, true)", String.class, profileId);
+      return jdbc.queryForObject("select count(*) from identity.organizations", Integer.class);
+    });
+    Integer reused = tx.execute(status -> jdbc.queryForObject("select count(*) from identity.organizations", Integer.class));
+    assertThat(visible).isEqualTo(1);
+    assertThat(reused).isZero();
+
+    tx.executeWithoutResult(status -> {
+      jdbc.queryForObject("select set_config('brasea.profile_id', 'contexto-invalido', true)", String.class);
+      assertThatThrownBy(() -> jdbc.queryForObject("select count(*) from identity.organizations", Integer.class))
+          .isInstanceOf(DataAccessException.class);
+      status.setRollbackOnly();
+    });
+
+    String organizationId = countText("select id::text from identity.organizations where display_name = 'Casa Clara'");
+    try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        var statement = connection.createStatement()) {
+      statement.execute("update identity.memberships set status = 'INACTIVE' where organization_id = '" + organizationId + "'");
+    }
+    assertProblem(client.get().uri("/api/v1/identity/organizations/" + organizationId).header("Authorization", "Bearer " + token), 404, "ORGANIZATION_NOT_FOUND");
+  }
+
+  @Test
+  void failedOnboardingLeavesNoRowsAndASuspendedProfileCannotCreate() throws Exception {
+    var client = client();
+    String token = IdentityTestJwtConfiguration.profileToken("davi", "Davi Luz", null, false);
+    provision(client, token);
+    assertProblem(
+        client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + token)
+            .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-davi-falha1")
+            .body(payload("Casa Davi", "Offset/Invalido")),
+        400,
+        "BUSINESS_UNIT_VALIDATION_FAILED");
+    assertThat(count("select count(*) from identity.organizations where display_name = 'Casa Davi'")).isZero();
+    assertThat(count("select count(*) from identity.idempotency_records where idempotency_key = 'onboarding-davi-falha1'")).isZero();
+
+    try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        var statement = connection.createStatement()) {
+      statement.execute("update identity.user_profiles set status = 'SUSPENDED' where external_subject = 'davi'");
+    }
+    assertProblem(
+        client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + token)
+            .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-davi-0002")
+            .body(payload("Casa Davi", "America/Sao_Paulo")),
+        403,
+        "PROFILE_SUSPENDED");
+  }
+
+  private RestClient client() {
+    return RestClient.builder().baseUrl("http://127.0.0.1:" + port).build();
+  }
+
+  private static void provision(RestClient client, String token) {
+    client.put().uri("/api/v1/identity/profiles/me").header("Authorization", "Bearer " + token).retrieve().toBodilessEntity();
+  }
+
+  private static String payload(String name, String timeZone) {
+    return "{\"organization\":{\"displayName\":\"" + name + "\",\"businessType\":\"CAFE\",\"countryCode\":\"BR\",\"defaultCurrency\":\"BRL\"},"
+        + "\"firstUnit\":{\"displayName\":\"Unidade Inicial\",\"city\":\"Campinas\",\"timeZone\":\"" + timeZone + "\"}}";
+  }
+
+  private Callable<Integer> race(String token) {
+    return () -> {
+      try {
+        return client().post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + token)
+            .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-paralela-01")
+            .body(payload("Casa Paralela", "America/Sao_Paulo")).retrieve().toBodilessEntity().getStatusCode().value();
+      } catch (RestClientResponseException exception) {
+        return exception.getStatusCode().value();
+      }
+    };
+  }
+
+  private Integer count(String sql) throws Exception {
+    try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        var statement = connection.createStatement();
+        var result = statement.executeQuery(sql)) {
+      result.next();
+      return result.getInt(1);
+    }
+  }
+
+  private String countText(String sql) throws Exception {
+    try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        var statement = connection.createStatement();
+        var result = statement.executeQuery(sql)) {
+      result.next();
+      return result.getString(1);
+    }
+  }
+
+  private static String idOf(String body, String objectName) {
+    String marker = "\"" + objectName + "\":{\"id\":\"";
+    return body.substring(body.indexOf(marker) + marker.length()).split("\"")[0];
+  }
+
+  private static void assertProblem(RestClient.RequestHeadersSpec<?> spec, int status, String code) {
+    assertThatThrownBy(() -> spec.retrieve().toBodilessEntity())
+        .isInstanceOf(RestClientResponseException.class)
+        .satisfies(error -> {
+          var response = (RestClientResponseException) error;
+          assertThat(response.getStatusCode().value()).isEqualTo(status);
+          assertThat(response.getResponseBodyAsString()).contains("\"code\":\"" + code + "\"");
+        });
+  }
+}
