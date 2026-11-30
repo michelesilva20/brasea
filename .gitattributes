@@ -5,4 +5,4 @@
 *.ico binary
 *.zip binary
 *.docx binary
-
+services/identity-service/mvnw text eol=lf

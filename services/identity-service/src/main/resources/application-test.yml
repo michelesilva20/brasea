@@ -1,0 +1,8 @@
+# Perfil dos testes. A URL e a senha são fornecidas pelo teste, nunca por este arquivo.
+spring:
+  datasource:
+    hikari:
+      connection-timeout: 2000
+      initialization-fail-timeout: 2000
+  flyway:
+    connect-retries: 0
