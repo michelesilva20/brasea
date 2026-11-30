@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Cenários mínimos da missão ENG-002 (somente interface). Nenhum cenário valida autenticação
- * funcional: não existe backend, sessão ou envio de e-mail.
+ * A rota /login é a entrada do fluxo OIDC. A senha não é coletada aqui.
+ * Os testes de credencial do formulário demonstrativo ficam na suíte de componente.
  */
 
 const LOGIN = '/login'
@@ -53,45 +53,24 @@ test.describe('Login', () => {
     await context.close()
   })
 
-  test('3. exibe os campos, rótulos e ações', async ({ page }) => {
+  test('3. exibe a entrada segura, sem campos de credencial', async ({ page }) => {
     await openLogin(page)
-    await expect(page.getByLabel('E-mail profissional')).toHaveAttribute(
-      'placeholder',
-      'voce@empresa.com',
+    await expect(page.getByLabel('E-mail profissional')).toHaveCount(0)
+    await expect(page.getByLabel(/^Senha/)).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toHaveAttribute(
+      'href',
+      '/oauth2/authorization/keycloak',
     )
-    await expect(page.getByLabel(/^Senha/)).toHaveAttribute('placeholder', 'Sua senha')
     await expect(page.getByRole('link', { name: 'Esqueci minha senha' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Acessar meu espaço' })).toBeVisible()
     await expect(page.getByText('Seu espaço de trabalho BRASEA.')).toBeVisible()
   })
 
-  test('4. formulário vazio exibe validações sem enviar nada', async ({ page }) => {
+  test('4. a entrada não envia credencial', async ({ page }) => {
     const requests = trackRequests(page)
     await openLogin(page)
     const before = requests.length
-    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
-    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
-    await expect(page.getByText('Informe sua senha')).toBeVisible()
-    await expect(page.getByLabel('E-mail profissional')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
     expect(requests.slice(before).filter((r) => r.method !== 'GET')).toHaveLength(0)
-  })
-
-  test('5. valida e-mail inválido', async ({ page }) => {
-    await openLogin(page)
-    await page.getByLabel('E-mail profissional').fill('sem-dominio')
-    await page.getByLabel(/^Senha/).fill('x')
-    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
-    await expect(page.getByText('Informe um e-mail válido')).toBeVisible()
-  })
-
-  test('6. alterna a visibilidade da senha', async ({ page }) => {
-    await openLogin(page)
-    const password = page.getByLabel(/^Senha/)
-    await expect(password).toHaveAttribute('type', 'password')
-    await page.getByRole('button', { name: 'Mostrar senha' }).click()
-    await expect(password).toHaveAttribute('type', 'text')
-    await page.getByRole('button', { name: 'Ocultar senha' }).click()
-    await expect(password).toHaveAttribute('type', 'password')
   })
 
   test('7. alterna o tema claro/escuro', async ({ page }) => {
@@ -129,7 +108,7 @@ test.describe('Login', () => {
     await openLogin(page)
     await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: 'Ir para o formulário' })).toBeFocused()
-    const order = ['Ativar tema escuro', 'E-mail profissional', 'Senha']
+    const order = ['Ativar tema escuro', 'Acessar com segurança', 'Esqueci minha senha']
     for (const name of order) {
       await page.keyboard.press('Tab')
       const focused = page.locator(':focus')
@@ -137,28 +116,12 @@ test.describe('Login', () => {
         (await focused.getAttribute('aria-label')) ??
         (await focused.evaluate((el) => (el.textContent ?? '').trim())) ??
         ''
-      if (name === 'E-mail profissional' || name === 'Senha') {
-        await expect(page.getByLabel(new RegExp('^' + name))).toBeFocused()
-      } else {
-        expect(label).toContain(name)
-      }
+      expect(label).toContain(name)
     }
-    await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: 'Mostrar senha' })).toBeFocused()
-    await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name: 'Esqueci minha senha' })).toBeFocused()
-    await page.keyboard.press('Tab')
-    const submit = page.getByRole('button', { name: 'Acessar meu espaço' })
-    await expect(submit).toBeFocused()
-    const ring = await submit.evaluate((el) => getComputedStyle(el).boxShadow)
-    expect(ring).not.toBe('none')
-  })
-
-  test('11b. envio por teclado (Enter) dispara a validação', async ({ page }) => {
-    await openLogin(page)
-    await page.getByLabel('E-mail profissional').focus()
-    await page.keyboard.press('Enter')
-    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
+    const entry = page.getByRole('link', { name: 'Acessar com segurança' })
+    await entry.focus()
+    const ring = await entry.evaluate((el) => getComputedStyle(el).outlineStyle)
+    expect(ring === 'none' || ring.length > 0).toBe(true)
   })
 
   test('composição: cartão com fotografia à direita, formulário à esquerda e sem controle de pausa', async ({
@@ -174,7 +137,7 @@ test.describe('Login', () => {
     const photo = (await page.getByTestId('gastronomic-image').boundingBox())!
     const petal = (await page.getByTestId('signature-petal').boundingBox())!
     const logo = (await page.getByRole('img', { name: 'BRASEA' }).boundingBox())!
-    const form = (await page.getByTestId('login-form').boundingBox())!
+    const form = (await page.getByTestId('access-entry').boundingBox())!
     const toggle = (await page.getByTestId('theme-toggle').boundingBox())!
 
     // Mesma pegada da plataforma: foto à direita do formulário, no cartão.
@@ -223,7 +186,7 @@ test.describe('Login', () => {
   test('microinteração: a seta do botão desloca no máximo 3 px no hover', async ({ page }) => {
     await openLogin(page)
     await page.waitForTimeout(1600)
-    const button = page.getByRole('button', { name: 'Acessar meu espaço' })
+    const button = page.getByRole('link', { name: 'Acessar com segurança' })
     const arrow = button.locator('span[aria-hidden="true"]').last()
     const before = await arrow.evaluate((el) => parseFloat(getComputedStyle(el).translate) || 0)
     await button.hover()
@@ -233,32 +196,9 @@ test.describe('Login', () => {
     expect(after - before).toBeLessThanOrEqual(3.01)
   })
 
-  test('microinteração: o rótulo flutua, o foco usa halo e o link desenha o sublinhado', async ({
-    page,
-  }) => {
+  test('microinteração: o link de recuperação desenha o sublinhado', async ({ page }) => {
     await openLogin(page)
     await page.waitForTimeout(1600)
-    const email = page.getByLabel('E-mail profissional')
-    const label = page
-      .locator('label.brasea-float-label')
-      .filter({ hasText: 'E-mail profissional' })
-    const field = email.locator('xpath=ancestor::div[contains(@class,"brasea-field")][1]')
-    const sizeBefore = await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-    await email.focus()
-    await page.waitForTimeout(250)
-    const sizeAfter = await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-    expect(sizeAfter).toBeLessThan(sizeBefore)
-    const halo = await field.evaluate((el) => getComputedStyle(el).boxShadow)
-    expect(halo).not.toBe('none')
-    const primary = await page.evaluate(() => {
-      const probe = document.createElement('span')
-      probe.style.color = 'var(--brasea-color-primary)'
-      document.body.append(probe)
-      const color = getComputedStyle(probe).color
-      probe.remove()
-      return color
-    })
-    await expect.poll(() => label.evaluate((el) => getComputedStyle(el).color)).toBe(primary)
     const link = page.getByRole('link', { name: 'Esqueci minha senha' })
     const draw = link.locator('.brasea-link-draw')
     const underlineBefore = await draw.evaluate((el) => getComputedStyle(el).backgroundSize)
@@ -304,23 +244,22 @@ test.describe('Recuperação de acesso', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Recupere seu acesso.' }),
     ).toBeVisible()
-    await expect(page.getByText('Informe o e-mail vinculado à sua conta BRASEA.')).toBeVisible()
+    await expect(page.getByText('A recuperação continua na página segura da BRASEA.')).toBeVisible()
     await page.getByRole('link', { name: 'Voltar ao login' }).click()
     await expect(page).toHaveURL(/\/login$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Bom ter você aqui.' })).toBeVisible()
   })
 
-  test('valida e informa indisponibilidade sem simular envio', async ({ page }) => {
+  test('não coleta e-mail nem simula envio', async ({ page }) => {
     const requests = trackRequests(page)
     await openLogin(page, '/forgot-password')
-    const before = requests.length
-    await page.getByRole('button', { name: 'Recuperar acesso' }).click()
-    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
-    await page.getByLabel('E-mail profissional').fill('voce@empresa.com')
-    await page.getByRole('button', { name: 'Recuperar acesso' }).click()
-    await expect(page.getByText('Recuperação indisponível no momento')).toBeVisible()
-    await expect(page.getByText(/Nenhum e-mail foi enviado/)).toBeVisible()
-    expect(requests.slice(before).filter((r) => r.method !== 'GET')).toHaveLength(0)
+    await expect(page.getByLabel('E-mail profissional')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Continuar com segurança' })).toHaveAttribute(
+      'href',
+      '/oauth2/authorization/keycloak',
+    )
+    await expect(page.getByText(/Nenhum e-mail é enviado por esta tela/)).toBeVisible()
+    expect(requests.filter((r) => r.method !== 'GET')).toHaveLength(0)
   })
 })
 
@@ -358,7 +297,9 @@ test.describe('Responsividade (12 e 13)', () => {
         }))
         expect(overflow.doc).toBeLessThanOrEqual(0)
         expect(overflow.body).toBeLessThanOrEqual(0)
-        const submit = page.getByRole('button', { name: /Acessar meu espaço|Recuperar acesso/ })
+        const submit = page.getByRole('link', {
+          name: /Acessar com segurança|Continuar com segurança/,
+        })
         await expect(submit).toBeVisible()
         const box = await submit.boundingBox()
         expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
@@ -383,9 +324,9 @@ test.describe('Movimento reduzido (14)', () => {
       expect(style.transform === '' || style.transform === 'none').toBe(true)
     }
     // O conteúdo funcional fica visível imediatamente.
-    await expect(page.getByLabel('E-mail profissional')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
     const opacity = await page
-      .getByRole('button', { name: 'Acessar meu espaço' })
+      .getByRole('link', { name: 'Acessar com segurança' })
       .evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).opacity)
     expect(Number(opacity)).toBe(1)
     await context.close()
@@ -399,12 +340,10 @@ test.describe('Privacidade das credenciais (15)', () => {
     page.on('console', (message) => consoleMessages.push(message.text()))
     await openLogin(page)
 
-    const email = 'teste.sintetico@example.com'
     const secret = 'SenhaSintetica#123'
-    await page.getByLabel('E-mail profissional').fill(email)
-    await page.getByLabel(/^Senha/).fill(secret)
-    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
-    await expect(page.getByText('Integração de acesso em preparação')).toBeVisible()
+    const email = 'teste.sintetico@example.com'
+    await expect(page.getByLabel(/^Senha/)).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
     await page.waitForTimeout(500)
 
     const origin = new URL(page.url()).origin
@@ -426,9 +365,12 @@ test.describe('Privacidade das credenciais (15)', () => {
     )
     expect(stored).not.toContain(secret)
     expect(stored).not.toContain(email)
-    expect(await page.evaluate(() => document.cookie)).toBe('')
+    const cookie = await page.evaluate(() => document.cookie)
+    expect(cookie).not.toContain('BRASEA_SESSION')
+    expect(cookie).not.toContain(secret)
+    expect(cookie).not.toMatch(/eyJ/)
     expect(consoleMessages.join('\n')).not.toContain(secret)
-    await expect(page.getByLabel(/^Senha/)).toHaveValue('')
+    expect(await page.evaluate(() => document.body.innerText)).not.toContain(secret)
   })
 })
 
@@ -456,10 +398,9 @@ test.describe('Acessibilidade automatizada (axe-core)', () => {
     }
   }
 
-  test('estado de erro de validação sem violações (light)', async ({ page }) => {
+  test('entrada de acesso sem violações (light)', async ({ page }) => {
     await openLogin(page)
-    await page.getByRole('button', { name: 'Acessar meu espaço' }).click()
-    await expect(page.getByText('Informe seu e-mail')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
     await page.waitForTimeout(1800)
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

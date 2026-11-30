@@ -1,8 +1,10 @@
+import { Link } from 'react-router'
 import { Heading, Text } from '@brasea/ui'
-import { ForgotPasswordForm } from '../components/ForgotPasswordForm.tsx'
 import { Reveal } from '../components/Reveal.tsx'
+import { SecureAccessLink } from '../components/SecureAccessLink.tsx'
 import { useFocusHeading } from '../hooks/useFocusHeading.ts'
 import { usePageTitle } from '../hooks/usePageTitle.ts'
+import { LOGIN_START } from '../session.ts'
 
 export function ForgotPasswordPage() {
   usePageTitle('Recuperar acesso')
@@ -19,10 +21,22 @@ export function ForgotPasswordPage() {
           </Heading>
         </Reveal>
         <Reveal delay={0.43}>
-          <Text variant="lead">Informe o e-mail vinculado à sua conta BRASEA.</Text>
+          <Text variant="lead">A recuperação continua na página segura da BRASEA.</Text>
         </Reveal>
       </div>
-      <ForgotPasswordForm />
+      <div className="flex flex-col gap-4">
+        <SecureAccessLink href={LOGIN_START}>Continuar com segurança</SecureAccessLink>
+        <Text variant="small">
+          O e-mail não é coletado aqui. Na página seguinte, use Esqueci minha senha. Nenhum e-mail é
+          enviado por esta tela.
+        </Text>
+        <Link
+          to="/login"
+          className="brasea-halo-focus inline-flex min-h-11 items-center rounded-full px-1 text-[0.8125rem] font-medium text-primary"
+        >
+          Voltar ao login
+        </Link>
+      </div>
     </div>
   )
 }

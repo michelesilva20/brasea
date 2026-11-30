@@ -26,6 +26,16 @@ export function preloadAccessExperience() {
   ])
 }
 
+const AuthenticatedHomePage = lazy(() =>
+  import('../../experiences/authentication/pages/AuthenticatedHomePage.tsx').then((module) => ({
+    default: module.AuthenticatedHomePage,
+  })),
+)
+const RequireSession = lazy(() =>
+  import('../../experiences/authentication/components/RequireSession.tsx').then((module) => ({
+    default: module.RequireSession,
+  })),
+)
 const NotFoundPage = lazy(() =>
   import('../../experiences/authentication/pages/NotFoundPage.tsx').then((module) => ({
     default: module.NotFoundPage,
@@ -60,12 +70,23 @@ function RouteFallback() {
 }
 
 /**
- * Acesso e pré-visualização. Não há rota protegida nem sessão.
- * `/preview/*` permanece demonstração: a visão geral é a tela aprovada e os demais destinos
- * informam que o módulo ainda não existe.
+ * `/login` inicia o fluxo OIDC. `/app` exige sessão real.
+ * `/preview/*` permanece demonstração e não usa a sessão autenticada.
  */
 export const routes: RouteObject[] = [
   { path: '/', element: <Navigate to="/login" replace /> },
+  {
+    path: '/app',
+    element: (
+      <Suspense fallback={<RouteFallback />}>
+        <RequireSession />
+      </Suspense>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/app/workspace" replace /> },
+      { path: 'workspace', element: <AuthenticatedHomePage /> },
+    ],
+  },
   {
     path: '/preview',
     element: (

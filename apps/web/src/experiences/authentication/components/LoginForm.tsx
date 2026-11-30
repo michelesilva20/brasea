@@ -11,9 +11,8 @@ import { Reveal } from './Reveal.tsx'
 type Status = 'idle' | 'processing' | 'unavailable'
 
 /**
- * Formulário de login (somente interface). Valida campos, não envia credenciais a nenhum
- * serviço, não persiste nem registra a senha e não cria sessão. A integração real será
- * feita por Keycloak/OIDC (Authorization Code + PKCE) via BFF em missão futura.
+ * Fixture visual da composição anterior. Não é montado na rota de acesso.
+ * A senha real é informada somente ao Keycloak.
  */
 export function LoginForm() {
   const [status, setStatus] = useState<Status>('idle')

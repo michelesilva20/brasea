@@ -19,7 +19,11 @@ let xhrOpen: ReturnType<typeof vi.spyOn>
 let beacon: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
-  fetchSpy = vi.fn()
+  fetchSpy = vi.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ authenticated: false }),
+  })
   vi.stubGlobal('fetch', fetchSpy)
   xhrOpen = vi.spyOn(XMLHttpRequest.prototype, 'open')
   beacon = vi.fn()
@@ -30,8 +34,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const noNetwork = () => {
-  expect(fetchSpy).not.toHaveBeenCalled()
+const noCredentialNetwork = () => {
+  for (const call of fetchSpy.mock.calls) {
+    expect(String(call[0])).toBe('/api/v1/auth/session')
+    const init = call[1] as RequestInit | undefined
+    expect(init?.body ?? null).toBeNull()
+  }
   expect(xhrOpen).not.toHaveBeenCalled()
   expect(beacon).not.toHaveBeenCalled()
 }
@@ -66,61 +74,25 @@ describe('Login', () => {
     expect(screen.queryByText(/The Art of Operating/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Por trás de cada/)).not.toBeInTheDocument()
     expect(screen.getByText('Seu espaço de trabalho BRASEA.')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('voce@empresa.com')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Sua senha')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Acessar meu espaço' })).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Senha/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/E-mail profissional/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Acessar com segurança' })).toHaveAttribute(
+      'href',
+      '/oauth2/authorization/keycloak',
+    )
     expect(screen.getByRole('link', { name: 'Esqueci minha senha' })).toHaveAttribute(
       'href',
       '/forgot-password',
     )
+    noCredentialNetwork()
   })
 
-  it('valida campos vazios, mostra mensagens e não envia nada', async () => {
+  it('não grava token nem credencial no navegador', async () => {
     renderAt('/login')
-    await userEvent.click(await screen.findByRole('button', { name: 'Acessar meu espaço' }))
-    expect(await screen.findByText('Informe seu e-mail')).toBeInTheDocument()
-    expect(screen.getByText('Informe sua senha')).toBeInTheDocument()
-    noNetwork()
-  })
-
-  it('valida e-mail inválido', async () => {
-    renderAt('/login')
-    await userEvent.type(await screen.findByLabelText(/E-mail profissional/), 'invalido')
-    await userEvent.type(screen.getByLabelText(/Senha/), 'x')
-    await userEvent.click(screen.getByRole('button', { name: 'Acessar meu espaço' }))
-    expect(await screen.findByText('Informe um e-mail válido')).toBeInTheDocument()
-  })
-
-  it('mostra processamento e depois indisponibilidade, sem enviar, persistir ou manter a senha', async () => {
-    renderAt('/login')
-    await userEvent.type(await screen.findByLabelText(/E-mail profissional/), 'chef@empresa.com')
-    await userEvent.type(screen.getByLabelText(/Senha/), 'senha-de-teste')
-    const submit = screen.getByRole('button', { name: 'Acessar meu espaço' })
-    await userEvent.click(submit)
-    expect(submit).toHaveAttribute('aria-busy', 'true')
-
-    const alert = await screen.findByText('Integração de acesso em preparação', undefined, {
-      timeout: 3000,
-    })
-    expect(alert).toBeInTheDocument()
-    expect(screen.getByText(/Nenhuma credencial foi enviada/)).toBeInTheDocument()
-
-    expect(screen.getByLabelText(/Senha/)).toHaveValue('')
-    noNetwork()
-    expect(window.localStorage.getItem('brasea.session')).toBeNull()
-    const stored = JSON.stringify({ ...window.localStorage })
-    expect(stored).not.toContain('senha-de-teste')
-    expect(stored).not.toContain('chef@empresa.com')
+    await screen.findByRole('link', { name: 'Acessar com segurança' })
+    expect(window.localStorage.length).toBe(0)
     expect(window.sessionStorage.length).toBe(0)
     expect(document.cookie).toBe('')
-  })
-
-  it('alterna a visibilidade da senha', async () => {
-    renderAt('/login')
-    const password = await screen.findByLabelText(/Senha/)
-    expect(password).toHaveAttribute('type', 'password')
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }))
-    expect(password).toHaveAttribute('type', 'text')
   })
 
   it('permite alternar o tema pelo toggle', async () => {
@@ -172,29 +144,54 @@ describe('Recuperação de acesso', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Recupere seu acesso.' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Informe o e-mail vinculado à sua conta BRASEA.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Recuperar acesso' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveAttribute('href', '/login')
-  })
-
-  it('valida o e-mail', async () => {
-    renderAt('/forgot-password')
-    await userEvent.click(await screen.findByRole('button', { name: 'Recuperar acesso' }))
-    expect(await screen.findByText('Informe seu e-mail')).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText(/E-mail profissional/), 'x')
-    await userEvent.click(screen.getByRole('button', { name: 'Recuperar acesso' }))
-    expect(await screen.findByText('Informe um e-mail válido')).toBeInTheDocument()
-  })
-
-  it('nunca simula envio: informa indisponibilidade e não faz requisições', async () => {
-    renderAt('/forgot-password')
-    await userEvent.type(await screen.findByLabelText(/E-mail profissional/), 'chef@empresa.com')
-    await userEvent.click(screen.getByRole('button', { name: 'Recuperar acesso' }))
     expect(
-      await screen.findByText('Recuperação indisponível no momento', undefined, { timeout: 3000 }),
+      screen.getByText('A recuperação continua na página segura da BRASEA.'),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Nenhum e-mail foi enviado/)).toBeInTheDocument()
-    expect(screen.queryByText(/enviamos|enviado com sucesso/i)).not.toBeInTheDocument()
-    noNetwork()
+    expect(screen.queryByLabelText(/E-mail profissional/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Continuar com segurança' })).toHaveAttribute(
+      'href',
+      '/oauth2/authorization/keycloak',
+    )
+    expect(screen.getByRole('link', { name: 'Voltar ao login' })).toHaveAttribute('href', '/login')
+    expect(screen.queryByText(/enviado com sucesso/i)).not.toBeInTheDocument()
+  })
+})
+
+describe('sessão', () => {
+  it('protege a área autenticada e não apresenta organização fictícia', async () => {
+    renderAt('/app/workspace')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bom ter você aqui.' }),
+    ).toBeVisible()
+    expect(screen.queryByText(/Forno 27/)).not.toBeInTheDocument()
+  })
+
+  it('mostra o contexto empresarial indisponível quando há sessão', async () => {
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        authenticated: true,
+        subject: 'subject-dev',
+        displayName: 'Usuário de desenvolvimento',
+      }),
+    })
+    renderAt('/app/workspace')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sessão iniciada.' })).toBeVisible()
+    expect(screen.getByText('Usuário de desenvolvimento')).toBeInTheDocument()
+    expect(screen.getByText(/contexto empresarial ainda não está disponível/)).toBeInTheDocument()
+    expect(screen.queryByText(/Forno 27/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+  })
+
+  it('informa indisponibilidade quando o gateway não responde', async () => {
+    fetchSpy.mockRejectedValue(new Error('offline'))
+    renderAt('/app/workspace')
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Não foi possível consultar a sessão.',
+      }),
+    ).toBeVisible()
   })
 })

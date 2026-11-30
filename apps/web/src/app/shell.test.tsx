@@ -20,6 +20,18 @@ function renderAt(path: string) {
 
 beforeEach(() => {
   window.localStorage.clear()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ authenticated: false }),
+    }),
+  )
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
 describe('registro de navegação', () => {
