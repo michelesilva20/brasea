@@ -22,12 +22,12 @@ export function BusinessSwitchers() {
     )
   }
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <label className="flex items-center gap-2 text-sm font-medium text-fg">
+    <div className="flex w-full min-w-0 flex-wrap items-center gap-3">
+      <label className="grid min-w-0 max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm font-medium text-fg">
         Organização
         <select
           aria-label="Organização"
-          className="brasea-halo-focus min-h-11 rounded-full border border-border bg-surface px-3 text-sm"
+          className="brasea-halo-focus min-h-11 w-full min-w-0 max-w-full rounded-full border border-border bg-surface px-3 text-sm"
           value={business.organizationId ?? ''}
           onChange={(event) => business.selectOrganization(event.target.value)}
         >
@@ -38,11 +38,11 @@ export function BusinessSwitchers() {
           ))}
         </select>
       </label>
-      <label className="flex items-center gap-2 text-sm font-medium text-fg">
+      <label className="grid min-w-0 max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm font-medium text-fg">
         Unidade
         <select
           aria-label="Unidade"
-          className="brasea-halo-focus min-h-11 rounded-full border border-border bg-surface px-3 text-sm"
+          className="brasea-halo-focus min-h-11 w-full min-w-0 max-w-full rounded-full border border-border bg-surface px-3 text-sm"
           value={business.unitId ?? ''}
           onChange={(event) => business.selectUnit(event.target.value)}
           disabled={

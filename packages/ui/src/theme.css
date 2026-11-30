@@ -5,6 +5,8 @@
  */
 @import '@brasea/design-tokens/tokens.css';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme inline {
   /* Remove a paleta, raios e fontes padrão do Tailwind para evitar deriva da identidade. */
   --color-*: initial;
