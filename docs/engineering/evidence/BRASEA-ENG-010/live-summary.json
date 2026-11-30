@@ -1,0 +1,93 @@
+{
+  "overflow": {
+    "1920x1080": 0,
+    "1440x900": 0,
+    "1366x768": 0,
+    "1024x768": 0,
+    "768x1024": 0,
+    "390x844": 0,
+    "375x667": 0,
+    "320x700": 0
+  },
+  "axe": [
+    {
+      "path": "/app/account",
+      "scheme": "light",
+      "violations": []
+    },
+    {
+      "path": "/app/onboarding",
+      "scheme": "light",
+      "violations": []
+    },
+    {
+      "path": "/app/workspace",
+      "scheme": "light",
+      "violations": []
+    },
+    {
+      "path": "/app/settings/organization",
+      "scheme": "light",
+      "violations": []
+    },
+    {
+      "path": "/app/settings/units",
+      "scheme": "light",
+      "violations": []
+    },
+    {
+      "path": "/app/account",
+      "scheme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": [
+            ".bg-primary\\/10"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/app/onboarding",
+      "scheme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/app/workspace",
+      "scheme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/app/settings/organization",
+      "scheme": "dark",
+      "violations": []
+    },
+    {
+      "path": "/app/settings/units",
+      "scheme": "dark",
+      "violations": []
+    }
+  ],
+  "isolation": {
+    "profileB": 201,
+    "createdB": 201,
+    "listA": [
+      "Casa Aurora Editada",
+      "Casa Boreal Desenvolvimento"
+    ],
+    "listB": [
+      "Casa Isolada Desenvolvimento"
+    ],
+    "readAofB": 404,
+    "readBofA": 404,
+    "unitsAofB": 404,
+    "unitsBofA": 404,
+    "patchBofA": 404,
+    "patchAofB": 404,
+    "unitMismatch": 404,
+    "replayForeign": 201,
+    "replayOrg": "d2174152-45e0-4d55-bef7-adb9d9bd6d85",
+    "leakedA": false
+  }
+}
