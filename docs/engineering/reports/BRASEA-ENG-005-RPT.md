@@ -11,7 +11,7 @@
 - Commits desta missão:
   - `be14faa` `feat(navigation): consolidar a casca navegavel da pre-visualizacao`
   - `0333502` `test(shell): cobrir navegacao, paleta e acessibilidade`
-  - o commit de documentação que inclui este relatório
+  - `dc80fce` `docs(engineering): registrar a execucao da ENG-005`
 - Remote: `origin` `https://github.com/michelesilva20/brasea.git`. Nenhum push.
 
 ## URL verificada
