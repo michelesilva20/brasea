@@ -484,6 +484,12 @@ paths:
       responses:
         '200':
           description: Vínculos da organização da sessão.
+        '401':
+          description: Sem sessão.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
     post:
       security:
         - session: []
@@ -527,6 +533,12 @@ paths:
       responses:
         '200':
           description: Vínculo visível.
+        '401':
+          description: Sem sessão.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
     patch:
       security:
         - session: []
