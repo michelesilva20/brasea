@@ -238,6 +238,161 @@ paths:
             application/problem+json:
               schema:
                 $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations:
+    get:
+      security:
+        - session: []
+      operationId: relayAccessibleOrganizations
+      summary: Encaminha a lista de organizações acessíveis.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Organizações do perfil da sessão.
+        '401':
+          description: Sem sessão.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    post:
+      security:
+        - session: []
+      operationId: relayCreateOrganization
+      summary: Encaminha o onboarding atômico.
+      description: Exige sessão, CSRF e Idempotency-Key.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Organização criada ou repetida com a mesma chave.
+        '403':
+          description: CSRF inválido, criação desabilitada ou perfil suspenso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      security:
+        - session: []
+      operationId: relayAccessibleOrganization
+      summary: Encaminha a consulta de uma organização acessível.
+      responses:
+        '200':
+          description: Organização acessível.
+        '404':
+          description: Organização inacessível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    patch:
+      security:
+        - session: []
+      operationId: relayUpdateOrganization
+      summary: Encaminha a atualização da organização.
+      description: Exige sessão, CSRF e If-Match.
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Organização atualizada.
+        '403':
+          description: CSRF inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/units:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      security:
+        - session: []
+      operationId: relayAccessibleUnits
+      summary: Encaminha a lista de unidades autorizadas.
+      responses:
+        '200':
+          description: Unidades da organização.
+    post:
+      security:
+        - session: []
+      operationId: relayCreateUnit
+      summary: Encaminha o cadastro de unidade.
+      description: Exige sessão, CSRF e Idempotency-Key.
+      responses:
+        '201':
+          description: Unidade criada.
+        '403':
+          description: CSRF inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/units/{unitId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: unitId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      security:
+        - session: []
+      operationId: relayAccessibleUnit
+      summary: Encaminha a consulta de uma unidade autorizada.
+      responses:
+        '200':
+          description: Unidade acessível.
+        '404':
+          description: Combinação de organização e unidade recusada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    patch:
+      security:
+        - session: []
+      operationId: relayUpdateUnit
+      summary: Encaminha a atualização da unidade.
+      description: Exige sessão, CSRF e If-Match.
+      responses:
+        '200':
+          description: Unidade atualizada.
+        '403':
+          description: CSRF inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
   /api/v1/identity/whoami:
     get:
       security:

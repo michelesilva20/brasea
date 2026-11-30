@@ -5,7 +5,8 @@ info:
   summary: Perfil de negócio do próprio usuário autenticado.
   description: >
     O issuer e o subject vêm do access token validado. O contrato não aceita
-    senha, token, organização, unidade nem permissão.
+    senha, token nem permissão. A organização e a unidade nascem das regras
+    do serviço, nunca de um proprietário escolhido pelo cliente.
 servers:
   - url: http://127.0.0.1:8081
     description: Identity-service local, restrito ao loopback.
@@ -121,6 +122,332 @@ paths:
             application/problem+json:
               schema:
                 $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations:
+    post:
+      operationId: createOrganizationWithFirstUnit
+      summary: Cria a organização, o vínculo de proprietário e a primeira unidade.
+      description: >
+        Operação atômica. Exige Idempotency-Key. O proprietário é o perfil
+        autenticado e ativo. Não aceita papel, permissão nem identificador de dono.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 80
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingRequest'
+      responses:
+        '201':
+          description: Organização criada ou repetição fiel da mesma chave e do mesmo conteúdo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingResponse'
+        '400':
+          description: Dados ou chave inválidos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Criação desabilitada ou perfil suspenso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Ainda não existe perfil para esta identidade.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '409':
+          description: A mesma chave foi reutilizada com outro conteúdo.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    get:
+      operationId: listAccessibleOrganizations
+      summary: Lista as organizações do perfil autenticado.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Organizações visíveis pelo vínculo ativo.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Organization'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Perfil suspenso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getAccessibleOrganization
+      summary: Consulta uma organização acessível.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Organização acessível. A resposta inclui ETag.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Organização inexistente ou inacessível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    patch:
+      operationId: updateOrganization
+      summary: Atualiza atributos permitidos da organização.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrganization'
+      responses:
+        '200':
+          description: Organização atualizada ou inalterada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '400':
+          description: Campo não autorizado ou valor inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Perfil ou organização sem permissão para a alteração.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Organização inexistente ou inacessível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '412':
+          description: Versão desatualizada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '428':
+          description: If-Match ausente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/units:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: listAccessibleBusinessUnits
+      summary: Lista as unidades da organização acessível.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Unidades da organização.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BusinessUnit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Organização inexistente ou inacessível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    post:
+      operationId: createBusinessUnit
+      summary: Cadastra uma unidade adicional.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 16
+            maxLength: 80
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessUnitRequest'
+      responses:
+        '201':
+          description: Unidade criada ou repetição fiel da mesma chave.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessUnit'
+        '400':
+          description: Dados ou chave inválidos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Organização inexistente ou inacessível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '409':
+          description: A mesma chave foi reutilizada com outro conteúdo.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/identity/organizations/{organizationId}/units/{unitId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: unitId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getAccessibleBusinessUnit
+      summary: Consulta uma unidade da organização acessível.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Unidade acessível. A resposta inclui ETag.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessUnit'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Unidade inexistente ou combinação inválida.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    patch:
+      operationId: updateBusinessUnit
+      summary: Atualiza nome, cidade ou fuso da unidade.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBusinessUnit'
+      responses:
+        '200':
+          description: Unidade atualizada ou inalterada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessUnit'
+        '400':
+          description: Campo não autorizado ou valor inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Unidade inexistente ou combinação inválida.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '412':
+          description: Versão desatualizada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '428':
+          description: If-Match ausente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
 components:
   securitySchemes:
     accessToken:
@@ -173,3 +500,153 @@ components:
           type: string
           minLength: 2
           maxLength: 80
+    Organization:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, businessType, status, countryCode, defaultCurrency, createdAt, updatedAt, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        businessType:
+          type: string
+          enum: [RESTAURANT, BURGER_SHOP, PIZZERIA, CAFE, BAKERY, BAR, FOOD_TRUCK, DELIVERY_ONLY, OTHER]
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+        countryCode:
+          type: string
+          minLength: 2
+          maxLength: 2
+        defaultCurrency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    BusinessUnit:
+      type: object
+      additionalProperties: false
+      required: [id, organizationId, displayName, timeZone, status, createdAt, updatedAt, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        city:
+          type: [string, 'null']
+        timeZone:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    OnboardingRequest:
+      type: object
+      additionalProperties: false
+      required: [organization, firstUnit]
+      properties:
+        organization:
+          type: object
+          additionalProperties: false
+          required: [displayName, businessType, countryCode, defaultCurrency]
+          properties:
+            displayName:
+              type: string
+            businessType:
+              type: string
+            countryCode:
+              type: string
+            defaultCurrency:
+              type: string
+        firstUnit:
+          type: object
+          additionalProperties: false
+          required: [displayName, timeZone]
+          properties:
+            displayName:
+              type: string
+            city:
+              type: [string, 'null']
+            timeZone:
+              type: string
+    OnboardingResponse:
+      type: object
+      additionalProperties: false
+      required: [organization, firstUnit, membership]
+      properties:
+        organization:
+          $ref: '#/components/schemas/Organization'
+        firstUnit:
+          $ref: '#/components/schemas/BusinessUnit'
+        membership:
+          type: object
+          additionalProperties: false
+          required: [role, status]
+          properties:
+            role:
+              type: string
+              enum: [OWNER]
+            status:
+              type: string
+              enum: [ACTIVE, INACTIVE]
+    BusinessUnitRequest:
+      type: object
+      additionalProperties: false
+      required: [displayName, timeZone]
+      properties:
+        displayName:
+          type: string
+        city:
+          type: [string, 'null']
+        timeZone:
+          type: string
+    UpdateOrganization:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        displayName:
+          type: string
+        businessType:
+          type: string
+        countryCode:
+          type: string
+        defaultCurrency:
+          type: string
+    UpdateBusinessUnit:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        displayName:
+          type: string
+        city:
+          type: [string, 'null']
+        timeZone:
+          type: string
