@@ -25,6 +25,9 @@ public class IdentitySecurityConfiguration {
         .httpBasic(AbstractHttpConfigurer::disable)
         .formLogin(AbstractHttpConfigurer::disable)
         .logout(AbstractHttpConfigurer::disable)
+        .oauth2ResourceServer(oauth2 -> oauth2
+            .jwt(org.springframework.security.config.Customizer.withDefaults())
+            .authenticationEntryPoint(this::unauthorized))
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness")
             .permitAll()

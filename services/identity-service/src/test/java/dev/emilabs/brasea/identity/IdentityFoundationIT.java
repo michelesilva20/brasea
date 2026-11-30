@@ -3,7 +3,10 @@ package dev.emilabs.brasea.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import dev.emilabs.brasea.identity.infrastructure.security.IdentityTestJwtConfiguration;
 import java.sql.DriverManager;
+import java.time.Instant;
+import java.util.List;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -121,5 +124,52 @@ class IdentityFoundationIT {
     assertThat(response.getStatusCode().value()).isEqualTo(401);
     assertThat(response.getResponseHeaders().getContentType().toString()).startsWith("application/problem+json");
     assertThat(response.getResponseBodyAsString()).contains("UNAUTHORIZED").doesNotContain(APP_PASSWORD);
+  }
+
+  @Test
+  void resourceServerAcceptsOnlyTheAuthorizedAccessToken() {
+    var client = RestClient.builder().baseUrl("http://127.0.0.1:" + port).build();
+    String valid = IdentityTestJwtConfiguration.token(
+        "subject-dev", IdentityTestJwtConfiguration.ISSUER, List.of(IdentityTestJwtConfiguration.AUDIENCE),
+        Instant.now().plusSeconds(300), Instant.now().minusSeconds(5));
+
+    var accepted = client.get().uri("/api/v1/identity/whoami")
+        .header("Authorization", "Bearer " + valid)
+        .header("X-User-Id", "spoofed-user")
+        .retrieve()
+        .toEntity(String.class);
+    assertThat(accepted.getStatusCode().value()).isEqualTo(200);
+    assertThat(accepted.getBody()).contains("subject-dev").contains("brasea-identity");
+    assertThat(accepted.getBody()).doesNotContain(valid).doesNotContain("spoofed-user");
+
+    assertUnauthorized(client, null);
+    assertUnauthorized(client, IdentityTestJwtConfiguration.token(
+        "subject-dev", IdentityTestJwtConfiguration.ISSUER, List.of(IdentityTestJwtConfiguration.AUDIENCE),
+        Instant.now().minusSeconds(60), Instant.now().minusSeconds(120)));
+    assertUnauthorized(client, IdentityTestJwtConfiguration.token(
+        "subject-dev", "http://localhost:8180/realms/master", List.of(IdentityTestJwtConfiguration.AUDIENCE),
+        Instant.now().plusSeconds(300), null));
+    assertUnauthorized(client, IdentityTestJwtConfiguration.token(
+        "subject-dev", "http://127.0.0.1/realms/other", List.of(IdentityTestJwtConfiguration.AUDIENCE),
+        Instant.now().plusSeconds(300), null));
+    assertUnauthorized(client, IdentityTestJwtConfiguration.token(
+        "subject-dev", IdentityTestJwtConfiguration.ISSUER, List.of("brasea-gateway"),
+        Instant.now().plusSeconds(300), null));
+    assertUnauthorized(client, IdentityTestJwtConfiguration.tokenSignedByAnotherKey("subject-dev"));
+    assertUnauthorized(client, IdentityTestJwtConfiguration.token(
+        "subject-dev", IdentityTestJwtConfiguration.ISSUER, List.of(IdentityTestJwtConfiguration.AUDIENCE),
+        Instant.now().plusSeconds(300), Instant.now().plusSeconds(120)));
+  }
+
+  private static void assertUnauthorized(RestClient client, String token) {
+    RestClient.RequestHeadersSpec<?> spec = token == null
+        ? client.get().uri("/api/v1/identity/whoami")
+        : client.get().uri("/api/v1/identity/whoami").header("Authorization", "Bearer " + token);
+    var denied = assertThatThrownBy(() -> spec.retrieve().toBodilessEntity())
+        .isInstanceOf(RestClientResponseException.class)
+        .actual();
+    var response = (RestClientResponseException) denied;
+    assertThat(response.getStatusCode().value()).isEqualTo(401);
+    assertThat(response.getResponseBodyAsString()).doesNotContain("eyJ");
   }
 }

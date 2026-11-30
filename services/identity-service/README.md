@@ -1,6 +1,6 @@
 # identity-service
 
-Fundação técnica do primeiro serviço Spring Boot da BRASEA. O processo valida Java 25, o Maven Wrapper, a configuração externa, o PostgreSQL, o Flyway e os health checks. Não há cadastro, organização, unidade, login nem endpoint de negócio.
+Fundação técnica do primeiro serviço Spring Boot da BRASEA. O processo valida Java 25, o Maven Wrapper, a configuração externa, o PostgreSQL, o Flyway e os health checks. Também valida access tokens JWT do realm `brasea` destinados à audiência `brasea-identity`. Não há cadastro, organização, unidade nem endpoint de negócio.
 
 Namespace `dev.emilabs.brasea.identity`. Decisão técnica reversível, registrada na ENG-006: não havia namespace Java definido nos documentos recuperados.
 
@@ -34,4 +34,4 @@ Health, somente no loopback:
 - http://127.0.0.1:8081/actuator/health/liveness
 - http://127.0.0.1:8081/actuator/health/readiness
 
-Spring Security está ativo e nega por padrão. GET de health, liveness e readiness permanecem públicos. Os outros caminhos respondem 401 em `application/problem+json`. Não há usuário gerado, senha padrão nem login. A validação de token fica para a ENG-008.
+Spring Security está ativo e nega por padrão. GET de health, liveness e readiness permanecem públicos. `GET /api/v1/identity/whoami` exige um access token RS256 do emissor `http://localhost:8180/realms/brasea`, com audiência `brasea-identity`. ID token, token expirado, emissor errado e audiência errada recebem 401. O perfil de teste usa uma chave RSA exclusiva e não altera o runtime local. Não há organização nem unidade.

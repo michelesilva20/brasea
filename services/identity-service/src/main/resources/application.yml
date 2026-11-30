@@ -21,6 +21,11 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: 20s
 
+brasea:
+  identity:
+    issuer: ${BRASEA_IDENTITY_ISSUER:http://localhost:8180/realms/brasea}
+    audience: brasea-identity
+
 server:
   address: 127.0.0.1
   port: 8081
@@ -48,5 +53,7 @@ management:
       enabled: true
 
 logging:
+  level:
+    org.springframework.security: INFO
   pattern:
     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%15.15t] [%X{correlationId}] %-40.40logger{39} : %m%n"
