@@ -1,0 +1,175 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Identity
+  version: 0.0.1
+  summary: Perfil de negócio do próprio usuário autenticado.
+  description: >
+    O issuer e o subject vêm do access token validado. O contrato não aceita
+    senha, token, organização, unidade nem permissão.
+servers:
+  - url: http://127.0.0.1:8081
+    description: Identity-service local, restrito ao loopback.
+security:
+  - accessToken: []
+paths:
+  /api/v1/identity/profiles/me:
+    get:
+      operationId: getCurrentUserProfile
+      summary: Consulta o perfil associado ao principal autenticado.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Perfil persistido. A resposta inclui ETag com a versão.
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Ainda não existe perfil para esta identidade.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    put:
+      operationId: ensureCurrentUserProfile
+      summary: Cria ou devolve o próprio perfil, sem escolher a identidade externa.
+      description: >
+        Operação idempotente. A criação inicial só ocorre quando o provisionamento
+        do ambiente está habilitado. Uma repetição devolve o mesmo perfil.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: O perfil já existia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '201':
+          description: O perfil foi criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Provisionamento desabilitado ou perfil suspenso na sincronização.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    patch:
+      operationId: updateCurrentUserProfile
+      summary: Atualiza somente o nome de apresentação.
+      description: >
+        Exige If-Match com a versão lida. Campos fora de displayName são recusados.
+        A versão antiga recebe 412.
+      parameters:
+        - $ref: './gateway.v1.yaml#/components/parameters/CorrelationId'
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserProfile'
+      responses:
+        '200':
+          description: Perfil atualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          description: Nome inválido ou campo não autorizado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Perfil suspenso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '412':
+          description: A versão enviada não é a atual.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '428':
+          description: If-Match ausente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+components:
+  securitySchemes:
+    accessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token RS256 da audiência brasea-identity. O navegador não o envia; o gateway o acrescenta.
+  responses:
+    Unauthorized:
+      description: Token ausente ou recusado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+  schemas:
+    UserProfile:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, emailVerified, status, createdAt, updatedAt, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        email:
+          type: [string, 'null']
+        emailVerified:
+          type: boolean
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    UpdateUserProfile:
+      type: object
+      additionalProperties: false
+      required: [displayName]
+      properties:
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 80

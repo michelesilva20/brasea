@@ -12,6 +12,7 @@ servers:
 paths:
   /actuator/health:
     get:
+      security: []
       operationId: getGatewayHealth
       summary: Saúde do processo do gateway.
       responses:
@@ -19,6 +20,7 @@ paths:
           description: O processo está no ar. Não indica que um upstream está disponível.
   /actuator/health/liveness:
     get:
+      security: []
       operationId: getGatewayLiveness
       summary: Liveness do processo do gateway.
       responses:
@@ -26,6 +28,7 @@ paths:
           description: O processo está vivo.
   /actuator/health/readiness:
     get:
+      security: []
       operationId: getGatewayReadiness
       summary: Readiness do processo do gateway.
       responses:
@@ -33,6 +36,8 @@ paths:
           description: O gateway pode receber requisições.
   /api/v1/identity/foundation:
     get:
+      security:
+        - session: []
       operationId: getIdentityFoundationProbe
       summary: Sonda técnica do identity-service.
       description: >
@@ -62,6 +67,8 @@ paths:
               schema:
                 $ref: './common/problem-details.yaml#/Problem'
     post:
+      security:
+        - session: []
       operationId: rejectIdentityFoundationPost
       summary: Método não aceito na sonda.
       responses:
@@ -85,6 +92,7 @@ paths:
                 $ref: './common/problem-details.yaml#/Problem'
   /api/v1/auth/session:
     get:
+      security: []
       operationId: getAuthSession
       summary: Estado real da sessão do BFF.
       description: >
@@ -115,6 +123,8 @@ paths:
                 $ref: './common/problem-details.yaml#/Problem'
   /api/v1/auth/logout:
     post:
+      security:
+        - session: []
       operationId: logout
       summary: Encerra a sessão local e inicia o logout do provedor.
       description: >
@@ -133,6 +143,7 @@ paths:
                 $ref: './common/problem-details.yaml#/Problem'
   /oauth2/authorization/keycloak:
     get:
+      security: []
       operationId: startAuthorizationCode
       summary: Inicia Authorization Code com PKCE S256.
       responses:
@@ -140,14 +151,97 @@ paths:
           description: Redireciona ao Keycloak com state, nonce e code_challenge.
   /login/oauth2/code/keycloak:
     get:
+      security: []
       operationId: authorizationCallback
       summary: Callback fixo do BFF.
       description: Implementado pelo Spring Security. Não aceita redirect arbitrário.
       responses:
         '302':
           description: Sessão estabelecida ou retorno à entrada em caso de falha.
+  /api/v1/identity/profiles/me:
+    get:
+      security:
+        - session: []
+      operationId: relayCurrentUserProfile
+      summary: Encaminha a consulta do próprio perfil.
+      description: >
+        Exige sessão. O gateway remove cabeçalhos de identidade do navegador e
+        envia o access token da sessão. O frontend não fala direto com o identity-service.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Perfil persistido.
+          content:
+            application/json:
+              schema:
+                $ref: './identity.v1.yaml#/components/schemas/UserProfile'
+        '401':
+          description: Sem sessão.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: A identidade autenticada ainda não tem perfil.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    put:
+      security:
+        - session: []
+      operationId: relayEnsureCurrentUserProfile
+      summary: Encaminha o provisionamento idempotente do próprio perfil.
+      description: Exige sessão e token CSRF.
+      responses:
+        '200':
+          description: Perfil já existente.
+        '201':
+          description: Perfil criado.
+        '403':
+          description: CSRF inválido ou provisionamento desabilitado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+    patch:
+      security:
+        - session: []
+      operationId: relayUpdateCurrentUserProfile
+      summary: Encaminha a atualização do nome de apresentação.
+      description: Exige sessão, CSRF e If-Match.
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './identity.v1.yaml#/components/schemas/UpdateUserProfile'
+      responses:
+        '200':
+          description: Perfil atualizado.
+        '403':
+          description: CSRF inválido ou perfil suspenso.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '412':
+          description: Versão desatualizada.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
   /api/v1/identity/whoami:
     get:
+      security:
+        - session: []
       operationId: getAuthenticatedSubject
       summary: Recurso protegido que prova a validação do access token.
       description: >
@@ -170,6 +264,12 @@ paths:
               schema:
                 $ref: './common/problem-details.yaml#/Problem'
 components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: BRASEA_SESSION
+      description: Sessão HttpOnly do BFF. O access token não sai do gateway.
   parameters:
     CorrelationId:
       name: X-Correlation-Id
