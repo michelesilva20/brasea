@@ -41,6 +41,21 @@ const AuthenticatedHomePage = lazy(() =>
     default: module.AuthenticatedHomePage,
   })),
 )
+const OnboardingPage = lazy(() =>
+  import('../../experiences/organization/OnboardingPage.tsx').then((module) => ({
+    default: module.OnboardingPage,
+  })),
+)
+const OrganizationSettingsPage = lazy(() =>
+  import('../../experiences/organization/OrganizationSettingsPage.tsx').then((module) => ({
+    default: module.OrganizationSettingsPage,
+  })),
+)
+const UnitsPage = lazy(() =>
+  import('../../experiences/organization/UnitsPage.tsx').then((module) => ({
+    default: module.UnitsPage,
+  })),
+)
 const RequireSession = lazy(() =>
   import('../../experiences/authentication/components/RequireSession.tsx').then((module) => ({
     default: module.RequireSession,
@@ -99,6 +114,9 @@ export const routes: RouteObject[] = [
           { index: true, element: <Navigate to="/app/workspace" replace /> },
           { path: 'workspace', element: <AuthenticatedHomePage /> },
           { path: 'account', element: <AccountPage /> },
+          { path: 'onboarding', element: <OnboardingPage /> },
+          { path: 'settings/organization', element: <OrganizationSettingsPage /> },
+          { path: 'settings/units', element: <UnitsPage /> },
         ],
       },
     ],

@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useOutletContext } from 'react-router'
 import { ThemeToggle } from '@brasea/ui'
 import { readCsrfToken, type SessionSnapshot } from '../authentication/session.ts'
+import { BusinessProvider } from '../organization/BusinessProvider.tsx'
+import { BusinessSwitchers } from '../organization/BusinessSwitchers.tsx'
 import { ProfileProvider, useProfile } from './ProfileProvider.tsx'
 import { initials } from './profile.ts'
 
@@ -8,8 +10,10 @@ export function AuthenticatedFrame() {
   const session = useOutletContext<Extract<SessionSnapshot, { status: 'authenticated' }>>()
   return (
     <ProfileProvider>
-      <AuthenticatedBar sessionName={session.displayName} />
-      <Outlet />
+      <BusinessProvider>
+        <AuthenticatedBar sessionName={session.displayName} />
+        <Outlet />
+      </BusinessProvider>
     </ProfileProvider>
   )
 }
@@ -22,8 +26,14 @@ function AuthenticatedBar({ sessionName }: { sessionName: string }) {
       : sessionName
   return (
     <header className="ws-canvas flex flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-center sm:px-8">
-      <p className="m-0 text-sm font-medium text-fg-muted">Nenhuma organização disponível</p>
+      <BusinessSwitchers />
       <nav className="flex flex-wrap items-center gap-3 sm:ml-auto" aria-label="Conta">
+        <NavLink
+          to="/app/settings/organization"
+          className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
+        >
+          Empresa
+        </NavLink>
         <NavLink
           to="/app/workspace"
           className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
