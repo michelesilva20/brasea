@@ -1,18 +1,18 @@
 # Estado atual — BRASEA
 
-Atualizado em 30/11/2026. A ENG-009 permanece concluída. A ENG-010 está concluída localmente: organização, unidade, vínculo OWNER, V4, onboarding real e isolamento entre duas identidades. A ENG-011 não foi iniciada. Relatório: `docs/engineering/reports/BRASEA-ENG-010-RPT.md`.
+Atualizado em 30/11/2026. A ENG-010 permanece concluída. A ENG-011 está concluída localmente: papéis contextuais, contexto autorizado, vínculos subordinados, RLS e Equipe e acessos. Relatório: `docs/engineering/reports/BRASEA-ENG-011-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-010-organizations-business-units`, criada a partir de `feat/eng-009-identity-domain` no commit `38993ec`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch atual: `feat/eng-011-rbac-tenant-context`, criada a partir de `f474561` em `feat/eng-010-organizations-business-units`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
 - Frontend: `apps/web` (`/login`, `/forgot-password`, `/app`, `/app/workspace`, `/preview/*`, 404) e `packages/{ui,design-tokens,brand-assets}`.
-- Autenticação local: realm Keycloak `brasea`, cliente confidencial `brasea-gateway`, Authorization Code com PKCE S256, sessão em memória no gateway e cookie `BRASEA_SESSION` HttpOnly. A senha é informada somente ao Keycloak. O identity-service persiste o perfil de negócio e, desde a ENG-010, a organização, a unidade e o vínculo OWNER, com RLS nas tabelas empresariais. Não há RBAC completo, landing, módulos de negócio nem deploy.
+- Autenticação local: realm Keycloak `brasea`, cliente confidencial `brasea-gateway`, Authorization Code com PKCE S256, sessão em memória no gateway e cookie `BRASEA_SESSION` HttpOnly. A senha é informada somente ao Keycloak. O identity-service persiste o perfil, a organização, a unidade e o vínculo. Desde a ENG-011, o vínculo pode ser OWNER, MANAGER, CASHIER ou KITCHEN, com permissões da matriz técnica `2026.11.30` e escopo de unidade para os papéis subordinados. Não há RBAC além dessa matriz, convite, cobrança, landing, módulos de negócio nem deploy.
 - Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo e sem vínculo com a sessão. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. `/app` e `/app/workspace` exigem sessão. Com organização persistida, o workspace mostra o nome real e o vínculo de proprietário. Sem organização, a entrada autenticada leva ao onboarding. `/app/account` mostra o perfil persistido. `/app/settings/organization` e `/app/settings/units` editam o contexto autorizado.
 - Preferência visual da sidebar em `localStorage['brasea.sidebar']` (`expanded` ou `collapsed`). Não guarda pessoa, sessão ou permissão. Avisos marcados como lidos existem só na memória da tela.
 - Execução em 29/11/2026, ao fim de ENG-004: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 129/129; `pnpm test:e2e` 64/64 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Uma primeira passagem do e2e teve 2 falhas (logo ainda não decodificado e foto que mudava de lugar entre login e recuperação); a altura do cartão de acesso foi fixada e a leitura do logo passou a esperar o carregamento. A repetição completa ficou em 64/64.
@@ -114,6 +114,12 @@ O gateway encaminha somente os caminhos de organização e unidade, com TokenRel
 
 `services/identity-service`: `.\mvnw.cmd -B verify`, 23 testes, 0 falhas, BUILD SUCCESS. `IdentityArchitectureTest`: 4 testes, 0 falhas, Java 25.0.4.1, BUILD SUCCESS. `services/gateway`: `.\mvnw.cmd -B verify`, 17 testes, 0 falhas, 1 ignorado (`GatewayIdentityLiveIT`), BUILD SUCCESS. O navegador criou a organização de `brasea.dev` e a de `brasea.isolada`. O cruzamento respondeu 404 e o banco manteve os criadores separados. Redocly CLI 2.14.0 aceitou os contratos, com 12 avisos e nenhum erro; a CI remota não rodou. Em 30/11/2026, na sequência: `pnpm typecheck` 27,9 s, `pnpm lint` 37,9 s, `pnpm format:check` 14,9 s, `pnpm tokens:check` 3,7 s, `pnpm openapi:lint` 16,6 s, Vitest 148/148 em 123,5 s, Playwright 66/66 em 251,2 s na porta 4174, `pnpm build` em 8,2 s e `pnpm build-storybook` em 39,6 s. Todos com exit code 0. A entrada de produção ficou em 371,83 kB (118,47 kB gzip) e o CSS em 76,24 kB (12,96 kB gzip). Capturas em `docs/engineering/evidence/BRASEA-ENG-010/`.
 
+## Execução ENG-011
+
+Concluída localmente em 30/11/2026 na branch `feat/eng-011-rbac-tenant-context`. A base é `f474561`. O catálogo técnico `2026.11.30` autoriza só as permissões listadas no README do identity-service. A V5 isola memberships, atribuições e a leitura de unidades. A V6, aplicada no volume local sem editar a V5, retira o UPDATE de `external_issuer` e `external_subject` da role `identity_app`. Quatro vínculos OWNER existentes foram preservados. Três vínculos subordinados foram criados pela API na Casa Aurora Editada: gestor e caixa na Unidade Aurora Centro, cozinha na Unidade Aurora Norte.
+
+A verificação nova do identity-service, depois da V6, foi `.\mvnw.cmd -B verify`: 31 testes, 0 falhas, incluindo ArchUnit 4/4, BUILD SUCCESS. O ensaio de navegador `roles-live.spec.ts` passou em 2,4 min com os quatro papéis, a revogação na sessão ainda aberta e axe sem violação nova na Equipe, nos temas claro e escuro. `pnpm build` concluiu em 6,95 s: entrada `index-GC8SFWyO.js` 372,87 kB (118,71 kB gzip) e CSS `index-BZsIfa7d.css` 76,44 kB (12,99 kB gzip). `scripts/verify-foundation.ps1`: REQUIRED PASS. Sem push, merge ou deploy. A ENG-012 não foi iniciada.
+
 ## Próxima missão
 
-BRASEA-ENG-011 — RBAC & Tenant Context, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória.
+BRASEA-ENG-012 — Intelligent Workspace, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true` e não substitui o ensaio dos quatro papéis.

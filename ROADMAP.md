@@ -1,13 +1,13 @@
 # BRASEA — Roadmap de engenharia
 
-Atualizado em 30/11/2026, com a ENG-010 concluída localmente. A V4, o onboarding real, o isolamento entre duas identidades, o ArchUnit no Java 25 e a suíte frontend integral foram exercidos. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface, a fundação dos serviços, a autenticação local, o perfil e a organização inicial não contam como operação de negócio concluída.
+Atualizado em 30/11/2026, com a ENG-011 concluída localmente. Papéis contextuais, contexto autorizado, RLS das tabelas empresariais e a gestão de equipe foram exercidos com identidades reais. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface, a fundação dos serviços, a autenticação local, o perfil, a organização e o RBAC contextual não contam como operação de negócio concluída.
 
 ## Frentes
 
 | # | Frente | Estado real |
 |---|---|---|
 | 1 | Engineering & Visual Foundation | ENG-001 concluída com limitações. ENG-002 entregou a fundação frontend e a autenticação somente interface. ENG-004 consolida o Design System. ENG-005 entrega a casca navegável da pré-visualização. ENG-006 entrega a fundação local de infraestrutura e o identity-service técnico. ENG-007 entrega a fundação do gateway e a fronteira técnica do BFF. ENG-008 entrega a primeira autenticação OIDC local. ENG-009 entrega o perfil de negócio persistido. |
-| 2 | Identity & Workspace | O realm `brasea`, o cliente confidencial e a sessão do BFF existem no ambiente local. O identity-service valida o access token da audiência `brasea-identity`, persiste o perfil e, na ENG-010, passa a persistir organização, unidade e o vínculo OWNER com RLS. O RBAC completo não existe. A Visão geral em `/preview/workspace` continua com dados de exemplo, separada da sessão. |
+| 2 | Identity & Workspace | O realm `brasea`, o cliente confidencial e a sessão do BFF existem no ambiente local. O identity-service valida o access token da audiência `brasea-identity`, persiste o perfil, a organização, a unidade e o vínculo. A ENG-011 acrescenta os papéis OWNER, MANAGER, CASHIER e KITCHEN, a matriz técnica `2026.11.30` e o escopo por unidade. A Visão geral em `/preview/workspace` continua com dados de exemplo, separada da sessão. |
 | 3 | Management & Operational Core | Não iniciada. As rotas de gestão da pré-visualização não implementam produtos, estoque, receitas ou pedidos. |
 | 4 | Connected Operations | Não iniciada. Sem reserva atômica, Outbox ou coordenação de preparo. |
 | 5 | Analytics | Não iniciada. Os gráficos da Visão geral são estáticos. |
@@ -18,10 +18,10 @@ Atualizado em 30/11/2026, com a ENG-010 concluída localmente. A V4, o onboardin
 
 ## Próximas missões
 
-A ENG-009 está concluída localmente. A ENG-010 está concluída localmente, com RBAC, convite, cobrança e evento Kafka ainda fora. A mensagem de recuperação da ENG-008 chegou ao Mailpit local; a senha não foi trocada.
+A ENG-010 está concluída localmente. A ENG-011 está concluída localmente, com convite, cobrança, transferência de propriedade e evento Kafka ainda fora. A mensagem de recuperação da ENG-008 chegou ao Mailpit local; a senha não foi trocada.
 
-- ENG-010 — Organizations & Business Units, concluída localmente.
-- ENG-011 — RBAC & Tenant Context, não iniciada.
+- ENG-011 — RBAC & Tenant Context, concluída localmente.
+- ENG-012 — Intelligent Workspace, não iniciada.
 
 ## Registro anterior
 
