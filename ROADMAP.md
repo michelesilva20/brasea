@@ -1,13 +1,13 @@
 # BRASEA — Roadmap de engenharia
 
-Atualizado em 29/11/2026, na missão BRASEA-ENG-005. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface não contam como operação concluída.
+Atualizado em 29/11/2026, na missão BRASEA-ENG-006. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface e a fundação técnica do identity-service não contam como operação de negócio concluída.
 
 ## Frentes
 
 | # | Frente | Estado real |
 |---|---|---|
-| 1 | Engineering & Visual Foundation | ENG-001 concluída com limitações. ENG-002 entregou a fundação frontend e a autenticação somente interface. ENG-004 consolida o Design System. ENG-005 entrega a casca navegável da pré-visualização. |
-| 2 | Identity & Workspace | Acesso e casca navegável existem como interface. Sem Keycloak, sessão, BFF ou rotas protegidas. A Visão geral em `/preview/workspace` usa dados de exemplo. Os outros destinos `/preview` só informam indisponibilidade. |
+| 1 | Engineering & Visual Foundation | ENG-001 concluída com limitações. ENG-002 entregou a fundação frontend e a autenticação somente interface. ENG-004 consolida o Design System. ENG-005 entrega a casca navegável da pré-visualização. ENG-006 entrega a fundação local de infraestrutura e o identity-service técnico. |
+| 2 | Identity & Workspace | Acesso e casca navegável existem como interface. O identity-service sobe, migra o schema e expõe health. Sem realm, sessão, BFF, API de identidade ou rotas protegidas. A Visão geral em `/preview/workspace` usa dados de exemplo. Os outros destinos `/preview` só informam indisponibilidade. |
 | 3 | Management & Operational Core | Não iniciada. As rotas de gestão da pré-visualização não implementam produtos, estoque, receitas ou pedidos. |
 | 4 | Connected Operations | Não iniciada. Sem reserva atômica, Outbox ou coordenação de preparo. |
 | 5 | Analytics | Não iniciada. Os gráficos da Visão geral são estáticos. |
@@ -18,9 +18,8 @@ Atualizado em 29/11/2026, na missão BRASEA-ENG-005. A concepção homologada n�
 
 ## Próximas missões
 
-A ENG-005 está concluída localmente, só como casca de pré-visualização. A próxima não foi iniciada.
+A ENG-006 está concluída localmente, só como fundação de infraestrutura e do identity-service. A próxima não foi iniciada.
 
-- ENG-006 — Local Infrastructure & Backend Foundation. Java 25, Maven Wrapper, validação das versões Spring, PostgreSQL, Kafka, Keycloak, Docker Compose de desenvolvimento, primeiros serviços executáveis e testes de infraestrutura.
 - ENG-007 — Spring Cloud Gateway & BFF.
 - ENG-008 — Keycloak & Authentication Integration.
 

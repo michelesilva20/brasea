@@ -2,7 +2,7 @@
 
 Food Service Operating System AI-native da EMILABS. Posicionamento: The Modern Table.
 
-Este repositório contém a fundação documental, a experiência de autenticação (somente interface) e a pré-visualização navegável da plataforma. Não há backend, serviço, autenticação real, sessão nem deploy.
+Este repositório contém a fundação documental, a experiência de autenticação (somente interface), a pré-visualização navegável da plataforma e a fundação local de backend. Não há autenticação real, sessão, API de negócio nem deploy.
 
 ## Estado atual
 
@@ -32,15 +32,30 @@ pnpm tokens:check     # verifica se os tokens gerados estão atualizados
 
 Capturas de Creative QA: `docs/engineering/evidence/BRASEA-ENG-002/` (geradas por `apps/web/e2e/creative-qa.spec.ts`).
 
+## Fundação backend local
+
+Requisitos: Java 25, Docker Engine e Docker Compose. O Maven global não é necessário. Detalhes, portas e versões: `infra/README.md`.
+
+```powershell
+powershell -NoProfile -File .\scripts\local-secrets.ps1
+powershell -NoProfile -File .\scripts\infra-up.ps1
+powershell -NoProfile -File .\scripts\kafka-smoke.ps1
+powershell -NoProfile -File .\scripts\run-identity.ps1
+powershell -NoProfile -File .\scripts\verify-backend.ps1
+powershell -NoProfile -File .\scripts\infra-down.ps1
+```
+
+`infra-down` preserva os volumes. O health do identity-service, quando o processo está no ar, fica em `http://127.0.0.1:8081/actuator/health`. O login da interface não usa esse serviço.
+
 Leia, nesta ordem: [AGENTS.md](AGENTS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md).
 
 ## Arquitetura prevista
 
-Cinco serviços (identity, operations, production, analytics, bloom) e um gateway-bff. Banco por serviço, contratos primeiro, eventos via Kafka com Outbox/Inbox. Autenticação Keycloak/OIDC com BFF. Produção em VPS Linux tradicional. Nenhuma dessas peças está implementada neste checkout.
+Cinco serviços (identity, operations, production, analytics, bloom) e um gateway-bff. Banco por serviço, contratos primeiro, eventos via Kafka com Outbox/Inbox. Autenticação Keycloak/OIDC com BFF. Produção em VPS Linux tradicional. Neste checkout, só o `identity-service` existe, e apenas como fundação técnica: sobe, migra o schema `identity` e expõe health. Não há API de negócio. PostgreSQL, Kafka e Keycloak locais estão no Compose de desenvolvimento. O gateway e os outros serviços não foram criados.
 
 ## Stack prevista
 
-Backend planejado, não instalado: Java 25, Spring, Maven por serviço, PostgreSQL, Kafka, Keycloak. Maven ainda não está no ambiente local. Frontend em uso (ENG-002): React, TypeScript, Vite, pnpm workspaces, Tailwind CSS, React Router, React Hook Form + Zod, Motion, Vitest, Testing Library, Playwright e Storybook (versões em `CURRENT_STATE.md`).
+Backend da fundação: Java 25, Spring Boot 4.2.0 e Maven Wrapper 3.10.2 no `identity-service`. PostgreSQL 18.7, Kafka 4.4.0 e Keycloak 26.8.2 rodam no Compose local. Maven global não foi instalado. Frontend em uso (ENG-002): React, TypeScript, Vite, pnpm workspaces, Tailwind CSS, React Router, React Hook Form + Zod, Motion, Vitest, Testing Library, Playwright e Storybook (versões em `CURRENT_STATE.md`).
 
 ## Organização
 
@@ -50,7 +65,8 @@ Backend planejado, não instalado: Java 25, Spring, Maven por serviço, PostgreS
 | `packages/` | `ui`, `design-tokens` e `brand-assets` (ENG-002); `api-client` ainda não criado |
 | `assets/` | Logos, monogramas, grafismos Bloom e tokens originais dos kits |
 | `docs/` | ZIPs originais, bíblias, inventário e relatórios |
-| `infra/` | Notas de infraestrutura; nenhum provisionamento |
+| `services/identity-service` | Fundação técnica Spring Boot. Sem API de negócio |
+| `infra/` | Compose local de PostgreSQL, Kafka e Keycloak. Produção continua em VPS |
 | `.cursor/rules/` | Regras persistentes do Cursor (00–11) |
 | `scripts/verify-foundation.ps1` | Verificação da fundação (arquivos, docs e ferramentas) |
 
