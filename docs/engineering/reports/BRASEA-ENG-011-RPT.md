@@ -27,7 +27,7 @@ Concluída localmente. Os critérios críticos de proteção do OWNER, isolament
 | `9d23002` | Unidades visíveis e acesso negado |
 | `f32a2cf` | Papéis reais, revogação e troca de contexto |
 
-O commit de documentação que inclui este relatório é o HEAD posterior a `f32a2cf`.
+A documentação e as capturas entraram em `e5ebdcd`.
 
 ## Matriz implementada
 
