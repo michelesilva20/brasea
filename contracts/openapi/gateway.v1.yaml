@@ -2,10 +2,10 @@ openapi: 3.1.0
 info:
   title: BRASEA Gateway
   version: 0.0.1
-  summary: Fundação da entrada HTTP. Sem operações de negócio.
+  summary: Entrada HTTP do gateway e da sessão do BFF.
   description: >
-    Somente os caminhos efetivamente implementados. Rotas de operations, production,
-    analytics e bloom não existem. O login real permanece fora deste contrato.
+    Caminhos efetivamente implementados. A senha não transita por este contrato.
+    Tokens OAuth não aparecem nas respostas consumidas pelo frontend.
 servers:
   - url: http://127.0.0.1:8080
     description: Gateway local, restrito ao loopback.
@@ -83,6 +83,92 @@ paths:
             application/problem+json:
               schema:
                 $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/auth/session:
+    get:
+      operationId: getAuthSession
+      summary: Estado real da sessão do BFF.
+      description: >
+        Não cria identidade fictícia. Quando autenticado, devolve somente subject e displayName.
+        Não devolve access token, refresh token nem ID token.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Sessão anônima ou autenticada.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Correlation-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '503':
+          description: O provedor de identidade está indisponível.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      summary: Encerra a sessão local e inicia o logout do provedor.
+      description: >
+        Exige o token CSRF no cabeçalho X-XSRF-TOKEN ou no campo _csrf.
+        A resposta redireciona para o encerramento OIDC quando o cliente está configurado.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '302':
+          description: Sessão local invalidada. O navegador segue para o logout permitido.
+        '403':
+          description: CSRF ausente ou inválido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+  /oauth2/authorization/keycloak:
+    get:
+      operationId: startAuthorizationCode
+      summary: Inicia Authorization Code com PKCE S256.
+      responses:
+        '302':
+          description: Redireciona ao Keycloak com state, nonce e code_challenge.
+  /login/oauth2/code/keycloak:
+    get:
+      operationId: authorizationCallback
+      summary: Callback fixo do BFF.
+      description: Implementado pelo Spring Security. Não aceita redirect arbitrário.
+      responses:
+        '302':
+          description: Sessão estabelecida ou retorno à entrada em caso de falha.
+  /api/v1/identity/whoami:
+    get:
+      operationId: getAuthenticatedSubject
+      summary: Recurso protegido que prova a validação do access token.
+      description: >
+        O gateway descarta cabeçalhos de identidade do navegador e encaminha somente
+        o access token da sessão. O identity-service valida emissor, assinatura,
+        expiração e audiência brasea-identity.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Subject autenticado. Não inclui o token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticatedSubject'
+        '401':
+          description: Sem sessão ou token recusado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
 components:
   parameters:
     CorrelationId:
@@ -92,3 +178,26 @@ components:
       schema:
         type: string
         pattern: '^[A-Za-z0-9-]{1,64}$'
+  schemas:
+    Session:
+      type: object
+      additionalProperties: false
+      required: [authenticated]
+      properties:
+        authenticated:
+          type: boolean
+        subject:
+          type: string
+        displayName:
+          type: string
+    AuthenticatedSubject:
+      type: object
+      additionalProperties: false
+      required: [subject, audience]
+      properties:
+        subject:
+          type: string
+        audience:
+          type: array
+          items:
+            type: string
