@@ -6,6 +6,6 @@ alwaysApply: true
 # BRASEA — contexto
 BRASEA (EMILABS) é um Food Service Operating System AI-native. Fonte compartilhada: `AGENTS.md`; contexto: `PROJECT_CONTEXT.md`; estado real: `CURRENT_STATE.md`; plano: `ROADMAP.md`; índice: `docs/README.md`.
 - Workspace oficial: `C:\projetos\brasea`. Não usar `C:\projetos\dev\brasea` nem `C:\projetos\dev\brasea-engineering-os`.
-- Escopo vigente: fundação, frontend de autenticação (ENG-002), fundação local da ENG-006, gateway/BFF da ENG-007, autenticação OIDC da ENG-008 e perfil de negócio da ENG-009. Sem organizações, unidades, RBAC, RLS ou deploy.
+- Escopo vigente: fundação, frontend de autenticação (ENG-002), fundação local da ENG-006, gateway/BFF da ENG-007, autenticação OIDC da ENG-008, perfil de negócio da ENG-009 e a entrega em verificação da ENG-010 (organização, unidade e vínculo OWNER). Sem RBAC completo, convites, cobrança ou deploy.
 - Decisões homologadas (DEC-052–063) não são reabertas. DEC-064 está pendente.
 - Responda em Português do Brasil. Não invente conteúdo de documentos não recuperados (PRD, Product Bible, 63 decisões, detalhe da fase AI).

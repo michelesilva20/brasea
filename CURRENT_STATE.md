@@ -1,13 +1,13 @@
 # Estado atual — BRASEA
 
-Atualizado em 30/11/2026. Missão concluída localmente: BRASEA-ENG-009 (Identity Service Domain Foundation). Relatório: `docs/engineering/reports/BRASEA-ENG-009-RPT.md`. A ENG-008 permanece concluída: `docs/engineering/reports/BRASEA-ENG-008-RPT.md`.
+Atualizado em 30/11/2026. A ENG-009 permanece concluída. A ENG-010 está implementada na branch e ainda não está encerrada: faltam a validação OpenAPI local, a suíte completa, o E2E com duas identidades Keycloak e o Creative QA. Relatório parcial: `docs/engineering/reports/BRASEA-ENG-010-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-009-identity-domain`, criada a partir de `feat/eng-008-authentication-integration` no commit `8c5145b`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch atual: `feat/eng-010-organizations-business-units`, criada a partir de `feat/eng-009-identity-domain` no commit `38993ec`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
@@ -104,6 +104,16 @@ No PostgreSQL local ficou um perfil, id `1eec6b79-8c7e-4b85-830c-1e3c762b10ed`, 
 
 `services/identity-service`: `.\mvnw.cmd -B verify`, 15 testes, BUILD SUCCESS. `services/gateway`: a primeira `.\mvnw.cmd -B verify`, sob carga, teve 1 timeout 504 na sonda já existente. A repetição completa, depois, ficou em 17 testes, 0 falhas, 1 ignorado, BUILD SUCCESS. Frontend: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros. `pnpm test` 146/146 na repetição sem carga paralela. `pnpm test:e2e` teve 8 timeouts na primeira passagem, com 58 aprovados; a repetição só desses 8 passou. `pnpm build` deixou a entrada em 368,53 kB (117,46 kB gzip) e o CSS em 75,77 kB (12,89 kB gzip). Minha conta sai em chunk próprio. `pnpm build-storybook` concluiu. Redocly CLI 2.14.0 aceitou os dois contratos, com 12 avisos e nenhum erro. `scripts/verify-foundation.ps1`: REQUIRED PASS. O workflow de backend não foi executado no GitHub. Push não autorizado.
 
+## Execução ENG-010
+
+Em andamento na branch `feat/eng-010-organizations-business-units`. O identity-service ganhou organização, unidade, membership OWNER, onboarding atômico, idempotência durável e RLS forçado nas tabelas empresariais. A migration é `V4__create_organizations`. V1 a V3 não foram alteradas. O volume local ainda está em V3 até o próximo boot do identity-service; os testes usaram PostgreSQL 18.7 em Testcontainers.
+
+A criação de organização fica desligada no arquivo base e ligada nos perfis `local` e `test`. O proprietário sai do perfil autenticado. O cliente não envia papel nem dono. Uma atualização de perfil sem mudança de nome normalizado não grava auditoria nem avança a versão.
+
+O gateway encaminha somente os caminhos de organização e unidade, com TokenRelay, e o CORS aceita `Idempotency-Key`. O frontend autenticado tem `/app/onboarding`, seletores e as rotas `/app/settings/organization` e `/app/settings/units`. A pré-visualização não foi ligada à sessão.
+
+Provas já executadas: domínio e `OrganizationIT` (3 testes), `IdentityFoundationIT`, `UserProfileIT` (6), total 15 testes no identity-service, BUILD SUCCESS. `GatewayFoundationTest`, 9 testes, BUILD SUCCESS. `pnpm typecheck` sem erros. Vitest da conta, da sessão e do onboarding: 17/17. Não houve `mvnw verify` integral desta branch, nem `pnpm test` completo, nem `pnpm test:e2e`, nem Redocly, nem captura visual, nem duas sessões Keycloak no navegador.
+
 ## Próxima missão
 
-BRASEA-ENG-010 — Organizations & Business Units. Não iniciada. Deve introduzir organização, unidade, vínculo do proprietário e o primeiro onboarding empresarial. Não antecipa membership nem RBAC. Tokens derivados e a licença da fotografia continuam pendentes. A fotografia continua bloqueando publicação comercial. A troca efetiva da senha pelo link de recuperação não foi executada. A sessão do gateway continua em memória.
+Encerrar a verificação da ENG-010 e, depois, BRASEA-ENG-011 — RBAC & Tenant Context. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória.

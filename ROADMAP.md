@@ -1,13 +1,13 @@
 # BRASEA — Roadmap de engenharia
 
-Atualizado em 30/11/2026, na missão BRASEA-ENG-009. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface, a fundação dos serviços, a autenticação local e o perfil da pessoa não contam como operação de negócio concluída.
+Atualizado em 30/11/2026, com a ENG-010 em verificação. A concepção homologada não é reaberta. Não há datas confirmadas. Demonstrações de interface, a fundação dos serviços, a autenticação local e o perfil da pessoa não contam como operação de negócio concluída.
 
 ## Frentes
 
 | # | Frente | Estado real |
 |---|---|---|
 | 1 | Engineering & Visual Foundation | ENG-001 concluída com limitações. ENG-002 entregou a fundação frontend e a autenticação somente interface. ENG-004 consolida o Design System. ENG-005 entrega a casca navegável da pré-visualização. ENG-006 entrega a fundação local de infraestrutura e o identity-service técnico. ENG-007 entrega a fundação do gateway e a fronteira técnica do BFF. ENG-008 entrega a primeira autenticação OIDC local. ENG-009 entrega o perfil de negócio persistido. |
-| 2 | Identity & Workspace | O realm `brasea`, o cliente confidencial e a sessão do BFF existem no ambiente local. O identity-service valida o access token da audiência `brasea-identity` e persiste o perfil da pessoa autenticada. Não há organização, unidade nem permissão. A Visão geral em `/preview/workspace` continua com dados de exemplo, separada da sessão. `/app/workspace` e `/app/account` informam que o contexto empresarial ainda não existe. |
+| 2 | Identity & Workspace | O realm `brasea`, o cliente confidencial e a sessão do BFF existem no ambiente local. O identity-service valida o access token da audiência `brasea-identity`, persiste o perfil e, na ENG-010, passa a persistir organização, unidade e o vínculo OWNER com RLS. O RBAC completo não existe. A Visão geral em `/preview/workspace` continua com dados de exemplo, separada da sessão. |
 | 3 | Management & Operational Core | Não iniciada. As rotas de gestão da pré-visualização não implementam produtos, estoque, receitas ou pedidos. |
 | 4 | Connected Operations | Não iniciada. Sem reserva atômica, Outbox ou coordenação de preparo. |
 | 5 | Analytics | Não iniciada. Os gráficos da Visão geral são estáticos. |
@@ -18,9 +18,10 @@ Atualizado em 30/11/2026, na missão BRASEA-ENG-009. A concepção homologada n�
 
 ## Próximas missões
 
-A ENG-009 está concluída localmente: perfil de negócio, provisionamento idempotente e Minha conta. Não há organização. A mensagem de recuperação da ENG-008 chegou ao Mailpit local; a senha não foi trocada. A próxima não foi iniciada.
+A ENG-009 está concluída localmente. A ENG-010 está implementada e ainda não encerrada: falta a verificação integral, o E2E com duas identidades e o Creative QA. A mensagem de recuperação da ENG-008 chegou ao Mailpit local; a senha não foi trocada.
 
-- ENG-010 — Organizations & Business Units.
+- ENG-010 — Organizations & Business Units, em verificação.
+- ENG-011 — RBAC & Tenant Context, não iniciada.
 
 ## Registro anterior
 
