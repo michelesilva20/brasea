@@ -177,7 +177,9 @@ describe('sessão', () => {
       }),
     })
     renderAt('/app/workspace')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sessão iniciada.' })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Olá, Usuário de desenvolvimento.' }),
+    ).toBeVisible()
     expect(screen.getByText('Usuário de desenvolvimento')).toBeInTheDocument()
     expect(screen.getByText(/contexto empresarial ainda não está disponível/)).toBeInTheDocument()
     expect(screen.queryByText(/Forno 27/)).not.toBeInTheDocument()

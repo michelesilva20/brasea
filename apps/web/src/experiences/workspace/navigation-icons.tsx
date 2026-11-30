@@ -3,6 +3,7 @@ import {
   Building2,
   ChefHat,
   FileText,
+  Landmark,
   LayoutGrid,
   MonitorSmartphone,
   Package,
@@ -10,6 +11,7 @@ import {
   Settings,
   Store,
   TrendingUp,
+  UserRound,
   Users,
   UtensilsCrossed,
   Wallet,
@@ -42,6 +44,10 @@ const experienceIcons: Record<string, ReactNode> = {
   pos: <MonitorSmartphone {...ICON} />,
   kitchen: <ChefHat {...ICON} />,
   bloom: <BloomMark size={20} />,
+  account: <UserRound size={20} strokeWidth={1.75} />,
+  organization: <Landmark size={20} strokeWidth={1.75} />,
+  units: <Store size={20} strokeWidth={1.75} />,
+  team: <Users size={20} strokeWidth={1.75} />,
 }
 
 export function experienceIcon(id: string) {

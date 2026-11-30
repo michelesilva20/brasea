@@ -1,24 +1,53 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Modal, SearchInput, cn } from '@brasea/ui'
-import { filterNavigation, type NavDestination } from '../../../shared/navigation/registry.ts'
-import { navigationIcon } from '../navigation-icons.tsx'
+import { filterNavigation } from '../../../shared/navigation/registry.ts'
+import type { CommandEntry } from '../catalog.ts'
+import { experienceIcon, navigationIcon } from '../navigation-icons.tsx'
 
 const groups = [
   { id: 'navegacao', label: 'Navegação' },
   { id: 'sistema', label: 'Sistema' },
 ] as const
 
+function previewEntries(query: string): CommandEntry[] {
+  return filterNavigation(query).map((item) => ({
+    id: item.id,
+    label: item.label,
+    description: item.description,
+    path: item.path,
+    group: item.group,
+    status: item.availability === 'available' ? 'Disponível' : 'Indisponível',
+    executable: true,
+  }))
+}
+
+function filterEntries(entries: CommandEntry[], query: string) {
+  const term = query.trim().toLocaleLowerCase('pt-BR')
+  if (!term) return entries
+  return entries.filter((item) =>
+    `${item.label} ${item.description}`.toLocaleLowerCase('pt-BR').includes(term),
+  )
+}
+
 /**
- * Busca local dos destinos da pré-visualização.
- * Não consulta produtos, pedidos, clientes ou estoque.
+ * Busca local. Sem `entries`, lista a pré-visualização.
+ * Com `entries`, lista só o catálogo autorizado da sessão.
  */
-export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CommandPalette({
+  open,
+  onClose,
+  entries,
+}: {
+  open: boolean
+  onClose: () => void
+  entries?: CommandEntry[]
+}) {
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const results = filterNavigation(query)
+  const results = entries ? filterEntries(entries, query) : previewEntries(query)
   const selected = results.length === 0 ? 0 : Math.min(active, results.length - 1)
   const current = results[selected]
 
@@ -28,7 +57,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     onClose()
   }
 
-  const choose = (item: NavDestination) => {
+  const choose = (item: CommandEntry) => {
+    if (!item.executable || !item.path) return
     navigate(item.path)
     close()
   }
@@ -38,7 +68,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       open={open}
       onClose={close}
       title="Buscar na BRASEA"
-      description="Destinos desta pré-visualização."
+      description={
+        entries ? 'Destinos autorizados nesta sessão.' : 'Destinos desta pré-visualização.'
+      }
       size="md"
       initialFocusRef={inputRef}
       footer={
@@ -110,19 +142,23 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                           id={`command-option-${item.id}`}
                           role="option"
                           aria-selected={isSelected}
+                          aria-disabled={item.executable ? undefined : true}
                           tabIndex={-1}
                           className={cn(
-                            'flex w-full cursor-pointer items-center gap-3 rounded-cards px-3 py-2 text-left text-sm',
+                            'flex w-full items-center gap-3 rounded-cards px-3 py-2 text-left text-sm',
+                            item.executable ? 'cursor-pointer' : 'cursor-default',
                             isSelected ? 'bg-primary/10 text-primary' : 'text-fg',
                           )}
                           onMouseEnter={() => setActive(index)}
                           onClick={() => choose(item)}
                         >
-                          <span aria-hidden="true">{navigationIcon(item.id)}</span>
+                          <span aria-hidden="true">
+                            {entries ? experienceIcon(item.id) : navigationIcon(item.id)}
+                          </span>
                           <span className="min-w-0 flex-1">
                             <span className="block font-medium">{item.label}</span>
                             <span className="block truncate text-xs text-fg-muted">
-                              {item.availability === 'available' ? 'Disponível' : 'Indisponível'}
+                              {item.status}
                             </span>
                           </span>
                         </button>

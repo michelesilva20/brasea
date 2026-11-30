@@ -101,7 +101,7 @@ describe('onboarding empresarial', () => {
     expect(await screen.findByRole('alert')).toBeVisible()
     created = true
     await user.click(screen.getByRole('button', { name: 'Confirmar' }))
-    expect(await screen.findByRole('heading', { name: 'Sessão iniciada.' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Olá, Ana Costa.' })).toBeVisible()
     expect(keys[0]).toBe(keys[1])
     expect(screen.getAllByText(/Casa Ana/).length).toBeGreaterThan(0)
     expect(screen.queryByText(/Forno 27/)).not.toBeInTheDocument()
