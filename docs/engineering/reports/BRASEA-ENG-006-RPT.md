@@ -21,7 +21,7 @@ Commits desta missão, do mais antigo ao mais novo:
 | `1c6c527` | `chore(scripts): automatizar a infraestrutura local e o identity-service` |
 | `4977577` | `ci(backend): adicionar verificacao do identity-service` |
 
-O commit de documentação deste relatório é o último da branch e deve ser lido em `git log`.
+Commit de documentação: `845f07c`. O commit seguinte apenas registra este hash no relatório.
 
 ## Ambiente
 
