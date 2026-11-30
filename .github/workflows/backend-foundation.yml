@@ -8,8 +8,12 @@ permissions:
   contents: read
 
 jobs:
-  identity-service:
+  services:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [identity-service, gateway]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,6 +21,6 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - name: Verificar identity-service
-        working-directory: services/identity-service
+      - name: Verificar serviço
+        working-directory: services/${{ matrix.service }}
         run: ./mvnw -B verify
