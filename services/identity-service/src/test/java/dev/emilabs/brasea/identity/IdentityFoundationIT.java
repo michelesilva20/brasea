@@ -103,6 +103,8 @@ class IdentityFoundationIT {
       assertThat(history.getString("version")).isEqualTo("1");
       assertThat(history.next()).isTrue();
       assertThat(history.getString("version")).isEqualTo("2");
+      assertThat(history.next()).isTrue();
+      assertThat(history.getString("version")).isEqualTo("3");
       assertThat(history.next()).isFalse();
     }
     assertThat(flyway.migrate().migrationsExecuted).isZero();

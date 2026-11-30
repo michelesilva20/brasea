@@ -30,6 +30,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         ? incoming
         : UUID.randomUUID().toString();
     MDC.put("correlationId", correlationId);
+    request.setAttribute(HEADER, correlationId);
     response.setHeader(HEADER, correlationId);
     try {
       filterChain.doFilter(request, response);

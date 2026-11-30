@@ -1,10 +1,10 @@
 package dev.emilabs.brasea.identity.infrastructure.security;
 
-final class ProblemJson {
+public final class ProblemJson {
 
   private ProblemJson() {}
 
-  static String of(String title, int status, String detail, String instance, String correlationId, String code) {
+  public static String of(String title, int status, String detail, String instance, String correlationId, String code) {
     return "{"
         + "\"type\":\"about:blank\","
         + "\"title\":\"" + escape(title) + "\","

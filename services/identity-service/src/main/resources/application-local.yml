@@ -1,4 +1,8 @@
 # Perfil de desenvolvimento local. A senha vem do ambiente e não tem valor padrão.
+# O provisionamento inicial só vale neste perfil. Não autoriza organização nem produção.
+brasea:
+  identity:
+    provisioning-enabled: true
 spring:
   datasource:
     url: ${BRASEA_IDENTITY_JDBC_URL:jdbc:postgresql://127.0.0.1:5438/brasea_identity}

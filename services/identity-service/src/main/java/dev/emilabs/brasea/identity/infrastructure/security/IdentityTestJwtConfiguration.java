@@ -39,11 +39,28 @@ public class IdentityTestJwtConfiguration {
     return sign(KEY, subject, issuer, audience, expires, notBefore);
   }
 
+  public static String profileToken(String subject, String name, String email, boolean emailVerified) {
+    return sign(KEY, subject, ISSUER, java.util.List.of(AUDIENCE), Instant.now().plusSeconds(300), Instant.now(), name, email, emailVerified);
+  }
+
   public static String tokenSignedByAnotherKey(String subject) {
     return sign(OTHER, subject, ISSUER, List.of(AUDIENCE), Instant.now().plusSeconds(300), Instant.now());
   }
 
   private static String sign(RSAKey key, String subject, String issuer, List<String> audience, Instant expires, Instant notBefore) {
+    return sign(key, subject, issuer, audience, expires, notBefore, null, null, false);
+  }
+
+  private static String sign(
+      RSAKey key,
+      String subject,
+      String issuer,
+      List<String> audience,
+      Instant expires,
+      Instant notBefore,
+      String name,
+      String email,
+      boolean emailVerified) {
     try {
       JWTClaimsSet.Builder claims = new JWTClaimsSet.Builder()
           .issuer(issuer)
@@ -51,6 +68,13 @@ public class IdentityTestJwtConfiguration {
           .audience(audience)
           .issueTime(Date.from(Instant.now().minusSeconds(5)))
           .expirationTime(Date.from(expires));
+      if (name != null) {
+        claims.claim("name", name);
+      }
+      if (email != null) {
+        claims.claim("email", email);
+        claims.claim("email_verified", emailVerified);
+      }
       if (notBefore != null) {
         claims.notBeforeTime(Date.from(notBefore));
       }
