@@ -26,6 +26,16 @@ export function preloadAccessExperience() {
   ])
 }
 
+const AuthenticatedFrame = lazy(() =>
+  import('../../experiences/account/AuthenticatedFrame.tsx').then((module) => ({
+    default: module.AuthenticatedFrame,
+  })),
+)
+const AccountPage = lazy(() =>
+  import('../../experiences/account/AccountPage.tsx').then((module) => ({
+    default: module.AccountPage,
+  })),
+)
 const AuthenticatedHomePage = lazy(() =>
   import('../../experiences/authentication/pages/AuthenticatedHomePage.tsx').then((module) => ({
     default: module.AuthenticatedHomePage,
@@ -83,8 +93,14 @@ export const routes: RouteObject[] = [
       </Suspense>
     ),
     children: [
-      { index: true, element: <Navigate to="/app/workspace" replace /> },
-      { path: 'workspace', element: <AuthenticatedHomePage /> },
+      {
+        element: <AuthenticatedFrame />,
+        children: [
+          { index: true, element: <Navigate to="/app/workspace" replace /> },
+          { path: 'workspace', element: <AuthenticatedHomePage /> },
+          { path: 'account', element: <AccountPage /> },
+        ],
+      },
     ],
   },
   {

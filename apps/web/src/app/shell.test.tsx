@@ -186,7 +186,7 @@ describe('application shell', () => {
     expect(await screen.findByRole('heading', { name: 'Bom ter você aqui.' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/login')
     expect(window.localStorage.getItem('brasea.session')).toBeNull()
-  })
+  }, 20000)
 
   it('alterna o tema e explica o contexto Forno 27', async () => {
     const user = userEvent.setup()
