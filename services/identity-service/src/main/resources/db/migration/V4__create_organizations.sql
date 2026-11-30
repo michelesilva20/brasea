@@ -5,6 +5,7 @@ create table identity.organizations (
   status varchar(16) not null,
   country_code char(2) not null,
   default_currency char(3) not null,
+  created_by_profile_id uuid not null references identity.user_profiles (id),
   created_at timestamptz not null,
   updated_at timestamptz not null,
   version bigint not null,
@@ -88,7 +89,10 @@ revoke all on table identity.business_units from public;
 revoke all on table identity.organization_audit from public;
 revoke all on table identity.idempotency_records from public;
 
-grant select, insert, update on table identity.organizations to identity_app;
+grant select, insert on table identity.organizations to identity_app;
+grant update (
+  display_name, business_type, status, country_code, default_currency, updated_at, version
+) on table identity.organizations to identity_app;
 grant select, insert on table identity.memberships to identity_app;
 grant select, insert, update on table identity.business_units to identity_app;
 grant select, insert on table identity.organization_audit to identity_app;
@@ -114,12 +118,16 @@ create policy organizations_select on identity.organizations
         and member.user_profile_id = nullif(current_setting('brasea.profile_id', true), '')::uuid
         and member.status = 'ACTIVE'
     )
+    or (
+      current_setting('brasea.bootstrap', true) = 'organization'
+      and created_by_profile_id = nullif(current_setting('brasea.profile_id', true), '')::uuid
+    )
   );
 
 create policy organizations_insert on identity.organizations
   for insert to identity_app
   with check (
-    nullif(current_setting('brasea.profile_id', true), '') is not null
+    created_by_profile_id = nullif(current_setting('brasea.profile_id', true), '')::uuid
     and current_setting('brasea.bootstrap', true) = 'organization'
   );
 
@@ -155,6 +163,11 @@ create policy memberships_insert on identity.memberships
     and role = 'OWNER'
     and status = 'ACTIVE'
     and current_setting('brasea.bootstrap', true) = 'organization'
+    and exists (
+      select 1 from identity.organizations organization
+      where organization.id = memberships.organization_id
+        and organization.created_by_profile_id = user_profile_id
+    )
   );
 
 create policy business_units_select on identity.business_units

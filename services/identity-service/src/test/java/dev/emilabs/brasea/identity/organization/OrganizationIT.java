@@ -255,6 +255,60 @@ class OrganizationIT {
         "PROFILE_SUSPENDED");
   }
 
+  @Test
+  void bootstrapCannotReachAnotherTenantAndDiesWithTheTransaction() throws Exception {
+    var client = client();
+    String eden = IdentityTestJwtConfiguration.profileToken("eden", "Eden Luz", null, true);
+    String fabio = IdentityTestJwtConfiguration.profileToken("fabio", "Fabio Luz", null, true);
+    provision(client, eden);
+    provision(client, fabio);
+    var created = client.post().uri("/api/v1/identity/organizations").header("Authorization", "Bearer " + eden)
+        .header("Content-Type", "application/json").header("Idempotency-Key", "onboarding-eden-00001")
+        .body(payload("Casa Eden", "America/Sao_Paulo")).retrieve().toEntity(String.class);
+    String edenOrg = idOf(created.getBody(), "organization");
+    String fabioProfile = countText("select id::text from identity.user_profiles where external_subject = 'fabio'");
+    var tx = new TransactionTemplate(transactions);
+
+    Integer visible = tx.execute(status -> withBootstrap(fabioProfile, () ->
+        jdbc.queryForObject("select count(*) from identity.organizations where id = cast(? as uuid)", Integer.class, edenOrg)));
+    Integer renamed = tx.execute(status -> withBootstrap(fabioProfile, () ->
+        jdbc.update("update identity.organizations set display_name = 'Casa Invadida' where id = cast(? as uuid)", edenOrg)));
+    Integer audits = tx.execute(status -> withBootstrap(fabioProfile, () ->
+        jdbc.queryForObject("select count(*) from identity.organization_audit where organization_id = cast(? as uuid)", Integer.class, edenOrg)));
+    Integer receipts = tx.execute(status -> withBootstrap(fabioProfile, () ->
+        jdbc.queryForObject("select count(*) from identity.idempotency_records where idempotency_key = 'onboarding-eden-00001'", Integer.class)));
+    assertThat(visible).isZero();
+    assertThat(renamed).isZero();
+    assertThat(audits).isZero();
+    assertThat(receipts).isZero();
+    assertThatThrownBy(() -> tx.execute(status -> withBootstrap(fabioProfile, () -> jdbc.update(
+        "insert into identity.memberships (id, organization_id, user_profile_id, role, status, created_at, updated_at) values (cast(? as uuid), cast(? as uuid), cast(? as uuid), 'OWNER', 'ACTIVE', now(), now())",
+        UUID.randomUUID().toString(), edenOrg, fabioProfile))))
+        .isInstanceOf(DataAccessException.class);
+    assertThatThrownBy(() -> tx.execute(status -> withBootstrap(fabioProfile, () -> jdbc.update(
+        "insert into identity.business_units (id, organization_id, display_name, city, time_zone, status, created_at, updated_at, version) values (cast(? as uuid), cast(? as uuid), 'Unidade Invasora', 'Campinas', 'America/Sao_Paulo', 'ACTIVE', now(), now(), 0)",
+        UUID.randomUUID().toString(), edenOrg))))
+        .isInstanceOf(DataAccessException.class);
+
+    tx.execute(status -> withBootstrap(fabioProfile, () -> {
+      jdbc.update(
+          "insert into identity.organizations (id, display_name, business_type, status, country_code, default_currency, created_by_profile_id, created_at, updated_at, version) values (cast(? as uuid), 'Casa Rollback', 'CAFE', 'ACTIVE', 'BR', 'BRL', cast(? as uuid), now(), now(), 0)",
+          UUID.randomUUID().toString(), fabioProfile);
+      status.setRollbackOnly();
+      return null;
+    }));
+    assertThat(count("select count(*) from identity.organizations where display_name = 'Casa Rollback'")).isZero();
+    Integer reused = tx.execute(status -> jdbc.queryForObject("select count(*) from identity.organizations", Integer.class));
+    assertThat(reused).isZero();
+    assertThat(count("select count(*) from identity.organizations where display_name = 'Casa Invadida'")).isZero();
+  }
+
+  private <T> T withBootstrap(String profileId, java.util.function.Supplier<T> work) {
+    jdbc.queryForObject("select set_config('brasea.profile_id', ?, true)", String.class, profileId);
+    jdbc.queryForObject("select set_config('brasea.bootstrap', ?, true)", String.class, "organization");
+    return work.get();
+  }
+
   private RestClient client() {
     return RestClient.builder().baseUrl("http://127.0.0.1:" + port).build();
   }

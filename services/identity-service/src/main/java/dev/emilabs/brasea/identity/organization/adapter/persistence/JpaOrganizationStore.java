@@ -85,7 +85,7 @@ class JpaOrganizationStore implements OrganizationStore {
     try {
       String body = newTransaction.execute(status -> {
         context.apply(profileId, true);
-        organizations.saveAndFlush(toNewOrganization(organization));
+        organizations.saveAndFlush(toNewOrganization(organization, profileId));
         memberships.saveAndFlush(toNewMembership(membership));
         units.saveAndFlush(toNewUnit(unit));
         events.forEach(event -> audits.save(toAudit(event)));
@@ -222,7 +222,7 @@ class JpaOrganizationStore implements OrganizationStore {
     return false;
   }
 
-  private static OrganizationEntity toNewOrganization(Organization organization) {
+  private static OrganizationEntity toNewOrganization(Organization organization, UUID createdByProfileId) {
     return OrganizationEntity.create(
         organization.id(),
         organization.displayName().value(),
@@ -230,6 +230,7 @@ class JpaOrganizationStore implements OrganizationStore {
         organization.status().name(),
         organization.countryCode().value(),
         organization.defaultCurrency().value(),
+        createdByProfileId,
         organization.createdAt(),
         organization.updatedAt());
   }

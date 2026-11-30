@@ -27,6 +27,9 @@ class OrganizationEntity {
   @Column(name = "country_code", nullable = false, length = 2)
   private String countryCode;
 
+  @Column(name = "created_by_profile_id", nullable = false, updatable = false)
+  private UUID createdByProfileId;
+
   @Column(name = "default_currency", nullable = false, length = 3)
   private String defaultCurrency;
 
@@ -93,6 +96,7 @@ class OrganizationEntity {
       String status,
       String countryCode,
       String defaultCurrency,
+      UUID createdByProfileId,
       Instant createdAt,
       Instant updatedAt) {
     OrganizationEntity entity = new OrganizationEntity();
@@ -102,6 +106,7 @@ class OrganizationEntity {
     entity.status = status;
     entity.countryCode = countryCode;
     entity.defaultCurrency = defaultCurrency;
+    entity.createdByProfileId = createdByProfileId;
     entity.createdAt = createdAt;
     entity.updatedAt = updatedAt;
     entity.version = 0;
