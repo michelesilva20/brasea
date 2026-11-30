@@ -6,3 +6,4 @@
 *.zip binary
 *.docx binary
 services/identity-service/mvnw text eol=lf
+services/gateway/mvnw text eol=lf

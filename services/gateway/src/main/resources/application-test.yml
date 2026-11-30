@@ -1,0 +1,11 @@
+brasea:
+  gateway:
+    identity-base-url: http://127.0.0.1:9
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 2s

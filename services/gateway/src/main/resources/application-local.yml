@@ -1,0 +1,4 @@
+# Perfil local. O destino do identity-service permanece no loopback.
+brasea:
+  gateway:
+    identity-base-url: http://127.0.0.1:8081
