@@ -1,6 +1,6 @@
 # Gateway
 
-Entrada HTTP da BRASEA. O processo é reativo (Spring Cloud Gateway Server WebFlux) e não executa regra de negócio, não acessa banco e não autentica usuários.
+Entrada HTTP da BRASEA. O processo é reativo (Spring Cloud Gateway Server WebFlux), não executa regra de negócio e não acessa banco. No perfil local ele é o cliente confidencial OIDC do Keycloak.
 
 ## Versões
 
@@ -32,7 +32,11 @@ Públicos, apenas GET:
 
 A liveness não depende do identity-service. O Actuator expõe somente `health`.
 
-A única rota encaminhada é `GET /api/v1/identity/foundation`, reescrita para `/actuator/health` do identity-service. Ela exige autenticação. Até a ENG-008 não há login, então uma chamada anônima recebe 401. Não há proxy para operations, production, analytics, bloom nem para o Actuator completo do identity-service.
+`GET /api/v1/auth/session` é público e informa se há sessão, sem token. `POST /api/v1/auth/logout` exige CSRF e encerra a sessão local, propagando o logout ao Keycloak quando o cliente OIDC está ativo. O navegador inicia o fluxo em `GET /oauth2/authorization/keycloak`. O callback fixo é `http://localhost:5173/login/oauth2/code/keycloak`.
+
+`GET /api/v1/identity/foundation` continua sendo a sonda do health e exige sessão. `GET /api/v1/identity/whoami`, apenas com OIDC ligado, encaminha o access token da sessão. Cabeçalhos de identidade vindos do navegador são removidos antes. Não há proxy para operations, production, analytics, bloom nem para o Actuator completo do identity-service.
+
+A sessão local é em memória, com cookie `BRASEA_SESSION` HttpOnly e SameSite Lax. `Secure` fica desligado só no HTTP local. Isso não é sessão distribuída de produção.
 
 ## Segurança transitória
 

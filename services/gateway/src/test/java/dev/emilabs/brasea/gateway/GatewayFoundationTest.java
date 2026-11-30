@@ -140,6 +140,44 @@ class GatewayFoundationTest {
   }
 
   @Test
+  void anonymousSessionDoesNotInventAnIdentity() {
+    client.get().uri("/api/v1/auth/session")
+        .exchange()
+        .expectStatus().isOk()
+        .expectHeader().valueMatches(HttpHeaders.CACHE_CONTROL, ".*no-store.*")
+        .expectBody()
+        .jsonPath("$.authenticated").isEqualTo(false)
+        .jsonPath("$.subject").doesNotExist()
+        .jsonPath("$.access_token").doesNotExist()
+        .jsonPath("$.id_token").doesNotExist();
+  }
+
+  @Test
+  void authenticatedSessionExposesOnlyThePrincipal() {
+    client.mutateWith(mockUser("subject-dev")).get().uri("/api/v1/auth/session")
+        .exchange()
+        .expectStatus().isOk()
+        .expectBody()
+        .jsonPath("$.authenticated").isEqualTo(true)
+        .jsonPath("$.subject").isEqualTo("subject-dev")
+        .jsonPath("$.access_token").doesNotExist();
+  }
+
+  @Test
+  void mutableRequestsWithoutCsrfAreRejected() {
+    client.post().uri("/api/v1/auth/logout")
+        .exchange()
+        .expectStatus().isForbidden()
+        .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+        .expectBody().jsonPath("$.code").isEqualTo("FORBIDDEN");
+    client.post().uri("/api/v1/auth/logout")
+        .cookie("XSRF-TOKEN", "token-a")
+        .header("X-XSRF-TOKEN", "token-b")
+        .exchange()
+        .expectStatus().isForbidden();
+  }
+
+  @Test
   void methodOutsideTheRouteIsRejectedForAnAuthenticatedCaller() {
     client.mutateWith(mockUser("probe")).post().uri("/api/v1/identity/foundation")
         .exchange()

@@ -7,7 +7,7 @@ import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties(prefix = "brasea.gateway")
-public record GatewayProperties(@NotNull URI identityBaseUrl) {
+public record GatewayProperties(@NotNull URI identityBaseUrl, boolean oidcEnabled, String publicBaseUrl) {
 
   public GatewayProperties {
     if (identityBaseUrl == null || identityBaseUrl.getHost() == null) {
@@ -19,6 +19,9 @@ public record GatewayProperties(@NotNull URI identityBaseUrl) {
     String host = identityBaseUrl.getHost();
     if (!"127.0.0.1".equals(host) && !"localhost".equals(host)) {
       throw new IllegalArgumentException("O destino do identity-service precisa permanecer no loopback.");
+    }
+    if (publicBaseUrl == null || publicBaseUrl.isBlank()) {
+      publicBaseUrl = "http://localhost:5173";
     }
   }
 }
