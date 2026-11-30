@@ -17,6 +17,8 @@ class InvalidDatasourceConfigurationTest {
         "--spring.datasource.url=jdbc:postgresql://127.0.0.1:1/brasea_identity",
         "--spring.datasource.username=invalid",
         "--spring.datasource.password=invalid",
+        "--spring.flyway.user=invalid",
+        "--spring.flyway.password=invalid",
         "--spring.datasource.hikari.connection-timeout=1000",
         "--spring.datasource.hikari.initialization-fail-timeout=1000",
         "--spring.flyway.connect-retries=0"));

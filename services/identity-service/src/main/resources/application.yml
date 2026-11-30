@@ -4,13 +4,15 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
   datasource:
-    username: ${BRASEA_IDENTITY_DB_USERNAME:identity_migrator}
-    password: ${BRASEA_IDENTITY_DB_PASSWORD:}
+    username: ${BRASEA_IDENTITY_APP_USERNAME:identity_app}
+    password: ${BRASEA_IDENTITY_APP_PASSWORD:}
     hikari:
       connection-timeout: 3000
       initialization-fail-timeout: 3000
       maximum-pool-size: 5
   flyway:
+    user: ${BRASEA_IDENTITY_MIGRATOR_USERNAME:identity_migrator}
+    password: ${BRASEA_IDENTITY_MIGRATOR_PASSWORD:}
     enabled: true
     schemas: identity
     default-schema: identity
