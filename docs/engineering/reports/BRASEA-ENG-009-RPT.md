@@ -21,7 +21,7 @@ Commits desta missão, do mais antigo ao mais novo:
 | `2358ae4` | `feat(gateway): encaminhar o perfil autenticado com TokenRelay` |
 | `97a5dc4` | `feat(web): apresentar Minha conta com o perfil persistido` |
 
-O commit de documentação registra este relatório. O commit seguinte apenas grava o hash desse commit.
+Commit de documentação: `7dccf19`. O commit seguinte apenas registra este hash no relatório.
 
 ## Modelo de domínio
 
