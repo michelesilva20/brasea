@@ -22,7 +22,7 @@ Commits desta missão, do mais antigo ao mais novo:
 | `2b09cec` | `feat(contracts): descrever sessao, logout e o sujeito autenticado` |
 | `d977959` | `feat(web): consultar a sessao e proteger a area autenticada` |
 
-O commit de documentação segue estes. O commit seguinte registra o hash desse relatório.
+Commit de documentação: `7943eff`. O commit seguinte apenas registra este hash no relatório.
 
 ## Origem canônica
 
