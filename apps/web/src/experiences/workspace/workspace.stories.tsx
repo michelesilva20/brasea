@@ -54,7 +54,7 @@ export const Hero: Story = {
       name="Usuário da plataforma"
       organization="Casa Aurora Editada"
       unit="Unidade Aurora Centro"
-      role="proprietário"
+      membership="proprietário"
     />
   ),
 }

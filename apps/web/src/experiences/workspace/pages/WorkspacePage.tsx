@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { ErrorState, MotionReveal, PageContainer, SectionHeader, Text } from '@brasea/ui'
 import { Link, useOutletContext } from 'react-router'
 import { useProfile } from '../../account/ProfileProvider.tsx'
 import type { SessionSnapshot } from '../../authentication/session.ts'
 import { useBusiness } from '../../organization/BusinessProvider.tsx'
 import type { BusinessRole } from '../../organization/business.ts'
-import { readContinuation, visibleExperiences, type ResolvedExperience } from '../catalog.ts'
+import { peekContinuation, visibleExperiences } from '../catalog.ts'
 import { ExperienceCard } from '../components/ExperienceCard.tsx'
 import { QuickAction } from '../components/QuickAction.tsx'
 import { WorkspaceEmptyState } from '../components/WorkspaceEmptyState.tsx'
@@ -26,7 +26,16 @@ export function WorkspacePage() {
   const { snapshot, reload } = useProfile()
   const business = useBusiness()
   const resolved = useWorkspaceCatalog()
-  const [continuation, setContinuation] = useState<ResolvedExperience | null>(null)
+  const organizationsReady = business.organizations.status === 'ready'
+  const accessPending =
+    organizationsReady &&
+    Boolean(business.organizationId) &&
+    (business.access.status === 'idle' || business.access.status === 'loading')
+  const continuationReady =
+    business.organizations.status !== 'idle' &&
+    business.organizations.status !== 'loading' &&
+    !accessPending
+  const continuation = continuationReady ? peekContinuation(resolved) : null
   const visible = visibleExperiences(resolved)
   const launcher = visible.filter((item) => item.group === 'launcher')
   const space = visible.filter((item) => item.group === 'space')
@@ -60,18 +69,12 @@ export function WorkspacePage() {
     Boolean(organization) && business.units.status === 'ready' && business.units.items.length === 0
 
   useEffect(() => {
-    const organizations = business.organizations.status
-    const access = business.access.status
-    if (organizations === 'idle' || organizations === 'loading') return
-    if (
-      organizations === 'ready' &&
-      business.organizationId &&
-      (access === 'idle' || access === 'loading')
-    ) {
-      return
-    }
-    setContinuation(readContinuation(resolved))
-  }, [resolved, business.organizations.status, business.access.status, business.organizationId])
+    if (!continuationReady) return
+    const id = window.localStorage.getItem('brasea.workspace.destination')
+    if (!id) return
+    const allowed = resolved.some((item) => item.id === id && item.availability === 'AVAILABLE')
+    if (!allowed) window.localStorage.removeItem('brasea.workspace.destination')
+  }, [continuationReady, resolved])
 
   return (
     <main className="ws-canvas px-4 py-6 sm:px-8">
@@ -81,7 +84,7 @@ export function WorkspacePage() {
             name={name}
             organization={organization?.displayName}
             unit={unit?.displayName}
-            role={role}
+            membership={role}
           />
         </MotionReveal>
 

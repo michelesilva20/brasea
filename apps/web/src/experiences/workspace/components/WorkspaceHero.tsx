@@ -5,12 +5,12 @@ export function WorkspaceHero({
   name,
   organization,
   unit,
-  role,
+  membership,
 }: {
   name: string
   organization?: string
   unit?: string
-  role?: string
+  membership?: string
 }) {
   return (
     <section
@@ -31,8 +31,8 @@ export function WorkspaceHero({
         <Text className="mt-2 max-w-2xl">
           {organization}
           {unit ? ` · ${unit}` : ''}.
-          {role ? ` Vínculo de ${role}.` : ' O vínculo ainda está sendo confirmado.'} Este é o ponto
-          de entrada da operação.
+          {membership ? ` Vínculo de ${membership}.` : ' O vínculo ainda está sendo confirmado.'}{' '}
+          Este é o ponto de entrada da operação.
         </Text>
       ) : (
         <Text className="mt-2 max-w-2xl">

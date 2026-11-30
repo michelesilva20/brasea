@@ -186,13 +186,16 @@ export function rememberDestination(id: string) {
   window.localStorage.setItem(LAST_DESTINATION_KEY, id)
 }
 
-export function readContinuation(resolved: ResolvedExperience[]) {
+export function peekContinuation(resolved: ResolvedExperience[]) {
   const id = window.localStorage.getItem(LAST_DESTINATION_KEY)
   if (!id) return null
-  const match = resolved.find((item) => item.id === id && item.availability === 'AVAILABLE')
-  if (!match) {
+  return resolved.find((item) => item.id === id && item.availability === 'AVAILABLE') ?? null
+}
+
+export function readContinuation(resolved: ResolvedExperience[]) {
+  const match = peekContinuation(resolved)
+  if (!match && window.localStorage.getItem(LAST_DESTINATION_KEY)) {
     window.localStorage.removeItem(LAST_DESTINATION_KEY)
-    return null
   }
   return match
 }
