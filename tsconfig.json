@@ -28,5 +28,5 @@
     "vitest.setup.ts",
     "playwright.config.ts"
   ],
-  "exclude": ["node_modules", "**/dist", "**/storybook-static"]
+  "exclude": ["node_modules", "**/dist", "**/storybook-static", "apps/web/src/**/*.stories.tsx"]
 }

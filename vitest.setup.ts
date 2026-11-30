@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach } from 'vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
+
+// A primeira importação dinâmica de uma rota pode passar de 1 s.
+configure({ asyncUtilTimeout: 4000 })
 
 afterEach(() => {
   cleanup()
