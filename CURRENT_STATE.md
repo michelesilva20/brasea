@@ -1,19 +1,20 @@
 # Estado atual — BRASEA
 
-Atualizado em 29/11/2026. Missão em curso: BRASEA-ENG-004 (Platform Design System & Engineering Governance). Relatório: `docs/engineering/reports/BRASEA-ENG-004-RPT.md`. Relatórios anteriores: `docs/engineering/reports/BRASEA-ENG-002-R01-RPT.md` e `docs/engineering/reports/BRASEA-ENG-002-RPT.md`.
+Atualizado em 29/11/2026. Missão concluída localmente: BRASEA-ENG-005 (Global Navigation & Application Shell). Relatório: `docs/engineering/reports/BRASEA-ENG-005-RPT.md`. Relatórios anteriores: `docs/engineering/reports/BRASEA-ENG-004-RPT.md`, `docs/engineering/reports/BRASEA-ENG-002-R01-RPT.md` e `docs/engineering/reports/BRASEA-ENG-002-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-004-platform-design-system`, criada a partir de `feat/platform-layout` no commit `608b2db` (acesso alinhado à plataforma). Sem push/merge.
+- Branch atual: `feat/eng-005-application-shell`, criada a partir de `feat/eng-004-platform-design-system` no commit `f3fe1d7`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
 - Frontend implementado (somente interface): `apps/web` (`/login`, `/forgot-password`, 404) e `packages/{ui,design-tokens,brand-assets}`.
 - Não implementado: autenticação real, Keycloak, backend ou API (nem fictícia), sessão, rotas protegidas, landing, módulos de negócio, serviços Java.
-- Layout da plataforma (29/11/2026, instrução explícita da proprietária, a partir dos mockups em `Downloads\mockups`): casca visual (menu lateral, barra superior) e tela "Visão geral" em `apps/web/src/experiences/workspace`, acessível apenas em `/preview/workspace`. **Somente interface, com dados de exemplo estáticos** (`data.ts`); sem ligação com o login, sem sessão, sem API; itens de menu e botões sem destino aparecem como `aria-disabled`. A proprietária aprovou este front para uso. Verificado com `typecheck`, `lint`, `format:check`, `tokens:check` e inspeção visual (claro/escuro). Sem testes unitários, E2E nem axe para esta tela, por pedido da proprietária.
+- Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. Não há sessão, API, rota protegida nem autorização no frontend.
+- Preferência visual da sidebar em `localStorage['brasea.sidebar']` (`expanded` ou `collapsed`). Não guarda pessoa, sessão ou permissão. Avisos marcados como lidos existem só na memória da tela.
 - Execução em 29/11/2026, ao fim de ENG-004: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 129/129; `pnpm test:e2e` 64/64 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Uma primeira passagem do e2e teve 2 falhas (logo ainda não decodificado e foto que mudava de lugar entre login e recuperação); a altura do cartão de acesso foi fixada e a leitura do logo passou a esperar o carregamento. A repetição completa ficou em 64/64.
 - Design System (`packages/ui`): cartões, modal centralizado, confirmação, stepper, wizard, formulários adicionais, feedback, navegação, padrões de página, componentes de assinatura e primitives de movimento. A Visão geral passou a usar `MetricCard` e `SegmentedControl` com as mesmas classes visuais. Tipografia permanece Poppins. Sem Radix: o foco do modal foi implementado no próprio pacote.
 - Cobertura percentual: não medida.
@@ -21,10 +22,10 @@ Atualizado em 29/11/2026. Missão em curso: BRASEA-ENG-004 (Platform Design Syst
 ## Frontend
 
 - Stack (versões instaladas): React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, React Router 8.5.3, React Hook Form 7.92.0, Zod 4.6.7, Motion 14.14.0, Lucide 1.83.0, Fontsource Poppins variável (OFL-1.1; instrução da proprietária em 29/11/2026), Vitest 5.1.2, Playwright 1.65.1, Storybook 10.6.9, ESLint 10.16.0, TypeScript 6.0.3. Node 24.16.0, pnpm 9.15.4.
-- Tema claro/escuro/sistema; preferência em `localStorage['brasea.theme']` (nenhum outro dado persistido).
+- Tema claro/escuro/sistema; preferência em `localStorage['brasea.theme']`. A única outra chave de interface é `brasea.sidebar`.
 - O formulário valida e demonstra estados (processando, indisponível). **Não autentica, não envia credenciais, não envia e-mail.**
 - Tokens: JSON oficiais → `packages/design-tokens` (gerador). **Tokens DERIVADOS pendentes de homologação** (borda de controle, foco, hover/active, desabilitado, alturas de botão/campo, largura do formulário). Ver `docs/engineering/design-system-foundation.md`.
-- Bundle de produção: JS 562 kB (183 kB gzip), CSS 37 kB (9,5 kB gzip); o Vite avisa chunk > 500 kB (sem code-splitting ainda).
+- Bundle de produção após a ENG-005 (`pnpm build`, Vite 8.4.0): entrada `index` 368,38 kB (117,45 kB gzip). CSS 75,21 kB (12,82 kB gzip). Antes desta missão, no mesmo commit-base, o JS único era 599,78 kB (193,52 kB gzip) e o Vite avisava chunk acima de 500 kB. O aviso não aparece mais. O limite de aviso não foi elevado. Gráficos e páginas de acesso carregam em chunks separados.
 - Acesso alinhado à plataforma (29/11/2026, pedido da proprietária depois de aprovar o front): `/login`, `/forgot-password` e 404 usam o mesmo canvas e o mesmo cartão da Visão geral — marca e formulário à esquerda, fotografia com fade e pétalas à direita (no celular, a foto fica na base do cartão). A coluna do formulário continua em no máximo 480 px. Sem autenticação real.
 - Área funcional redesenhada (29/11/2026, pedido da proprietária): campos suaves com rótulo flutuante, raio 16 px, foco em halo (sem retângulo offset), tipografia Poppins em peso médio, botão em cápsula. Sem laços; `prefers-reduced-motion` desliga transições de deslocamento.
 - Fotografia: `assets/photography/authentication-gastronomic-editorial.webp` integrada. Autoria/licença do original PNG a confirmar (ver `assets/photography/README.md`).
@@ -49,6 +50,7 @@ Product Bible; PRD; registro integral das 63 decisões; detalhamento da fase AI 
 
 - Arquivos de fonte oficiais da marca ausentes (usada a variante OFL via npm).
 - WCAG 2.2 AA é meta, sem declaração de conformidade; falta teste manual com leitores de tela e outros navegadores (somente Chromium testado).
+- Axe da Visão geral, claro e escuro, ainda aponta contraste nos selos já aprovados do painel (aviso, sucesso, info e a meta de pedidos no tema escuro). A ENG-005 não reestilizou esses selos. Qualquer outra regra A/AA detectada nessa tela faz o teste falhar.
 - Regressão visual automatizada não implementada (capturas são evidência, não baseline).
 
 ## Ambiente
@@ -56,6 +58,10 @@ Product Bible; PRD; registro integral das 63 decisões; detalhamento da fase AI 
 - Git 2.55.0. Windows. Java Temurin 25.0.4.1 LTS. Node 24.16.0. npm 11.13.0. pnpm 9.15.4. Docker 29.5.3. Compose v5.1.4. gh 2.96.0.
 - Maven: ausente. Dependência futura de missões backend; não instalado.
 
+## Execução ENG-005
+
+`pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros. `pnpm test` 142/142. `pnpm test:e2e` 69/69 no Chromium, na repetição completa depois do ajuste de nome acessível. `pnpm build` e `pnpm build-storybook` concluídos. `scripts/verify-foundation.ps1`: REQUIRED PASS em 29/11/2026. URL local usada nas capturas: `http://localhost:5173/preview/workspace`.
+
 ## Próxima missão
 
-Revisão visual (Creative QA) pela proprietária e homologação dos tokens derivados; em seguida, Identity Integration (Keycloak/OIDC via BFF, depende de Maven).
+BRASEA-ENG-006 — Local Infrastructure & Backend Foundation. Não iniciada. Java 25, Maven Wrapper, validação das versões Spring, PostgreSQL, Kafka, Keycloak, Docker Compose de desenvolvimento, primeiros serviços executáveis e testes de infraestrutura. Tokens derivados e a licença da fotografia continuam pendentes e não bloqueiam essa missão de infraestrutura, mas a fotografia continua bloqueando publicação comercial.

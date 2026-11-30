@@ -2,7 +2,7 @@
 
 Food Service Operating System AI-native da EMILABS. Posicionamento: The Modern Table.
 
-Este repositório contém a fundação documental e a **experiência de autenticação (somente interface)** da missão BRASEA-ENG-002. Não há backend, serviço, autenticação real, sessão nem deploy.
+Este repositório contém a fundação documental, a experiência de autenticação (somente interface) e a pré-visualização navegável da plataforma. Não há backend, serviço, autenticação real, sessão nem deploy.
 
 ## Estado atual
 
@@ -10,7 +10,7 @@ Este repositório contém a fundação documental e a **experiência de autentic
 - Remote privado: [github.com/michelesilva20/brasea](https://github.com/michelesilva20/brasea).
 - Branch principal: `main`. Fundação em `chore/engineering-foundation`; frontend de autenticação em `feat/authentication-experience` (sem push nem merge nesta etapa).
 - Código de negócio: não iniciado. O exemplo Java do Starter permanece apenas no ZIP original.
-- Frontend implementado: `/login` e `/forgot-password` (ver `CURRENT_STATE.md`). O formulário valida campos, mas **não autentica**, não envia credenciais, não cria sessão e não envia e-mail.
+- Frontend implementado: `/login`, `/forgot-password` e a pré-visualização em `/preview/workspace` (ver `CURRENT_STATE.md`). O formulário valida campos, mas **não autentica**, não envia credenciais, não cria sessão e não envia e-mail. Os outros caminhos `/preview` apenas informam que o módulo não existe.
 
 ## Executar o frontend
 
