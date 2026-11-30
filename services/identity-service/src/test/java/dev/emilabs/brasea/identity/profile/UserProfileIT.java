@@ -171,6 +171,10 @@ class UserProfileIT {
     assertThatThrownBy(() -> jdbc.execute("create table identity.blocked(id integer)")).isInstanceOf(DataAccessException.class);
     assertThatThrownBy(() -> jdbc.execute("delete from identity.profile_audit")).isInstanceOf(DataAccessException.class);
     assertThatThrownBy(() -> jdbc.execute("delete from identity.flyway_schema_history")).isInstanceOf(DataAccessException.class);
+    assertThatThrownBy(() -> jdbc.update("update identity.user_profiles set external_subject = 'invadido'"))
+        .isInstanceOf(DataAccessException.class);
+    assertThatThrownBy(() -> jdbc.update("update identity.user_profiles set external_issuer = 'http://evil.invalid'"))
+        .isInstanceOf(DataAccessException.class);
   }
 
   @Test

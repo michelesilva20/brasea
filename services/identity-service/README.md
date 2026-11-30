@@ -1,6 +1,6 @@
 # identity-service
 
-Fundação técnica do primeiro serviço Spring Boot da BRASEA e dono do perfil de negócio. O Keycloak continua dono da autenticação e das credenciais. O processo valida Java 25, o Maven Wrapper, a configuração externa, o PostgreSQL, o Flyway e os health checks. Também valida access tokens JWT do realm `brasea` destinados à audiência `brasea-identity`. Não há organização, unidade, RBAC nem RLS.
+Fundação técnica do primeiro serviço Spring Boot da BRASEA e dono do perfil de negócio. O Keycloak continua dono da autenticação e das credenciais. O processo valida Java 25, o Maven Wrapper, a configuração externa, o PostgreSQL, o Flyway e os health checks. Também valida access tokens JWT do realm `brasea` destinados à audiência `brasea-identity`.
 
 Namespace `dev.emilabs.brasea.identity`. Decisão técnica reversível, registrada na ENG-006: não havia namespace Java definido nos documentos recuperados. Organização, unidade e autorização contextual estão nas seções finais.
 
@@ -26,7 +26,7 @@ O PostgreSQL de desenvolvimento escuta em `127.0.0.1:5438`. A 5432 já estava oc
 ..\..\scripts\run-identity.ps1
 ```
 
-O script entrega duas senhas ao processo, sem imprimi-las. O Flyway usa `identity_migrator`. O pool de runtime usa `identity_app`. A migration `V2__identity_runtime_grants` concede somente `USAGE` no schema `identity` à role de runtime. Essa role não é superusuária, não tem `BYPASSRLS` e não cria tabelas. RLS não está implementada.
+O script entrega duas senhas ao processo, sem imprimi-las. O Flyway usa `identity_migrator`. O pool de runtime usa `identity_app`. A migration `V2__identity_runtime_grants` concede somente `USAGE` no schema `identity` à role de runtime. Essa role não é superusuária, não tem `BYPASSRLS` e não cria tabelas. O RLS das tabelas empresariais está na seção Autorização contextual.
 
 Health, somente no loopback:
 
@@ -85,5 +85,7 @@ A auditoria, na mesma transação, registra `MEMBERSHIP_CREATED`, `MEMBERSHIP_RO
 ## Contexto no banco
 
 `set_config` não autentica. Os casos de uso gravam `brasea.profile_id` a partir do token e do perfil persistido. `brasea.member_read` e `brasea.member_admin` só são ligados depois que a matriz autoriza a leitura ou a gestão, e valem só na transação. `brasea.bootstrap=organization` continua restrito à criação inicial do proprietário. A role `identity_app` não é superusuária e não tem `BYPASSRLS`. Uma aplicação comprometida que execute SQL arbitrário com essa role ainda pode definir esses parâmetros. As policies impedem o que os grants e o `WITH CHECK` recusam, como reescrever um `OWNER` ou gravar papel `OWNER` pelo fluxo subordinado. O banco não impede o comprometimento completo do processo.
+
+A migration V6 retira o UPDATE de `external_issuer` e `external_subject` da role `identity_app`. O nome, o e-mail copiado do token, o status e a versão continuam atualizáveis. Isso não torna o banco uma barreira contra um processo que já executa SQL arbitrário com essa role nas colunas que ela ainda pode gravar.
 
 Serviços futuros consultam o identity-service com principal autenticado, audiência própria e comunicação interna autenticada. Cabeçalhos `X-Organization-Id`, `X-Unit-Id` e `X-User-Id` do navegador não são autoridade. O access token de audiência `brasea-identity` não autoriza chamada a outro microsserviço. Essa chamada entre serviços ainda não foi executada.
