@@ -32,6 +32,8 @@ brasea:
   identity:
     issuer: ${BRASEA_IDENTITY_ISSUER:http://localhost:8180/realms/brasea}
     audience: brasea-identity
+    internal-client-id: brasea-operations
+    internal-authorization-scope: authorization.decide
     provisioning-enabled: false
     organization-creation-enabled: false
     membership-assignment-enabled: false

@@ -8,6 +8,7 @@ import dev.emilabs.brasea.identity.organization.application.ListAccessibleBusine
 import dev.emilabs.brasea.identity.organization.application.ListAccessibleOrganizations;
 import dev.emilabs.brasea.identity.organization.application.AssignOrganizationMember;
 import dev.emilabs.brasea.identity.organization.application.ListOrganizationMembers;
+import dev.emilabs.brasea.identity.organization.application.DecideBusinessAuthorization;
 import dev.emilabs.brasea.identity.organization.application.ResolveBusinessContext;
 import dev.emilabs.brasea.identity.organization.application.UpdateBusinessUnit;
 import dev.emilabs.brasea.identity.organization.application.UpdateOrganization;
@@ -68,6 +69,11 @@ class OrganizationUseCases {
   @Bean
   ResolveBusinessContext resolveBusinessContext(MembershipStore memberships) {
     return new ResolveBusinessContext(memberships);
+  }
+
+  @Bean
+  DecideBusinessAuthorization decideBusinessAuthorization(MembershipStore memberships) {
+    return new DecideBusinessAuthorization(memberships);
   }
 
   @Bean

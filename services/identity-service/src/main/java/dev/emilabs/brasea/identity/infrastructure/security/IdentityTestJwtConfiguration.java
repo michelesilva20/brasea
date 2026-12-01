@@ -40,15 +40,45 @@ public class IdentityTestJwtConfiguration {
   }
 
   public static String profileToken(String subject, String name, String email, boolean emailVerified) {
-    return sign(KEY, subject, ISSUER, java.util.List.of(AUDIENCE), Instant.now().plusSeconds(300), Instant.now(), name, email, emailVerified);
+    return sign(KEY, subject, ISSUER, java.util.List.of(AUDIENCE), Instant.now().plusSeconds(300), Instant.now(), name, email, emailVerified, "brasea-gateway", null);
+  }
+
+  public static String serviceToken() {
+    return sign(
+        KEY,
+        "service-account-brasea-operations",
+        ISSUER,
+        List.of(AUDIENCE),
+        Instant.now().plusSeconds(300),
+        Instant.now(),
+        null,
+        null,
+        false,
+        "brasea-operations",
+        "authorization.decide");
+  }
+
+  public static String serviceToken(String azp, String scope) {
+    return sign(
+        KEY,
+        "service-account-" + azp,
+        ISSUER,
+        List.of(AUDIENCE),
+        Instant.now().plusSeconds(300),
+        Instant.now(),
+        null,
+        null,
+        false,
+        azp,
+        scope);
   }
 
   public static String tokenSignedByAnotherKey(String subject) {
-    return sign(OTHER, subject, ISSUER, List.of(AUDIENCE), Instant.now().plusSeconds(300), Instant.now());
+    return sign(OTHER, subject, ISSUER, List.of(AUDIENCE), Instant.now().plusSeconds(300), Instant.now(), null, null, false, "brasea-gateway", null);
   }
 
   private static String sign(RSAKey key, String subject, String issuer, List<String> audience, Instant expires, Instant notBefore) {
-    return sign(key, subject, issuer, audience, expires, notBefore, null, null, false);
+    return sign(key, subject, issuer, audience, expires, notBefore, null, null, false, "brasea-gateway", null);
   }
 
   private static String sign(
@@ -60,7 +90,9 @@ public class IdentityTestJwtConfiguration {
       Instant notBefore,
       String name,
       String email,
-      boolean emailVerified) {
+      boolean emailVerified,
+      String azp,
+      String scope) {
     try {
       JWTClaimsSet.Builder claims = new JWTClaimsSet.Builder()
           .issuer(issuer)
@@ -74,6 +106,12 @@ public class IdentityTestJwtConfiguration {
       if (email != null) {
         claims.claim("email", email);
         claims.claim("email_verified", emailVerified);
+      }
+      if (azp != null) {
+        claims.claim("azp", azp);
+      }
+      if (scope != null) {
+        claims.claim("scope", scope);
       }
       if (notBefore != null) {
         claims.notBeforeTime(Date.from(notBefore));

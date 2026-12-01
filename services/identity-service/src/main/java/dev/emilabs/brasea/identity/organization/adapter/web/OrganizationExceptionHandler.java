@@ -7,6 +7,8 @@ import dev.emilabs.brasea.identity.infrastructure.security.ProblemJson;
 import dev.emilabs.brasea.identity.infrastructure.web.CorrelationIdFilter;
 import dev.emilabs.brasea.identity.membership.domain.DuplicateMembershipException;
 import dev.emilabs.brasea.identity.membership.domain.InvalidMembershipException;
+import dev.emilabs.brasea.identity.organization.application.BusinessUnitNotAuthorizedException;
+import dev.emilabs.brasea.identity.organization.application.InvalidAuthorizationDecisionException;
 import dev.emilabs.brasea.identity.organization.domain.IdempotencyConflictException;
 import dev.emilabs.brasea.identity.organization.domain.InvalidOrganizationException;
 import dev.emilabs.brasea.identity.organization.domain.MembershipAssignmentDisabledException;
@@ -48,6 +50,18 @@ class OrganizationExceptionHandler {
   @ExceptionHandler({OrganizationAccessDeniedException.class, OrganizationSuspendedException.class, BusinessUnitSuspendedException.class})
   void denied(RuntimeException exception, HttpServletRequest request, HttpServletResponse response) throws IOException {
     problem(request, response, 403, "Acesso negado.", exception.getMessage(), "ORGANIZATION_ACCESS_DENIED");
+  }
+
+  @ExceptionHandler(BusinessUnitNotAuthorizedException.class)
+  void unitDenied(BusinessUnitNotAuthorizedException exception, HttpServletRequest request, HttpServletResponse response)
+      throws IOException {
+    problem(request, response, 403, "Unidade não autorizada.", exception.getMessage(), "BUSINESS_UNIT_NOT_AUTHORIZED");
+  }
+
+  @ExceptionHandler(InvalidAuthorizationDecisionException.class)
+  void invalidDecision(InvalidAuthorizationDecisionException exception, HttpServletRequest request, HttpServletResponse response)
+      throws IOException {
+    problem(request, response, 400, "Contexto inválido.", exception.getMessage(), "TENANT_CONTEXT_REQUIRED");
   }
 
   @ExceptionHandler({InvalidOrganizationException.class, InvalidMembershipException.class})
