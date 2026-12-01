@@ -88,9 +88,8 @@ components:
           type: string
           format: uuid
         unitId:
-          type: string
+          type: [string, 'null']
           format: uuid
-          nullable: true
         permission:
           type: string
     AuthorizationDecision:
@@ -105,9 +104,8 @@ components:
           type: string
           format: uuid
         unitId:
-          type: string
+          type: [string, 'null']
           format: uuid
-          nullable: true
         permission:
           type: string
         catalogVersion:
