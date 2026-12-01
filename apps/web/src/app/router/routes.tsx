@@ -61,6 +61,21 @@ const TeamPage = lazy(() =>
     default: module.TeamPage,
   })),
 )
+const ManagementLayout = lazy(() =>
+  import('../../experiences/management/ManagementLayout.tsx').then((module) => ({
+    default: module.ManagementLayout,
+  })),
+)
+const ProductsPage = lazy(() =>
+  import('../../experiences/management/pages/ProductsPage.tsx').then((module) => ({
+    default: module.ProductsPage,
+  })),
+)
+const CategoriesPage = lazy(() =>
+  import('../../experiences/management/pages/CategoriesPage.tsx').then((module) => ({
+    default: module.CategoriesPage,
+  })),
+)
 const AccessGate = lazy(() =>
   import('../../experiences/organization/AccessGate.tsx').then((module) => ({
     default: module.AccessGate,
@@ -140,6 +155,15 @@ export const routes: RouteObject[] = [
                 <UnitsPage />
               </AccessGate>
             ),
+          },
+          {
+            path: 'management',
+            element: <ManagementLayout />,
+            children: [
+              { index: true, element: <Navigate to="/app/management/products" replace /> },
+              { path: 'products', element: <ProductsPage /> },
+              { path: 'categories', element: <CategoriesPage /> },
+            ],
           },
           {
             path: 'settings/team',

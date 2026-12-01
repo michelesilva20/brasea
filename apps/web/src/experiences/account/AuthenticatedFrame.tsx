@@ -90,6 +90,15 @@ function AuthenticatedBar({ sessionName }: { sessionName: string }) {
         >
           Buscar
         </button>
+        {can('management.access') && can('catalog.read') ? (
+          <NavLink
+            to="/app/management/products"
+            onClick={() => rememberDestination('management')}
+            className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
+          >
+            Catálogo
+          </NavLink>
+        ) : null}
         {can('organization.update') ? (
           <NavLink
             to="/app/settings/organization"

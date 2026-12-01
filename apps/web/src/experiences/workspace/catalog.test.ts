@@ -79,19 +79,36 @@ describe('catálogo do workspace', () => {
       'units',
       'team',
     ])
-    expect(visible.find((item) => item.id === 'management')?.availability).toBe('NOT_IMPLEMENTED')
+    // ENG-014: o catálogo é o primeiro destino funcional de Management.
+    expect(visible.find((item) => item.id === 'management')?.availability).toBe('AVAILABLE')
+    expect(visible.find((item) => item.id === 'management')?.destination).toBe(
+      '/app/management/products',
+    )
     expect(visible.find((item) => item.id === 'team')?.availability).toBe('AVAILABLE')
     expect(visible.find((item) => item.id === 'pos')?.destination).toBeNull()
   })
 
-  it('mostra ao gestor a gestão prevista e a equipe, sem ações do proprietário', () => {
+  it('mostra ao gestor o catálogo em leitura e a equipe, sem ações do proprietário', () => {
     expect(ids(manager)).toEqual(['management', 'account', 'team'])
     const management = resolveCatalog(manager).find((item) => item.id === 'management')
-    expect(management?.availability).toBe('NOT_IMPLEMENTED')
+    expect(management?.availability).toBe('AVAILABLE')
     expect(resolveCatalog(manager).find((item) => item.id === 'organization')?.availability).toBe(
       'UNAUTHORIZED',
     )
     expect(resolveCatalog(manager).find((item) => item.id === 'pos')?.availability).toBe(
+      'UNAUTHORIZED',
+    )
+  })
+
+  it('não oferece Management sem destino funcional autorizado', () => {
+    const withoutCatalog: ExperienceContext = {
+      permissions: ['management.access', 'context.read'],
+      hasOrganization: true,
+      hasUnit: true,
+    }
+    const management = resolveCatalog(withoutCatalog).find((item) => item.id === 'management')
+    expect(management?.availability).toBe('NOT_IMPLEMENTED')
+    expect(resolveCatalog(cashier).find((item) => item.id === 'management')?.availability).toBe(
       'UNAUTHORIZED',
     )
   })

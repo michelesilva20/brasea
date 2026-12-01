@@ -15,6 +15,8 @@ export interface ExperienceDefinition {
   description: string
   destination: string | null
   requiredPermissions: string[]
+  /** Permissões do destino funcional. Sem elas, a experiência não tem destino disponível. */
+  destinationPermissions?: string[]
   requiresOrganization: boolean
   requiresUnit: boolean
   implemented: boolean
@@ -38,12 +40,13 @@ export const experienceCatalog: ExperienceDefinition[] = [
   {
     id: 'management',
     displayName: 'Management',
-    description: 'Gestão da operação. O módulo ainda não está implementado.',
-    destination: null,
+    description: 'Catálogo de produtos e categorias. Estoque, pedidos e financeiro ainda não.',
+    destination: '/app/management/products',
     requiredPermissions: ['management.access'],
+    destinationPermissions: ['catalog.read'],
     requiresOrganization: true,
     requiresUnit: false,
-    implemented: false,
+    implemented: true,
     group: 'launcher',
     order: 10,
   },
@@ -144,6 +147,12 @@ export function resolveExperience(
     return { ...definition, availability: 'UNAUTHORIZED' }
   }
   if (!definition.implemented || !definition.destination) {
+    return { ...definition, availability: 'NOT_IMPLEMENTED' }
+  }
+  const functional = (definition.destinationPermissions ?? []).every((permission) =>
+    allows(context.permissions, permission),
+  )
+  if (!functional) {
     return { ...definition, availability: 'NOT_IMPLEMENTED' }
   }
   if (definition.requiresOrganization && !context.hasOrganization) {
