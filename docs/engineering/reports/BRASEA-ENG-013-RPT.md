@@ -4,7 +4,7 @@
 **Data:** 30/11/2026  
 **Branch:** `feat/eng-013-operations-foundation`  
 **Commit-base:** `4f460a2` (ENG-012 docs; contém o código verificado `21fcebd`)  
-**HEAD final:** ver commits abaixo  
+**HEAD final:** `1198a8e`  
 **Remote:** sem push; `origin/main` permanece `8ff0bd7`
 
 ## Commits
@@ -17,7 +17,7 @@
 | `0db9715` | feat(contracts): define operations and internal authorization APIs |
 | `f0d0d2a` | chore(ops): add operations auth provisioning and run scripts |
 | `280d213` | fix(contracts): use OpenAPI 3.1 nullables for unitId |
-| *(docs)* | docs(engineering): register ENG-013 execution results |
+| `1198a8e` | docs(engineering): register ENG-013 execution results |
 
 ## Matriz de compatibilidade
 
