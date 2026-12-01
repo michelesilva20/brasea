@@ -229,6 +229,10 @@ CA-037 registra a fronteira e não afirma chamada ao vivo. CA-060 é o axe da Eq
 - O PNG de costela sem licença confirmada permanece fora do Git.
 - A sessão do gateway continua em memória.
 
+## Regressão posterior
+
+A ENG-012 repetiu as suítes que ficaram com ressalva, sem apagar o histórico acima. O primeiro `pnpm exec vitest run --maxWorkers=1` desta continuação saiu com código 1: 150 passaram e 2 estouraram o tempo em `shell.test.tsx`. A repetição isolada desse arquivo passou 13/13 e não substitui o integral. No quality gate final da ENG-012, o mesmo comando passou 168/168, exit 0, 274 s. O Playwright padrão na porta 4174, ignorando `**/*-live.spec.ts`, passou 66/66, exit 0, 249 s.
+
 ## Estado ao encerrar
 
-Serviços locais preservados: PostgreSQL em `127.0.0.1:5438`, Keycloak em `localhost:8180`, identity em `127.0.0.1:8081`, gateway em `127.0.0.1:8080` e Vite em `http://localhost:5173`. Volumes não foram apagados. A próxima missão é a ENG-012, não iniciada.
+Serviços locais preservados: PostgreSQL em `127.0.0.1:5438`, Keycloak em `localhost:8180`, identity em `127.0.0.1:8081`, gateway em `127.0.0.1:8080` e Vite em `http://localhost:5173`. Volumes não foram apagados. No encerramento original, a ENG-012 ainda não havia começado. A regressão posterior, acima, foi registrada quando a ENG-012 executou as suítes.

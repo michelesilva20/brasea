@@ -1,13 +1,13 @@
 # Estado atual — BRASEA
 
-Atualizado em 30/11/2026. A ENG-010 permanece concluída. A ENG-011 está concluída localmente: papéis contextuais, contexto autorizado, vínculos subordinados, RLS e Equipe e acessos. Relatório: `docs/engineering/reports/BRASEA-ENG-011-RPT.md`.
+Atualizado em 30/11/2026. A ENG-010 e a ENG-011 permanecem concluídas localmente. A ENG-012 está concluída localmente: o Intelligent Workspace em `/app/workspace` é a entrada autenticada. Relatório: `docs/engineering/reports/BRASEA-ENG-012-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-011-rbac-tenant-context`, criada a partir de `f474561` em `feat/eng-010-organizations-business-units`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch atual: `feat/eng-012-intelligent-workspace`, criada a partir de `e8ca69d` em `feat/eng-011-rbac-tenant-context`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
@@ -118,8 +118,14 @@ O gateway encaminha somente os caminhos de organização e unidade, com TokenRel
 
 Concluída localmente em 30/11/2026 na branch `feat/eng-011-rbac-tenant-context`. A base é `f474561`. O catálogo técnico `2026.11.30` autoriza só as permissões listadas no README do identity-service. A V5 isola memberships, atribuições e a leitura de unidades. A V6, aplicada no volume local sem editar a V5, retira o UPDATE de `external_issuer` e `external_subject` da role `identity_app`. Quatro vínculos OWNER existentes foram preservados. Três vínculos subordinados foram criados pela API na Casa Aurora Editada: gestor e caixa na Unidade Aurora Centro, cozinha na Unidade Aurora Norte.
 
-A verificação nova do identity-service, depois da V6, foi `.\mvnw.cmd -B verify`: 31 testes, 0 falhas, incluindo ArchUnit 4/4, BUILD SUCCESS. O ensaio de navegador `roles-live.spec.ts` passou em 2,4 min com os quatro papéis, a revogação na sessão ainda aberta e axe sem violação nova na Equipe, nos temas claro e escuro. `pnpm build` concluiu em 6,95 s: entrada `index-GC8SFWyO.js` 372,87 kB (118,71 kB gzip) e CSS `index-BZsIfa7d.css` 76,44 kB (12,99 kB gzip). `scripts/verify-foundation.ps1`: REQUIRED PASS. Sem push, merge ou deploy. A ENG-012 não foi iniciada.
+A verificação nova do identity-service, depois da V6, foi `.\mvnw.cmd -B verify`: 31 testes, 0 falhas, incluindo ArchUnit 4/4, BUILD SUCCESS. O ensaio de navegador `roles-live.spec.ts` passou em 2,4 min com os quatro papéis, a revogação na sessão ainda aberta e axe sem violação nova na Equipe, nos temas claro e escuro. `pnpm build` concluiu em 6,95 s: entrada `index-GC8SFWyO.js` 372,87 kB (118,71 kB gzip) e CSS `index-BZsIfa7d.css` 76,44 kB (12,99 kB gzip). `scripts/verify-foundation.ps1`: REQUIRED PASS. Sem push, merge ou deploy.
+
+## Execução ENG-012
+
+Concluída localmente em 30/11/2026 na branch `feat/eng-012-intelligent-workspace`. A base é `e8ca69d`. O código verificado no quality gate é `21fcebd`. `/app/workspace` passou a ser a central autenticada. O catálogo em `apps/web/src/experiences/workspace/catalog.ts` separa autorização e disponibilidade. Management, POS, Kitchen e Bloom aparecem apenas quando a permissão efetiva existe e permanecem “Ainda não disponível”. Minha conta, organização, unidades e equipe continuam nos destinos reais. A pré-visualização não foi redesenhada nem ligada à sessão.
+
+O ensaio `workspace-live.spec.ts` passou em 2,0 min com os quatro papéis, axe sem violação no workspace claro e escuro, e sem scroll horizontal nos viewports pedidos. A lista vazia de organizações da captura `sem-organizacao.png` foi interceptada no navegador; não havia identidade sintética sem empresa. `pnpm build` no gate: `index-CWMPaG77.js` 374,41 kB (119,14 kB gzip) e CSS `index-6DNvk2cm.css` 76,95 kB (13,10 kB gzip). Sem push, merge ou deploy.
 
 ## Próxima missão
 
-BRASEA-ENG-012 — Intelligent Workspace, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true` e não substitui o ensaio dos quatro papéis.
+BRASEA-ENG-013 — Operations Service Foundation, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.
