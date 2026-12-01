@@ -1,0 +1,115 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Identity Internal Authorization
+  version: 0.0.1
+  summary: Fronteira interna de decisão de autorização empresarial.
+  description: >
+    Não é exposta pelo gateway ao navegador.
+    O chamador precisa ser o cliente confidencial brasea-operations
+    com escopo authorization.decide. A identidade do usuário vem do
+    cabeçalho Brasea-Actor-Token, validado como access token com audiência brasea-identity.
+servers:
+  - url: http://127.0.0.1:8081
+    description: Identity local. Acesso apenas entre serviços no loopback.
+paths:
+  /api/v1/identity/internal/authorization:
+    post:
+      security:
+        - serviceBearer: []
+      operationId: decideBusinessAuthorization
+      summary: Decide se a operação solicitada está autorizada agora.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: Brasea-Actor-Token
+          in: header
+          required: true
+          description: Access token do usuário já validado pelo operations-service.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizationInquiry'
+      responses:
+        '200':
+          description: Decisão positiva mínima.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorizationDecision'
+        '400':
+          description: Contexto incompleto.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '401':
+          description: Serviço não autenticado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '403':
+          description: Serviço, ator, permissão ou unidade recusados.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+        '404':
+          description: Organização ou unidade inexistente para o ator.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common/problem-details.yaml#/Problem'
+components:
+  securitySchemes:
+    serviceBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Client credentials do brasea-operations com audiência brasea-identity.
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+  schemas:
+    AuthorizationInquiry:
+      type: object
+      additionalProperties: false
+      required: [organizationId, permission]
+      properties:
+        organizationId:
+          type: string
+          format: uuid
+        unitId:
+          type: string
+          format: uuid
+          nullable: true
+        permission:
+          type: string
+    AuthorizationDecision:
+      type: object
+      additionalProperties: false
+      required: [profileId, organizationId, permission, catalogVersion]
+      properties:
+        profileId:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        unitId:
+          type: string
+          format: uuid
+          nullable: true
+        permission:
+          type: string
+        catalogVersion:
+          type: string
+          example: '2026.11.30'

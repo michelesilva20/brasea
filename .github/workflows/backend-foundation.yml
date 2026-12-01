@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [identity-service, gateway]
+        service: [identity-service, gateway, operations-service]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
