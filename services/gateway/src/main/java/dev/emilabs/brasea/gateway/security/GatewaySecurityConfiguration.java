@@ -88,6 +88,7 @@ public class GatewaySecurityConfiguration {
     configuration.setAllowedMethods(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(List.of(
         "Authorization", "Content-Type", "X-Correlation-Id", "X-XSRF-TOKEN", "If-Match", "Idempotency-Key"));
+    configuration.setExposedHeaders(List.of("ETag", "X-Correlation-Id", "Idempotent-Replayed"));
     configuration.setAllowCredentials(true);
     configuration.setMaxAge(3600L);
     return exchange -> {

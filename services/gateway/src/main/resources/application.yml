@@ -27,6 +27,12 @@ spring:
                   - Content-Type
                   - X-Correlation-Id
                   - X-XSRF-TOKEN
+                  - If-Match
+                  - Idempotency-Key
+                exposed-headers:
+                  - ETag
+                  - X-Correlation-Id
+                  - Idempotent-Replayed
                 allow-credentials: true
                 max-age: 3600
           httpclient:

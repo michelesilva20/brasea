@@ -27,6 +27,8 @@ public class CorrelationWebFilter implements WebFilter {
       "X-Organization-Id",
       "X-Unit-Id",
       "X-User-Id",
+      // Credencial interna Operations → Identity. Nunca é aceita do navegador.
+      "Brasea-Actor-Token",
       "Authorization",
       "Cookie",
       "Forwarded",

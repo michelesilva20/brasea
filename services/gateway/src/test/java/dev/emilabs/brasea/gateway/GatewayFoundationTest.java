@@ -42,7 +42,9 @@ class GatewayFoundationTest {
         SEEN.add(correlation);
       }
       if (exchange.getRequestHeaders().getFirst("X-User-Id") != null
-          || exchange.getRequestHeaders().getFirst("Authorization") != null) {
+          || exchange.getRequestHeaders().getFirst("Authorization") != null
+          || exchange.getRequestHeaders().getFirst("Brasea-Actor-Token") != null
+          || exchange.getRequestHeaders().getFirst("Cookie") != null) {
         RESERVED_SEEN.add("present");
       }
       byte[] body = "{\"status\":\"UP\"}".getBytes(StandardCharsets.UTF_8);
@@ -91,6 +93,8 @@ class GatewayFoundationTest {
         .header("X-Correlation-Id", "gateway-route-001")
         .header("X-User-Id", "from-browser")
         .header(HttpHeaders.AUTHORIZATION, "Bearer not-a-brasea-token")
+        .header("Brasea-Actor-Token", "forged-actor-token-from-browser")
+        .header(HttpHeaders.COOKIE, "BRASEA_SESSION=browser-session")
         .exchange()
         .expectStatus().isOk()
         .expectHeader().valueEquals("X-Correlation-Id", "gateway-route-001")
@@ -182,6 +186,18 @@ class GatewayFoundationTest {
     client.mutateWith(mockUser("probe")).post().uri("/api/v1/identity/organizations")
         .exchange()
         .expectStatus().isForbidden();
+    int before = HITS.get();
+    client.mutateWith(mockUser("probe")).post()
+        .uri("/api/v1/operations/organizations/6f1c2f9e-4c55-4a4d-9d43-0b5b1a2f3c11/products")
+        .header("Idempotency-Key", "gateway-csrf-check-0001")
+        .exchange()
+        .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).patch()
+        .uri("/api/v1/operations/organizations/6f1c2f9e-4c55-4a4d-9d43-0b5b1a2f3c11/products/0b6d1d7a-2a38-4f9e-9b0b-3e2f57a9c8d4")
+        .header("If-Match", "\"0\"")
+        .exchange()
+        .expectStatus().isForbidden();
+    assertThat(HITS.get()).isEqualTo(before);
   }
 
   @Test
