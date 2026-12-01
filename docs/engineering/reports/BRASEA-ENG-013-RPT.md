@@ -4,7 +4,7 @@
 **Data:** 30/11/2026  
 **Branch:** `feat/eng-013-operations-foundation`  
 **Commit-base:** `4f460a2` (ENG-012 docs; contém o código verificado `21fcebd`)  
-**HEAD final:** `1198a8e`  
+**HEAD final:** tip de `feat/eng-013-operations-foundation` (ver `git log -1`)  
 **Remote:** sem push; `origin/main` permanece `8ff0bd7`
 
 ## Commits
@@ -18,6 +18,7 @@
 | `f0d0d2a` | chore(ops): add operations auth provisioning and run scripts |
 | `280d213` | fix(contracts): use OpenAPI 3.1 nullables for unitId |
 | `1198a8e` | docs(engineering): register ENG-013 execution results |
+| `cf3420e`+ | tip documental da missão |
 
 ## Matriz de compatibilidade
 
