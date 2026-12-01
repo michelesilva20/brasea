@@ -20,7 +20,7 @@ A ordem é infraestrutura, identity-service e então:
 .\scripts\run-gateway.ps1
 ```
 
-O processo escuta somente em `127.0.0.1:8080`. O destino do identity-service vem de `brasea.gateway.identity-base-url` e precisa ser `127.0.0.1` ou `localhost`.
+O processo escuta somente em `127.0.0.1:8080`. Os destinos do identity-service e do operations-service vêm de `brasea.gateway.identity-base-url` e `brasea.gateway.operations-base-url` e precisam ser `127.0.0.1` ou `localhost`.
 
 ## Superfície
 
@@ -34,7 +34,7 @@ A liveness não depende do identity-service. O Actuator expõe somente `health`.
 
 `GET /api/v1/auth/session` é público e informa se há sessão, sem token. `POST /api/v1/auth/logout` exige CSRF e encerra a sessão local, propagando o logout ao Keycloak quando o cliente OIDC está ativo. O navegador inicia o fluxo em `GET /oauth2/authorization/keycloak`. O callback fixo é `http://localhost:5173/login/oauth2/code/keycloak`.
 
-`GET /api/v1/identity/foundation` continua sendo a sonda do health e exige sessão. `GET /api/v1/identity/whoami`, apenas com OIDC ligado, encaminha o access token da sessão. Com OIDC ligado, `GET`, `PUT` e `PATCH` de `/api/v1/identity/profiles/me` também usam TokenRelay. O mesmo vale para organizações, unidades, contexto (`.../context` e `.../units/{unitId}/context`) e membros. `POST` e `PATCH` exigem CSRF. `If-Match` e `Idempotency-Key` são permitidos no CORS. Cabeçalhos de identidade vindos do navegador são removidos antes e não autorizam a operação. Não há proxy genérico do prefixo identity, nem para operations, production, analytics, bloom, nem para o Actuator completo do identity-service. A sessão não é autoridade sobre o vínculo: cada chamada protegida é reavaliada no identity-service.
+`GET /api/v1/identity/foundation` continua sendo a sonda do health e exige sessão. `GET /api/v1/identity/whoami`, apenas com OIDC ligado, encaminha o access token da sessão. Com OIDC ligado, `GET`, `PUT` e `PATCH` de `/api/v1/identity/profiles/me` também usam TokenRelay. O mesmo vale para organizações, unidades, contexto (`.../context` e `.../units/{unitId}/context`) e membros. `POST` e `PATCH` exigem CSRF. `If-Match` e `Idempotency-Key` são permitidos no CORS. Cabeçalhos de identidade vindos do navegador são removidos antes e não autorizam a operação. Com OIDC ligado, `GET /api/v1/operations/context` faz TokenRelay para o operations-service. A API interna `POST /api/v1/identity/internal/authorization` não é publicada pelo gateway. Não há proxy genérico do prefixo identity, nem para production, analytics, bloom, nem para o Actuator completo dos serviços. A sessão não é autoridade sobre o vínculo: cada chamada protegida é reavaliada no servidor de destino.
 
 A sessão local é em memória, com cookie `BRASEA_SESSION` HttpOnly e SameSite Lax. `Secure` fica desligado só no HTTP local. Isso não é sessão distribuída de produção.
 

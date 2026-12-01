@@ -35,7 +35,7 @@ brasea:
     client-id: brasea-operations
     client-secret: ${BRASEA_OPERATIONS_CLIENT_SECRET:}
     authorization-scope: authorization.decide
-    identity-timeout: 2s
+    identity-timeout: 3s
 
 server:
   address: 127.0.0.1

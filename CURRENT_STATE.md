@@ -1,13 +1,13 @@
 # Estado atual — BRASEA
 
-Atualizado em 30/11/2026. A ENG-010 e a ENG-011 permanecem concluídas localmente. A ENG-012 está concluída localmente: o Intelligent Workspace em `/app/workspace` é a entrada autenticada. Relatório: `docs/engineering/reports/BRASEA-ENG-012-RPT.md`.
+Atualizado em 30/11/2026. A ENG-012 permanece concluída localmente. A ENG-013 está concluída localmente: fundação do operations-service com audiência própria, autorização empresarial via Identity e RLS de fixture. Relatório: `docs/engineering/reports/BRASEA-ENG-013-RPT.md`.
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-012-intelligent-workspace`, criada a partir de `e8ca69d` em `feat/eng-011-rbac-tenant-context`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch atual: `feat/eng-013-operations-foundation`, criada a partir de `4f460a2` em `feat/eng-012-intelligent-workspace`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
 
 ## Código e testes
 
@@ -56,7 +56,7 @@ Product Bible; PRD; registro integral das 63 decisões; detalhamento da fase AI 
 ## Ambiente
 
 - Git 2.55.0. Windows. Java Temurin 25.0.4.1 LTS. Node 24.16.0. npm 11.13.0. pnpm 9.15.4. Docker 29.5.3. Compose v5.1.4. gh 2.96.0.
-- Maven global: ausente. Maven Wrapper 3.10.2 em `services/identity-service` e `services/gateway`.
+- Maven global: ausente. Maven Wrapper 3.10.2 em `services/identity-service`, `services/gateway` e `services/operations-service`.
 
 ## Execução ENG-005
 
@@ -126,6 +126,12 @@ Concluída localmente em 30/11/2026 na branch `feat/eng-012-intelligent-workspac
 
 O ensaio `workspace-live.spec.ts` passou em 2,0 min com os quatro papéis, axe sem violação no workspace claro e escuro, e sem scroll horizontal nos viewports pedidos. A lista vazia de organizações da captura `sem-organizacao.png` foi interceptada no navegador; não havia identidade sintética sem empresa. `pnpm build` no gate: `index-CWMPaG77.js` 374,41 kB (119,14 kB gzip) e CSS `index-6DNvk2cm.css` 76,95 kB (13,10 kB gzip). Sem push, merge ou deploy.
 
+## Execução ENG-013
+
+Concluída localmente em 30/11/2026 na branch `feat/eng-013-operations-foundation`. A base é `4f460a2`. O operations-service sobe em `127.0.0.1:8082`, usa o banco `brasea_operations`, schema `operations`, roles `operations_migrator`/`operations_app`, Resource Server com audiência `brasea-operations` e Spring Modulith 2.2.0 só para verificação modular. O gateway faz TokenRelay de `GET /api/v1/operations/context`. O Identity expõe `POST /api/v1/identity/internal/authorization` apenas entre serviços. O script `scripts/provision-operations-auth.ps1` acrescenta a audiência no cliente gateway e cria o cliente `brasea-operations` sem resetar senhas.
+
+Quality gate: operations 24/24, identity 34/34, gateway 18/18 (1 ignorado), OpenAPI lint exit 0 com 17 avisos. Smoke dos quatro papéis, fail-closed com Identity parado (`IDENTITY_UNAVAILABLE`) e revogação do MANAGER (200 → 403 → 200) foram executados de verdade. Frontend não foi alterado. Sem push, merge ou deploy.
+
 ## Próxima missão
 
-BRASEA-ENG-013 — Operations Service Foundation, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.
+BRASEA-ENG-014 — Products & Categories, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.
