@@ -53,6 +53,7 @@ class GatewayFoundationTest {
     });
     server.start();
     registry.add("brasea.gateway.identity-base-url", () -> "http://127.0.0.1:" + server.getAddress().getPort());
+    registry.add("brasea.gateway.operations-base-url", () -> "http://127.0.0.1:" + server.getAddress().getPort());
   }
 
   @AfterAll
