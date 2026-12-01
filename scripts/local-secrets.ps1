@@ -33,7 +33,8 @@ $names = @(
   'BRASEA_BLOOM_APP_PASSWORD',
   'BRASEA_KEYCLOAK_DB_PASSWORD',
   'BRASEA_KEYCLOAK_ADMIN_PASSWORD',
-  'BRASEA_GATEWAY_CLIENT_SECRET'
+  'BRASEA_GATEWAY_CLIENT_SECRET',
+  'BRASEA_OPERATIONS_CLIENT_SECRET'
 )
 
 if (Test-Path -LiteralPath $envFile) {
@@ -42,7 +43,7 @@ if (Test-Path -LiteralPath $envFile) {
     if ($line -match '^\s*([A-Z0-9_]+)=') { $present[$Matches[1]] = $true }
   }
   $added = New-Object System.Collections.Generic.List[string]
-  foreach ($name in @('BRASEA_GATEWAY_CLIENT_SECRET')) {
+  foreach ($name in @('BRASEA_GATEWAY_CLIENT_SECRET', 'BRASEA_OPERATIONS_CLIENT_SECRET')) {
     if (-not $present.ContainsKey($name)) { $added.Add("$name=$(New-LocalSecret)") }
   }
   if (-not $present.ContainsKey('BRASEA_DEV_USER_PASSWORD')) {
