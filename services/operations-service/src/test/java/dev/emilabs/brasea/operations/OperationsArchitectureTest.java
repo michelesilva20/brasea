@@ -19,8 +19,44 @@ class OperationsArchitectureTest {
   void domainDoesNotDependOnSpringOrJpa() {
     noClasses()
         .that().resideInAPackage("..domain..")
+        .and().doNotHaveSimpleName("package-info")
         .should().dependOnClassesThat().resideInAnyPackage(
-            "org.springframework..", "jakarta.persistence..", "org.hibernate..")
+            "org.springframework..", "jakarta.persistence..", "org.hibernate..", "java.sql..", "javax.sql..")
+        .check(operations);
+  }
+
+  @Test
+  void catalogWebAdaptersDoNotReachPersistence() {
+    noClasses()
+        .that().resideInAPackage("..catalog.adapter.in..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..catalog.adapter.out..", "org.springframework.jdbc..", "org.springframework.data..", "jakarta.persistence..")
+        .check(operations);
+  }
+
+  @Test
+  void catalogDomainDependsOnlyOnItself() {
+    noClasses()
+        .that().resideInAPackage("..catalog.domain..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..catalog.application..", "..catalog.adapter..", "..foundation..")
+        .check(operations);
+  }
+
+  @Test
+  void foundationDoesNotDependOnCatalog() {
+    noClasses()
+        .that().resideInAPackage("..operations.foundation..")
+        .should().dependOnClassesThat().resideInAPackage("..operations.catalog..")
+        .check(operations);
+  }
+
+  @Test
+  void catalogApplicationUsesOnlyFoundationPorts() {
+    noClasses()
+        .that().resideInAPackage("..catalog.application..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..foundation.adapter..", "..foundation.config..", "org.springframework.jdbc..", "org.springframework.web..")
         .check(operations);
   }
 
@@ -35,8 +71,9 @@ class OperationsArchitectureTest {
   @Test
   void controllersDoNotUseRepositories() {
     noClasses()
-        .that().resideInAPackage("..adapter.web..")
-        .should().dependOnClassesThat().resideInAnyPackage("..adapter.persistence..", "org.springframework.data..")
+        .that().resideInAnyPackage("..adapter.web..", "..adapter.in.web..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..adapter.persistence..", "..adapter.out.persistence..", "org.springframework.data..")
         .check(operations);
   }
 
@@ -61,7 +98,10 @@ class OperationsArchitectureTest {
   }
 
   @Test
-  void modulithVerifiesTheFoundationModule() {
-    ApplicationModules.of(OperationsApplication.class).verify();
+  void modulithVerifiesFoundationAndCatalogModules() {
+    ApplicationModules modules = ApplicationModules.of(OperationsApplication.class);
+    modules.verify();
+    org.assertj.core.api.Assertions.assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
+        .containsExactlyInAnyOrder("foundation", "catalog");
   }
 }

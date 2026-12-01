@@ -22,6 +22,9 @@ public class InspectAuthorizedContext {
   public AuthorizedTenant execute(
       String accessToken, UUID organizationId, UUID unitId, String permission, String correlationId) {
     RequestedOperation request = new RequestedOperation(organizationId, unitId, permission);
+    if (!RequestedOperation.FOUNDATION_PERMISSION.equals(request.permission())) {
+      throw AuthorizationFailure.denied();
+    }
     AuthorizedTenant decision = authorization.authorize(accessToken, request, correlationId);
     if (!request.organizationId().equals(decision.organizationId())
         || !RequestedOperation.FOUNDATION_PERMISSION.equals(decision.permission())) {

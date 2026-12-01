@@ -15,7 +15,7 @@
   <artifactId>operations-service</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <name>operations-service</name>
-  <description>Fundação do núcleo operacional. Sem produtos, estoque, receitas ou pedidos.</description>
+  <description>Núcleo operacional: fundação e catálogo (produtos e categorias). Sem estoque, receitas ou pedidos.</description>
 
   <properties>
     <java.version>25</java.version>
@@ -106,10 +106,15 @@
       <artifactId>testcontainers-postgresql</artifactId>
       <scope>test</scope>
     </dependency>
+    <!--
+      ArchUnit: os testes usam a API programática (ArchRule.check), sem o engine JUnit 5.
+      Uma única versão no classpath, alinhada à que o Spring Modulith 2.2.0 já traz (1.5.1).
+      Antes coexistiam archunit-junit5 1.4.1 e archunit 1.5.1 (ENG-013).
+    -->
     <dependency>
       <groupId>com.tngtech.archunit</groupId>
-      <artifactId>archunit-junit5</artifactId>
-      <version>1.4.1</version>
+      <artifactId>archunit</artifactId>
+      <version>1.5.1</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
