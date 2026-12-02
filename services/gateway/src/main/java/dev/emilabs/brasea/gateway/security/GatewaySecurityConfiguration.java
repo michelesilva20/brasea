@@ -82,9 +82,9 @@ public class GatewaySecurityConfiguration {
   }
 
   @Bean
-  CorsConfigurationSource corsConfigurationSource() {
+  CorsConfigurationSource corsConfigurationSource(GatewayProperties properties) {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
+    configuration.setAllowedOrigins(allowedOrigins(properties.publicBaseUrl()));
     configuration.setAllowedMethods(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(List.of(
         "Authorization", "Content-Type", "X-Correlation-Id", "X-XSRF-TOKEN", "If-Match", "Idempotency-Key"));
@@ -95,6 +95,20 @@ public class GatewaySecurityConfiguration {
       String path = exchange.getRequest().getPath().pathWithinApplication().value();
       return path.startsWith("/api/") ? configuration : null;
     };
+  }
+
+  /**
+   * Origens do frontend local mais a origem pública configurada (a mesma usada no login e no
+   * logout). Nenhum curinga: só a própria origem da aplicação.
+   */
+  static List<String> allowedOrigins(String publicBaseUrl) {
+    java.util.LinkedHashSet<String> origins = new java.util.LinkedHashSet<>(
+        List.of("http://localhost:5173", "http://127.0.0.1:5173"));
+    URI uri = URI.create(publicBaseUrl);
+    if (uri.getScheme() != null && uri.getHost() != null && uri.getUserInfo() == null) {
+      origins.add(uri.getScheme() + "://" + uri.getHost() + (uri.getPort() > 0 ? ":" + uri.getPort() : ""));
+    }
+    return List.copyOf(origins);
   }
 
   static ServerOAuth2AuthorizationRequestResolver pkceResolver(ReactiveClientRegistrationRepository clients) {

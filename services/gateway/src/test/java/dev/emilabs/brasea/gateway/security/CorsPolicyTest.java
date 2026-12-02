@@ -30,4 +30,15 @@ class CorsPolicyTest {
     assertThat(exchange.getResponse().getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN))
         .isEqualTo("http://localhost:5173");
   }
+
+  @Test
+  void configuredPublicOriginIsAddedWithoutWildcards() {
+    assertThat(GatewaySecurityConfiguration.allowedOrigins("http://localhost:5174"))
+        .containsExactly("http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174");
+    assertThat(GatewaySecurityConfiguration.allowedOrigins("http://localhost:5173"))
+        .containsExactly("http://localhost:5173", "http://127.0.0.1:5173");
+    assertThat(GatewaySecurityConfiguration.allowedOrigins("https://app.brasea.example/path"))
+        .containsExactly("http://localhost:5173", "http://127.0.0.1:5173", "https://app.brasea.example")
+        .noneMatch(origin -> origin.contains("*"));
+  }
 }
