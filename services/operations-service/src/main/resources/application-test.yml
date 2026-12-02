@@ -3,7 +3,7 @@ brasea:
     issuer: http://127.0.0.1/realms/brasea-test
     audience: brasea-operations
     identity-base-url: http://127.0.0.1:9
-    client-secret: ""
+    client-secret: ''
     identity-timeout: 200ms
 spring:
   datasource:
