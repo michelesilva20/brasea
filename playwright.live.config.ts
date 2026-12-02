@@ -11,7 +11,8 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5173',
+    // A porta pode ser trocada quando 5173 estiver ocupada por outro projeto local.
+    baseURL: process.env['BRASEA_LIVE_BASE_URL'] ?? 'http://localhost:5173',
     locale: 'pt-BR',
     trace: 'retain-on-failure',
   },
