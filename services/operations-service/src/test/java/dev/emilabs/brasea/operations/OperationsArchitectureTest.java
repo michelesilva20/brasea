@@ -1,0 +1,107 @@
+package dev.emilabs.brasea.operations;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import org.junit.jupiter.api.Test;
+import org.springframework.modulith.core.ApplicationModules;
+
+class OperationsArchitectureTest {
+
+  private final JavaClasses operations = new ClassFileImporter()
+      .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+      .importPackages("dev.emilabs.brasea.operations");
+
+  @Test
+  void domainDoesNotDependOnSpringOrJpa() {
+    noClasses()
+        .that().resideInAPackage("..domain..")
+        .and().doNotHaveSimpleName("package-info")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "org.springframework..", "jakarta.persistence..", "org.hibernate..", "java.sql..", "javax.sql..")
+        .check(operations);
+  }
+
+  @Test
+  void catalogWebAdaptersDoNotReachPersistence() {
+    noClasses()
+        .that().resideInAPackage("..catalog.adapter.in..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..catalog.adapter.out..", "org.springframework.jdbc..", "org.springframework.data..", "jakarta.persistence..")
+        .check(operations);
+  }
+
+  @Test
+  void catalogDomainDependsOnlyOnItself() {
+    noClasses()
+        .that().resideInAPackage("..catalog.domain..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..catalog.application..", "..catalog.adapter..", "..foundation..")
+        .check(operations);
+  }
+
+  @Test
+  void foundationDoesNotDependOnCatalog() {
+    noClasses()
+        .that().resideInAPackage("..operations.foundation..")
+        .should().dependOnClassesThat().resideInAPackage("..operations.catalog..")
+        .check(operations);
+  }
+
+  @Test
+  void catalogApplicationUsesOnlyFoundationPorts() {
+    noClasses()
+        .that().resideInAPackage("..catalog.application..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..foundation.adapter..", "..foundation.config..", "org.springframework.jdbc..", "org.springframework.web..")
+        .check(operations);
+  }
+
+  @Test
+  void applicationDoesNotDependOnConcreteAdapters() {
+    noClasses()
+        .that().resideInAPackage("..application..")
+        .should().dependOnClassesThat().resideInAPackage("..adapter..")
+        .check(operations);
+  }
+
+  @Test
+  void controllersDoNotUseRepositories() {
+    noClasses()
+        .that().resideInAnyPackage("..adapter.web..", "..adapter.in.web..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..adapter.persistence..", "..adapter.out.persistence..", "org.springframework.data..")
+        .check(operations);
+  }
+
+  @Test
+  void externalIntegrationStaysBehindThePort() {
+    noClasses()
+        .that().resideOutsideOfPackages("..adapter.identity..", "..foundation.config..")
+        .should().dependOnClassesThat().resideInAPackage("..adapter.identity..")
+        .check(operations);
+  }
+
+  @Test
+  void layersStayFreeOfCycles() {
+    layeredArchitecture()
+        .consideringOnlyDependenciesInLayers()
+        .layer("domain").definedBy("..domain..")
+        .layer("application").definedBy("..application..")
+        .layer("adapter").definedBy("..adapter..")
+        .whereLayer("domain").mayOnlyBeAccessedByLayers("application", "adapter")
+        .whereLayer("application").mayOnlyBeAccessedByLayers("adapter")
+        .check(operations);
+  }
+
+  @Test
+  void modulithVerifiesFoundationAndCatalogModules() {
+    ApplicationModules modules = ApplicationModules.of(OperationsApplication.class);
+    modules.verify();
+    org.assertj.core.api.Assertions.assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
+        .containsExactlyInAnyOrder("foundation", "catalog");
+  }
+}

@@ -1,0 +1,16 @@
+# Perfil dos testes. A URL e a senha são fornecidas pelo teste, nunca por este arquivo.
+# O emissor abaixo é exclusivo dos testes e não é o realm BRASEA.
+brasea:
+  identity:
+    issuer: http://127.0.0.1/realms/brasea-test
+    audience: brasea-identity
+    provisioning-enabled: true
+    organization-creation-enabled: true
+    membership-assignment-enabled: true
+spring:
+  datasource:
+    hikari:
+      connection-timeout: 2000
+      initialization-fail-timeout: 2000
+  flyway:
+    connect-retries: 0

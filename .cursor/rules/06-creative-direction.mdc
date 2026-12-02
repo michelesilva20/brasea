@@ -1,0 +1,12 @@
+---
+description: Direção criativa e identidade visual
+globs: apps/**,packages/brand-assets/**,assets/**,docs/creative/**
+alwaysApply: false
+---
+
+# Direção criativa
+- Paleta institucional: Brasa `#A92E23`, Terracota `#E46C42`, Creme `#F6E9D3`, Carvão `#242321`. Não substituir Carvão por `#191817`.
+- Usar apenas logos e assets originais de `assets/`; nunca redesenhar, converter raster em vetor nem gerar substitutos.
+- Proibido: templates SaaS genéricos, azul corporativo, gradientes/glassmorphism/neon sem justificativa, chamas literais.
+- Creative QA antes de concluir: paleta, tipografia, assets oficiais, hierarquia, movimento reduzido.
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.

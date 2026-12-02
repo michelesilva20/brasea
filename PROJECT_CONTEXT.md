@@ -10,7 +10,7 @@ Arquitetura confirmada pela Software Architecture Bible homologada na conversa: 
 
 Cinco bancos lógicos de negócio e um do Keycloak; credenciais independentes, sem consultas cruzadas. VPS Linux tradicional: Nginx/TLS, JARs e systemd; Docker em desenvolvimento/CI. Não há infraestrutura contratada ou implantada por esta missão.
 
-Experiências: Workspace, Management, POS, Kitchen e Bloom. Identidade vigente: Plus Jakarta Sans; #A92E23, #E46C42, #F6E9D3, #242321. Os documentos históricos de marca contêm propostas superadas: preservar como referência sem reaplicá-las.
+Experiências: Workspace, Management, POS, Kitchen e Bloom. Identidade vigente: paleta #A92E23, #E46C42, #F6E9D3, #242321. A interface usa Poppins, por instrução da proprietária em 29/11/2026; o kit oficial continua registrando Plus Jakarta Sans. Os documentos históricos de marca contêm propostas superadas: preservar como referência sem reaplicá-las.
 
 Bloom: inteligência governada, superfícies Space/Assist/Signals, níveis L0–L3 e revisão humana. A proprietária escolheu opção D para estratégia AI e ecossistema Bloom em conversa anterior; os detalhes dessas opções não foram recuperados. Não especificar a fase AI em seu lugar.
 

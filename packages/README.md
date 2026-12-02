@@ -1,4 +1,11 @@
 # Pacotes compartilhados
 
-Reservado aos pacotes JavaScript de design system, tokens e contratos de frontend. pnpm workspaces configurado. Incorporar tokens originais do Design System Kit; não gerar substitutos. Não compartilhar entidades Java entre serviços.
+Pacotes JavaScript do frontend (pnpm workspaces; pacotes TypeScript consumidos pelo código-fonte, sem etapa de build própria):
+
+- `design-tokens` (`@brasea/design-tokens`): gerador de tokens a partir dos JSON oficiais (`pnpm tokens:generate` / `tokens:check`). Ver `docs/engineering/design-system-foundation.md`.
+- `brand-assets` (`@brasea/brand-assets`): importa os logos e ícones oficiais de `assets/brand/` sem copiá-los nem alterá-los.
+- `ui` (`@brasea/ui`): componentes, tema e Storybook (`pnpm storybook`).
+- `api-client`: não criado (sem API nesta etapa).
+
+Não compartilhar entidades Java entre serviços.
 

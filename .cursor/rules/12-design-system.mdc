@@ -1,0 +1,14 @@
+---
+description: Design System da plataforma BRASEA
+alwaysApply: true
+---
+
+# Design System
+- Antes de criar um componente, consultar `packages/ui` e o Storybook. Reutilizar o que já existe.
+- Não criar botão, modal, formulário ou token específico de uma página quando houver variante oficial.
+- Não redefinir a identidade visual em cada tela. Temas claro e escuro permanecem.
+- Tipografia da interface: Poppins, por instrução da proprietária (29/11/2026). O kit oficial segue com Plus Jakarta Sans e não é sobrescrito.
+- Ícones funcionais: Lucide, nos tamanhos `iconSize` (16, 20, 24, 32). Marca e Bloom usam os assets oficiais. Sem emoji como ícone definitivo e sem misturar bibliotecas.
+- Movimento vem dos tokens `--brasea-duration-*` e das primitives em `packages/ui`. Respeitar `prefers-reduced-motion`. Sem laço decorativo.
+- Componente reutilizável novo entra na biblioteca com story e teste do comportamento relevante. Não abstrair o que serve a uma única experiência.
+- Toda tela nova cobre vazio, carregamento e erro, teclado, responsividade e os dois temas.

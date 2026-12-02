@@ -1,0 +1,12 @@
+---
+description: Arquitetura de microsserviços, hexagonal, contratos e mensageria
+globs: services/**,contracts/**,docs/architecture/**
+alwaysApply: false
+---
+
+# Arquitetura (DEC-052–060)
+- Cinco serviços (identity, operations, production, analytics, bloom) + gateway-bff, com dados e evolução independentes.
+- Domain, application, ports e adapters por contexto. Operations mantém catálogo, receitas, estoque e pedidos no mesmo limite transacional.
+- Banco por serviço; sem FK, SQL ou entidades compartilhadas entre serviços.
+- Contract-first (OpenAPI 3.1, eventos versionados). Outbox/Inbox, consumidores idempotentes, retentativas limitadas, DLT.
+- Fonte: `docs/reference/BRASEA_Software_Architecture_Bible_v1.0.md` e `docs/architecture/`. Consistência com `AGENTS.md`.

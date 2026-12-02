@@ -1,0 +1,14 @@
+brasea:
+  gateway:
+    identity-base-url: http://127.0.0.1:9
+    operations-base-url: http://127.0.0.1:9
+    oidc-enabled: false
+    public-base-url: http://localhost:5173
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 2s

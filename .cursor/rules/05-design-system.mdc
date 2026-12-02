@@ -1,0 +1,13 @@
+---
+description: Design System, tokens e temas
+globs: packages/ui/**,packages/design-tokens/**,assets/design-system/**,docs/design-system/**
+alwaysApply: false
+---
+
+# Design System
+- Tokens em três níveis: primitive, semantic, component. Fonte oficial: `assets/design-system/*.json` e `assets/creative/tokens/`. Não sobrescrever esses JSON.
+- Marca (institucional): Brasa `#A92E23`, Terracota `#E46C42`, Creme `#F6E9D3`, Carvão `#242321`.
+- Semântico da aplicação: canvas escuro `#191817`; superfície escura `#242321` (Carvão). Não tratar `#191817` como paleta de marca.
+- Tipografia: Plus Jakarta Sans. Expressões: Immersive (landing), Balanced (Workspace/Management/Bloom), Functional (POS/Kitchen).
+- Estados, densidade, foco visível e contraste obrigatórios.
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.

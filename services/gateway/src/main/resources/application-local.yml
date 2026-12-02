@@ -1,0 +1,38 @@
+# Perfil local. O destino do identity-service permanece no loopback.
+# Secure=false vale somente neste HTTP local. Produção HTTPS não herda este perfil.
+brasea:
+  gateway:
+    identity-base-url: http://127.0.0.1:8081
+    operations-base-url: http://127.0.0.1:8082
+    oidc-enabled: true
+    public-base-url: http://localhost:5173
+
+spring:
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8180/realms/brasea
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: brasea-gateway
+            client-secret: ${BRASEA_GATEWAY_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            client-authentication-method: client_secret_basic
+            redirect-uri: http://localhost:5173/login/oauth2/code/keycloak
+            scope:
+              - openid
+              - profile
+
+server:
+  reactive:
+    session:
+      timeout: 30m
+      cookie:
+        name: BRASEA_SESSION
+        http-only: true
+        same-site: lax
+        secure: false
+        path: /

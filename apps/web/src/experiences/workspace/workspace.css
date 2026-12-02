@@ -1,0 +1,163 @@
+/*
+ * Estilos da pré-visualização do layout da plataforma. Somente tokens BRASEA (--brasea-*):
+ * nenhuma cor nova é definida aqui. Tudo que se move respeita prefers-reduced-motion.
+ */
+
+.ws-canvas {
+  background-color: var(--brasea-color-canvas);
+  background-image:
+    radial-gradient(
+      60rem 32rem at 100% -8%,
+      color-mix(in srgb, var(--brasea-color-terracota) 11%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      44rem 28rem at 0% 108%,
+      color-mix(in srgb, var(--brasea-color-brasa) 7%, transparent),
+      transparent 70%
+    );
+  background-attachment: fixed;
+}
+
+/* .ws-card e .ws-kpi-hero vivem em packages/ui/src/base.css, junto de .brasea-card. */
+
+.ws-lift {
+  transition:
+    transform 220ms var(--brasea-easing-standard),
+    box-shadow 220ms var(--brasea-easing-standard),
+    border-color 220ms var(--brasea-easing-standard);
+}
+.ws-lift:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brasea-color-primary) 28%, var(--brasea-color-border));
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--brasea-color-carvao) 6%, transparent),
+    0 24px 40px -22px color-mix(in srgb, var(--brasea-color-primary) 34%, transparent);
+}
+
+.ws-nav-item {
+  position: relative;
+  transition:
+    background-color 160ms var(--brasea-easing-standard),
+    color 160ms var(--brasea-easing-standard);
+}
+.ws-nav-item[aria-current='page'] {
+  background: color-mix(in srgb, var(--brasea-color-primary) 11%, transparent);
+  color: var(--brasea-color-primary);
+}
+.ws-nav-item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 22%;
+  bottom: 22%;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brasea-color-primary);
+}
+.shell-sidebar,
+.shell-main {
+  transition:
+    width 180ms var(--brasea-easing-standard),
+    padding 180ms var(--brasea-easing-standard);
+}
+.shell-sidebar[data-collapsed='true'] .ws-nav-item[aria-current='page']::before {
+  left: 0;
+}
+
+.ws-nav-item:not([aria-current='page']):hover {
+  background: color-mix(in srgb, var(--brasea-color-primary) 6%, transparent);
+  color: var(--brasea-color-text-primary);
+}
+
+/* Entrada escalonada dos cartões. */
+@keyframes ws-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ws-rise {
+  animation: ws-rise 560ms var(--brasea-easing-standard) both;
+  animation-delay: calc(var(--ws-i, 0) * 70ms);
+}
+
+/* Desenho da linha do gráfico. */
+@keyframes ws-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ws-draw {
+  stroke-dasharray: 1;
+  animation: ws-draw 1100ms var(--brasea-easing-standard) 250ms both;
+}
+@keyframes ws-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ws-fade {
+  animation: ws-fade 700ms ease 700ms both;
+}
+
+/* Barras de nível preenchendo. */
+@keyframes ws-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.ws-grow {
+  transform-origin: left center;
+  animation: ws-grow 900ms var(--brasea-easing-standard) 400ms both;
+}
+
+/* Ponto vivo ("ao vivo"). */
+@keyframes ws-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.ws-ping {
+  animation: ws-ping 2.2s ease-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-rise,
+  .ws-draw,
+  .ws-fade,
+  .ws-grow,
+  .ws-ping {
+    animation: none;
+  }
+  .ws-draw {
+    stroke-dasharray: none;
+  }
+  .ws-lift,
+  .ws-nav-item,
+  .shell-sidebar,
+  .shell-main {
+    transition: none;
+  }
+  .ws-lift:hover {
+    transform: none;
+  }
+}

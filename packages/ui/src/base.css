@@ -1,0 +1,366 @@
+/* Base global BRASEA: tipografia, superfícies, foco e movimento reduzido. */
+@layer base {
+  html {
+    background-color: var(--brasea-color-canvas);
+    color: var(--brasea-color-text-primary);
+    font-family: var(--brasea-font-family);
+    font-size: 100%; /* respeita a escala de texto do usuário */
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--brasea-color-canvas);
+    color: var(--brasea-color-text-primary);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  ::selection {
+    background-color: var(--brasea-color-primary);
+    color: var(--brasea-color-on-primary);
+  }
+
+  :focus-visible {
+    outline: var(--brasea-focus-ring-width) solid var(--brasea-color-focus);
+    outline-offset: 3px;
+  }
+
+  /* Preenchimento automático: mantém a superfície e o texto do tema (sem amarelo do navegador). */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--brasea-color-text-primary);
+    caret-color: var(--brasea-color-text-primary);
+    -webkit-box-shadow: 0 0 0 1000px var(--brasea-color-surface) inset;
+    transition: background-color 600000s 0s;
+  }
+}
+
+/*
+ * Transição de tema (~250 ms): aplicada somente durante a troca, apenas em propriedades de cor
+ * e superfície. Sem transição global permanente.
+ */
+html.brasea-theme-transition,
+html.brasea-theme-transition *,
+html.brasea-theme-transition *::before,
+html.brasea-theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke !important;
+  transition-duration: var(--brasea-duration-theme) !important;
+  transition-timing-function: var(--brasea-easing-standard) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.brasea-theme-transition,
+  html.brasea-theme-transition *,
+  html.brasea-theme-transition *::before,
+  html.brasea-theme-transition *::after {
+    transition: none !important;
+  }
+}
+
+/* Animações utilitárias dos componentes. */
+@keyframes brasea-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brasea-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.brasea-spin {
+  animation: brasea-spin 800ms linear infinite;
+  transform-origin: center;
+}
+
+.brasea-reveal {
+  animation: brasea-reveal var(--brasea-duration-short) var(--brasea-easing-decelerate) both;
+}
+
+/*
+ * Sublinhado que se desenha no hover/foco. Usado em links funcionais (recuperação de acesso).
+ * Uma única transição de tamanho; sem laço.
+ */
+.brasea-link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  padding-bottom: 0.125rem;
+  transition: background-size var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+a:hover > .brasea-link-draw,
+a:focus-visible > .brasea-link-draw,
+.brasea-link-draw:hover,
+.brasea-link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+
+/*
+ * Campo suave (login premium): superfície preenchida, raio 16 px, rótulo flutuante.
+ * Foco = borda primária + halo, sem o retângulo offset de outline.
+ */
+.brasea-field {
+  position: relative;
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  border: 1px solid var(--brasea-color-border-control);
+  border-radius: var(--brasea-radius-panels);
+  background-color: var(--brasea-color-surface);
+  padding: 0 1.25rem;
+  transition:
+    border-color var(--brasea-duration-hover) var(--brasea-easing-standard),
+    box-shadow var(--brasea-duration-hover) var(--brasea-easing-standard),
+    background-color var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+.brasea-field:hover:not(:focus-within):not([data-invalid]) {
+  border-color: var(--brasea-color-text-secondary);
+}
+
+.brasea-field:focus-within {
+  outline: none;
+  border-color: var(--brasea-color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brasea-color-primary) 18%, transparent);
+}
+
+.brasea-field[data-invalid] {
+  border-color: var(--brasea-color-danger);
+}
+
+.brasea-field[data-invalid]:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brasea-color-danger) 18%, transparent);
+}
+
+.brasea-float-label {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: 50%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--brasea-color-text-secondary);
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  transition:
+    top var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    transform var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    font-size var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    letter-spacing var(--brasea-duration-hover) var(--brasea-easing-decelerate),
+    color var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+.brasea-field[data-trailing] .brasea-float-label {
+  right: 3.25rem;
+}
+
+.brasea-field:focus-within .brasea-float-label,
+.brasea-field:has(input:not(:placeholder-shown)) .brasea-float-label {
+  top: 0.55rem;
+  transform: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.brasea-field:focus-within .brasea-float-label {
+  color: var(--brasea-color-primary);
+}
+
+.brasea-field[data-invalid] .brasea-float-label {
+  color: var(--brasea-color-danger);
+}
+
+.brasea-field input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding-top: 1.15rem;
+  padding-bottom: 0.55rem;
+  border: 0;
+  background: transparent;
+  color: var(--brasea-color-text-primary);
+  caret-color: var(--brasea-color-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  outline: none;
+}
+
+.brasea-field input::placeholder {
+  color: var(--brasea-color-text-secondary);
+  opacity: 0;
+  transition: opacity var(--brasea-duration-hover) var(--brasea-easing-standard);
+}
+
+.brasea-field:focus-within input:placeholder-shown::placeholder {
+  opacity: 0;
+}
+
+.brasea-halo-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brasea-color-focus) 20%, transparent);
+}
+
+.brasea-cta:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--brasea-color-primary) 20%, transparent);
+}
+
+/* Superfície compartilhada. Os valores repetem o cartão aprovado da plataforma (.ws-card). */
+.ws-card,
+.brasea-card {
+  background: var(--brasea-color-surface);
+  border: 1px solid color-mix(in srgb, var(--brasea-color-border) 72%, transparent);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--brasea-color-carvao) 5%, transparent),
+    0 18px 36px -22px color-mix(in srgb, var(--brasea-color-carvao) 22%, transparent);
+}
+
+.brasea-card-interactive {
+  transition:
+    transform 220ms var(--brasea-easing-standard),
+    box-shadow 220ms var(--brasea-easing-standard),
+    border-color 220ms var(--brasea-easing-standard);
+}
+
+.brasea-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brasea-color-primary) 28%, var(--brasea-color-border));
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--brasea-color-carvao) 6%, transparent),
+    0 24px 40px -22px color-mix(in srgb, var(--brasea-color-primary) 34%, transparent);
+}
+
+.ws-kpi-hero,
+.brasea-card-signature {
+  color: var(--brasea-color-on-primary);
+  border-color: transparent;
+  background-image:
+    radial-gradient(
+      16rem 10rem at 100% 100%,
+      color-mix(in srgb, var(--brasea-color-terracota) 70%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--brasea-color-primary) 84%, var(--brasea-color-terracota)),
+      var(--brasea-color-primary-active)
+    );
+  box-shadow: 0 22px 36px -20px color-mix(in srgb, var(--brasea-color-primary) 70%, transparent);
+}
+
+.brasea-card-muted {
+  background: color-mix(
+    in srgb,
+    var(--brasea-color-surface-elevated) 55%,
+    var(--brasea-color-surface)
+  );
+}
+
+@keyframes brasea-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes brasea-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.brasea-overlay-in {
+  animation: brasea-overlay-in var(--brasea-duration-modal) var(--brasea-easing-standard) both;
+}
+
+.brasea-modal-in {
+  animation: brasea-modal-in var(--brasea-duration-modal) var(--brasea-easing-decelerate) both;
+}
+
+.brasea-drawer-in {
+  animation: brasea-modal-in var(--brasea-duration-drawer) var(--brasea-easing-decelerate) both;
+}
+
+@keyframes brasea-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.brasea-rise-in {
+  animation: brasea-rise-in var(--brasea-duration-enter) var(--brasea-easing-decelerate) both;
+}
+
+.brasea-chart-reveal {
+  animation: brasea-overlay-in var(--brasea-duration-chart) var(--brasea-easing-decelerate) both;
+}
+
+.brasea-brand-in {
+  animation: brasea-modal-in var(--brasea-duration-brand) var(--brasea-easing-decelerate) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brasea-spin {
+    animation: none;
+  }
+  .brasea-reveal {
+    animation: none;
+  }
+  .brasea-card-interactive,
+  .brasea-overlay-in,
+  .brasea-modal-in,
+  .brasea-drawer-in,
+  .brasea-rise-in,
+  .brasea-chart-reveal,
+  .brasea-brand-in {
+    animation: none;
+    transition: none;
+  }
+  .brasea-card-interactive:hover {
+    transform: none;
+  }
+  .brasea-link-draw {
+    transition: none;
+  }
+  .brasea-field,
+  .brasea-float-label,
+  .brasea-field input::placeholder {
+    transition: none;
+  }
+}

@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import '@brasea/ui/theme.css';
+@import '@brasea/ui/base.css';
+@import '../../experiences/workspace/workspace.css';
+@import '../../experiences/authentication/auth-panel.css';
+
+/* Tailwind não rastreia pacotes ligados por link simbólico: declarar as fontes de classes. */
+@source '../../../../../packages/ui/src';
+@source '../../experiences';

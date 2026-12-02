@@ -2,7 +2,9 @@
 *.sh text eol=lf
 *.cmd text eol=crlf
 *.png binary
+*.woff2 binary
 *.ico binary
 *.zip binary
 *.docx binary
-
+services/identity-service/mvnw text eol=lf
+services/gateway/mvnw text eol=lf

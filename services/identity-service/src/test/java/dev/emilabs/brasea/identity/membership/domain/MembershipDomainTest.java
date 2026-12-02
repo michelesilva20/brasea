@@ -1,0 +1,51 @@
+package dev.emilabs.brasea.identity.membership.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.time.Instant;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class MembershipDomainTest {
+
+  private final Instant now = Instant.parse("2026-11-30T18:00:00Z");
+  private final UUID organizationId = UUID.randomUUID();
+  private final UUID profileId = UUID.randomUUID();
+
+  @Test
+  void ownerStartsActiveAndCannotChangeThroughTheCommonFlow() {
+    Membership owner = Membership.owner(UUID.randomUUID(), organizationId, profileId, now);
+    assertThat(owner.activeOwner()).isTrue();
+    assertThat(owner.version()).isZero();
+    assertThat(RolePermissions.scope(owner.role())).isEqualTo(AccessScope.ORGANIZATION);
+    assertThat(RolePermissions.allows(owner.role(), owner.status(), BusinessPermission.MEMBERSHIP_ASSIGN)).isTrue();
+    assertThatThrownBy(() -> owner.changeRole(MembershipRole.MANAGER, now)).isInstanceOf(InvalidMembershipException.class);
+    assertThatThrownBy(() -> owner.suspend(now)).isInstanceOf(InvalidMembershipException.class);
+    assertThatThrownBy(() -> Membership.subordinate(UUID.randomUUID(), organizationId, profileId, MembershipRole.OWNER, now))
+        .isInstanceOf(InvalidMembershipException.class);
+  }
+
+  @Test
+  void subordinateChangesRoleSuspendsAndReactivatesWithoutANoOpVersionBump() {
+    Membership cashier = Membership.subordinate(UUID.randomUUID(), organizationId, profileId, MembershipRole.CASHIER, now);
+    assertThat(cashier.changeRole(MembershipRole.CASHIER, now.plusSeconds(1))).isSameAs(cashier);
+    Membership manager = cashier.changeRole(MembershipRole.MANAGER, now.plusSeconds(2));
+    assertThat(manager.role()).isEqualTo(MembershipRole.MANAGER);
+    assertThat(manager.version()).isEqualTo(1);
+    assertThat(manager.suspend(now.plusSeconds(3)).suspend(now.plusSeconds(4)).status()).isEqualTo(MembershipStatus.SUSPENDED);
+    Membership suspended = manager.suspend(now.plusSeconds(3));
+    assertThat(suspended.reactivate(now.plusSeconds(5)).status()).isEqualTo(MembershipStatus.ACTIVE);
+    assertThatThrownBy(() -> cashier.changeRole(MembershipRole.OWNER, now)).isInstanceOf(InvalidMembershipException.class);
+    assertThat(RolePermissions.granted(MembershipRole.CASHIER, MembershipStatus.SUSPENDED)).isEmpty();
+    assertThat(RolePermissions.allows(MembershipRole.CASHIER, MembershipStatus.ACTIVE, BusinessPermission.MEMBERSHIP_READ)).isFalse();
+    assertThat(RolePermissions.allows(MembershipRole.KITCHEN, MembershipStatus.ACTIVE, BusinessPermission.KITCHEN_ACCESS)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.MEMBERSHIP_ASSIGN)).isFalse();
+  }
+
+  @Test
+  void assignmentRequiresTheSameTenantPieces() {
+    assertThatThrownBy(() -> new UnitAssignment(null, organizationId, UUID.randomUUID(), now))
+        .isInstanceOf(InvalidMembershipException.class);
+  }
+}

@@ -1,0 +1,912 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Catalog
+  version: 1.0.0
+  summary: Produtos comercializáveis e categorias do catálogo da organização (ENG-014).
+  description: >
+    Módulo Catalog do operations-service. O catálogo pertence à organização; as unidades
+    o compartilham. Toda operação consulta a decisão vigente do identity-service
+    (catalog.read para leitura, catalog.manage para escrita, matriz 2026.11.30) antes de
+    abrir a transação e estabelecer o contexto transaction-local usado pelo RLS.
+    Papéis com escopo de unidade (MANAGER) informam unitId de uma unidade atribuída.
+    Não há exclusão física, custo, margem, estoque, receita ou preço de cardápio.
+    Pelo navegador, as mesmas rotas passam pelo gateway (sessão + CSRF + TokenRelay).
+servers:
+  - url: http://127.0.0.1:8082
+    description: Operations local, restrito ao loopback.
+security:
+  - bearerAuth: []
+tags:
+  - name: products
+    description: Produtos comercializáveis.
+  - name: categories
+    description: Categorias de produtos.
+paths:
+  /api/v1/operations/organizations/{organizationId}/products:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [products]
+      operationId: listProducts
+      summary: Lista paginada de produtos com busca, filtros e ordenação controlada.
+      description: Requer catalog.read. Totais e filtros respeitam somente a organização autorizada.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/StatusFilter'
+        - name: sort
+          in: query
+          required: false
+          description: Campo e direção. Padrão name,asc. Desempate estável por id.
+          schema:
+            type: string
+            enum:
+              - name
+              - name,asc
+              - name,desc
+              - sku
+              - sku,asc
+              - sku,desc
+              - basePrice
+              - basePrice,asc
+              - basePrice,desc
+              - updatedAt
+              - updatedAt,asc
+              - updatedAt,desc
+              - createdAt
+              - createdAt,asc
+              - createdAt,desc
+      responses:
+        '200':
+          description: Página de produtos.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [products]
+      operationId: createProduct
+      summary: Cria produto na organização.
+      description: >
+        Requer catalog.manage e Idempotency-Key. Mesma chave e mesmo conteúdo devolvem o
+        recurso criado (Idempotent-Replayed: true) depois de nova autorização; mesma chave
+        com conteúdo diferente responde 409 IDEMPOTENCY_CONFLICT. A categoria precisa estar ativa.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/ProductCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/products/{productId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [products]
+      operationId: getProduct
+      summary: Consulta um produto.
+      responses:
+        '200':
+          $ref: '#/components/responses/ProductOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    patch:
+      tags: [products]
+      operationId: updateProduct
+      summary: Atualiza atributos permitidos do produto.
+      description: >
+        Requer catalog.manage e If-Match com a versão atual. Campos ausentes não mudam;
+        description null limpa a descrição. Status muda só por archive e reactivate.
+        Sem mudança efetiva, a versão não avança e não há auditoria.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProductOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/products/{productId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [products]
+      operationId: archiveProduct
+      summary: Arquiva o produto (sem exclusão física).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProductOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/products/{productId}/reactivate:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [products]
+      operationId: reactivateProduct
+      summary: Reativa o produto. A categoria atual precisa estar ativa.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProductOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/catalog/summary:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [products]
+      operationId: getCatalogSummary
+      summary: Indicadores reais do catálogo, contados no banco.
+      responses:
+        '200':
+          description: Contagens da organização autorizada.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/categories:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [categories]
+      operationId: listProductCategories
+      summary: Lista paginada de categorias com contagem real de produtos ativos.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/StatusFilter'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [name, 'name,asc', 'name,desc', updatedAt, 'updatedAt,asc', 'updatedAt,desc']
+      responses:
+        '200':
+          description: Página de categorias.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [categories]
+      operationId: createProductCategory
+      summary: Cria categoria. Nome normalizado único na organização.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryWrite'
+      responses:
+        '201':
+          $ref: '#/components/responses/CategoryCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/categories/{categoryId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CategoryId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [categories]
+      operationId: getProductCategory
+      summary: Consulta uma categoria.
+      responses:
+        '200':
+          $ref: '#/components/responses/CategoryOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    patch:
+      tags: [categories]
+      operationId: updateProductCategory
+      summary: Atualiza nome e descrição da categoria.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/CategoryOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/categories/{categoryId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CategoryId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [categories]
+      operationId: archiveProductCategory
+      summary: Arquiva a categoria. Recusa com CATEGORY_IN_USE se houver produto ativo.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/CategoryOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/categories/{categoryId}/reactivate:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CategoryId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [categories]
+      operationId: reactivateProductCategory
+      summary: Reativa a categoria.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/CategoryOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token com audiência brasea-operations (no navegador, relayed pelo gateway).
+  headers:
+    CorrelationId:
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    ETag:
+      description: Versão atual do recurso entre aspas, por exemplo "3".
+      schema:
+        type: string
+        pattern: '^"\d+"$'
+    IdempotentReplayed:
+      description: Presente com true quando a resposta repete uma criação anterior.
+      schema:
+        type: string
+        enum: ['true']
+  parameters:
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      description: Organização pedida. Não é prova de autorização.
+      schema:
+        type: string
+        format: uuid
+    UnitId:
+      name: unitId
+      in: query
+      required: false
+      description: Unidade do contexto. Obrigatória para papéis com escopo de unidade.
+      schema:
+        type: string
+        format: uuid
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Escopo organização + ator + operação. Retenção indefinida nesta versão.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{16,80}$'
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag da versão lida. Ausente responde 428; desatualizada responde 412.
+      schema:
+        type: string
+        pattern: '^(W/)?"?\d{1,18}"?$'
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 100000
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Search:
+      name: search
+      in: query
+      required: false
+      description: Busca sem diferenciar maiúsculas no nome e no SKU (produtos) ou no nome (categorias).
+      schema:
+        type: string
+        maxLength: 100
+    StatusFilter:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [ACTIVE, ARCHIVED, ALL]
+        default: ACTIVE
+  responses:
+    ProductOk:
+      description: Produto.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Product'
+    ProductCreated:
+      description: Produto criado ou repetição idempotente.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Product'
+    CategoryOk:
+      description: Categoria.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Category'
+    CategoryCreated:
+      description: Categoria criada ou repetição idempotente.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Category'
+    BadRequest:
+      description: >
+        Validação (PRODUCT_VALIDATION_FAILED, CATEGORY_VALIDATION_FAILED), consulta inválida
+        (INVALID_QUERY), JSON malformado (MALFORMED_REQUEST), contexto inválido
+        (TENANT_CONTEXT_INVALID) ou chave ausente (IDEMPOTENCY_KEY_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Unauthorized:
+      description: Token ausente, inválido, expirado ou com audiência inadequada (AUTHENTICATION_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Forbidden:
+      description: Permissão ausente (ACCESS_DENIED) ou unidade não autorizada (BUSINESS_UNIT_NOT_AUTHORIZED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    NotFound:
+      description: PRODUCT_NOT_FOUND ou CATEGORY_NOT_FOUND. Recurso de outra organização também responde assim.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Conflict:
+      description: >
+        PRODUCT_SKU_CONFLICT, CATEGORY_NAME_CONFLICT, CATEGORY_IN_USE, CATEGORY_ARCHIVED
+        ou IDEMPOTENCY_CONFLICT.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionConflict:
+      description: VERSION_CONFLICT. Outra alteração chegou antes.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionRequired:
+      description: VERSION_REQUIRED. If-Match ausente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    IdentityUnavailable:
+      description: IDENTITY_UNAVAILABLE. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    AuthorizationTimeout:
+      description: AUTHORIZATION_TIMEOUT. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+  schemas:
+    Money:
+      type: object
+      additionalProperties: false
+      required: [amount, currency]
+      description: >
+        Decimal textual com ponto e até duas casas, entre 0.01 e 999999.99. Mais casas são
+        recusadas, nunca arredondadas. Moeda autorizada nesta versão: BRL.
+      properties:
+        amount:
+          type: string
+          pattern: '^\d{1,6}(\.\d{1,2})?$'
+          examples: ['42.90']
+        currency:
+          type: string
+          enum: [BRL]
+    CatalogStatus:
+      type: string
+      enum: [ACTIVE, ARCHIVED]
+    Sku:
+      type: string
+      description: Normalizado em maiúsculas. Único na organização.
+      pattern: '^\s*[A-Za-z0-9]([A-Za-z0-9._-]{0,30}[A-Za-z0-9])?\s*$'
+      maxLength: 40
+    Product:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          organizationId,
+          categoryId,
+          categoryName,
+          name,
+          description,
+          sku,
+          basePrice,
+          status,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        sku:
+          type: string
+          pattern: '^[A-Z0-9]([A-Z0-9._-]{0,30}[A-Z0-9])?$'
+        basePrice:
+          $ref: '#/components/schemas/Money'
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    ProductCreate:
+      type: object
+      additionalProperties: false
+      required: [name, sku, categoryId, basePrice]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        sku:
+          $ref: '#/components/schemas/Sku'
+        categoryId:
+          type: string
+          format: uuid
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        basePrice:
+          $ref: '#/components/schemas/Money'
+    ProductUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        sku:
+          $ref: '#/components/schemas/Sku'
+        categoryId:
+          type: string
+          format: uuid
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        basePrice:
+          $ref: '#/components/schemas/Money'
+    ProductPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    Category:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          organizationId,
+          name,
+          description,
+          status,
+          activeProductCount,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+        activeProductCount:
+          type: integer
+          minimum: 0
+          description: Contagem real de produtos ativos associados.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    CategoryWrite:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: [string, 'null']
+          maxLength: 500
+    CategoryUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: [string, 'null']
+          maxLength: 500
+    CategoryPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    CatalogSummary:
+      type: object
+      additionalProperties: false
+      required: [totalProducts, activeProducts, archivedProducts, activeCategories]
+      properties:
+        totalProducts:
+          type: integer
+          minimum: 0
+        activeProducts:
+          type: integer
+          minimum: 0
+        archivedProducts:
+          type: integer
+          minimum: 0
+        activeCategories:
+          type: integer
+          minimum: 0

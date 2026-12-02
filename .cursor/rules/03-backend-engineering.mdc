@@ -1,0 +1,13 @@
+---
+description: Engenharia backend Java/Spring
+globs: services/**
+alwaysApply: false
+---
+
+# Backend
+- Consistência: alinhar com `AGENTS.md`; esta regra não o substitui.
+- Java 25 LTS, Spring Boot, Maven por serviço. Maven é dependência futura, não requisito da fundação. Versões concretas de Boot/Cloud/AI só com evidência da documentação oficial; não presumir compatibilidade.
+- Casos de uso na camada application; portas/adaptadores; domínio sem dependência de framework.
+- Transações no limite do caso de uso; validação na borda; erros padronizados; valores monetários em decimal.
+- Flyway para migrações; testes JUnit, ArchUnit e Testcontainers conforme `09-testing-quality`.
+- Ativo apenas quando missão autorizar desenvolvimento.
