@@ -5,10 +5,11 @@ A fundação Contract-First começa aqui. Os arquivos descrevem somente o que es
 - `openapi/identity.v1.yaml` — perfil, organizações, unidades, membros e contexto empresarial do navegador.
 - `openapi/identity-internal.v1.yaml` — decisão interna de autorização entre serviços; não é exposta pelo gateway.
 - `openapi/operations.v1.yaml` — fundação do operations-service e diagnóstico transitório de contexto autorizado.
+- `openapi/catalog.v1.yaml` — produtos e categorias do catálogo da organização (ENG-014): paginação, busca, filtros, ordenação controlada, Idempotency-Key, If-Match/ETag e Problem Details.
 - `openapi/gateway.v1.yaml` — health do gateway, sessão, OIDC, encaminhamentos de identity e `GET /api/v1/operations/context`.
 - `openapi/common/problem-details.yaml` — formato de erro `application/problem+json`.
 
-Não há contratos de events, produtos, estoque, receitas ou pedidos. A resposta de sessão não inclui token OAuth.
+Não há contratos de events, ingredientes, estoque, receitas ou pedidos. A resposta de sessão não inclui token OAuth.
 
 Validação com Redocly CLI 2.14.0:
 

@@ -1,13 +1,13 @@
 # Estado atual — BRASEA
 
-Atualizado em 30/11/2026. A ENG-012 permanece concluída localmente. A ENG-013 está concluída localmente: fundação do operations-service com audiência própria, autorização empresarial via Identity e RLS de fixture. Relatório: `docs/engineering/reports/BRASEA-ENG-013-RPT.md`.
+Atualizado em 02/12/2026. A ENG-014 está concluída localmente: catálogo de produtos e categorias no operations-service, com RLS real, autorização via Identity, idempotência, optimistic locking, auditoria, contrato `catalog.v1.yaml`, rotas no gateway e Management autenticado (Produtos e Categorias). Relatório: `docs/engineering/reports/BRASEA-ENG-014-RPT.md`. A ENG-013 permanece concluída (`docs/engineering/reports/BRASEA-ENG-013-RPT.md`).
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch atual: `feat/eng-013-operations-foundation`, criada a partir de `4f460a2` em `feat/eng-012-intelligent-workspace`. Sem push/merge. `origin/main` permanece em `8ff0bd7`.
+- Branch da ENG-014: `feat/eng-014-products-categories`, criada a partir de `4058321` (tip da ENG-013). Merge em `main` e push autorizados pela proprietária em 01/12/2026, condicionados ao quality gate.
 
 ## Código e testes
 
@@ -132,6 +132,12 @@ Concluída localmente em 30/11/2026 na branch `feat/eng-013-operations-foundatio
 
 Quality gate: operations 24/24, identity 34/34, gateway 18/18 (1 ignorado), OpenAPI lint exit 0 com 17 avisos. Smoke dos quatro papéis, fail-closed com Identity parado (`IDENTITY_UNAVAILABLE`) e revogação do MANAGER (200 → 403 → 200) foram executados de verdade. Frontend não foi alterado. Sem push, merge ou deploy.
 
+## Execução ENG-014
+
+Concluída localmente em 02/12/2026. Módulo `catalog` no operations-service (Spring Modulith: `foundation` + `catalog`). V2 cria `product_categories`, `products`, `catalog_audit` e `catalog_idempotency`, com FK composta por organização, unicidade de SKU e nome por organização, RLS FORCE (leitura por organização; escrita exige `catalog.manage`), grants por coluna sem DELETE e gatilhos contra a corrida arquivar × associar. A V2 foi aplicada no volume local. OWNER gerencia; MANAGER lê com unidade atribuída; CASHIER e KITCHEN sem catálogo. Money: BRL, 0,01 a 999.999,99, sem arredondamento. SKU informado, único por organização. O gateway publica só as rotas do catálogo, remove `Brasea-Actor-Token` e aceita no CORS a origem da `public-base-url`. `/app/management/products` e `/app/management/categories` usam o Design System; Management fica disponível só com `catalog.read`. ArchUnit único 1.5.1.
+
+Quality gate: operations 53/53, identity 34/34, gateway 21 (1 ignorado), OpenAPI válido com 18 avisos, Vitest 188/188, Playwright 66/66 (porta 4174), build (entrada 379,64 kB), Storybook, `verify-foundation.ps1` REQUIRED PASS, E2E ao vivo 1/1 com 28 capturas em `docs/engineering/evidence/BRASEA-ENG-014/`. Ambiente desta máquina: Docker Desktop precisou ter pastas de sockets antigos renomeadas; AF_UNIX falha na pasta Temp (`JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:	mprasea-afunix` na sessão); a 5173 estava ocupada por outro projeto e o ensaio usou 5174.
+
 ## Próxima missão
 
-BRASEA-ENG-014 — Products & Categories, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.
+BRASEA-ENG-015 — Ingredient Management, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.

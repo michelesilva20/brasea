@@ -2,7 +2,7 @@
 
 Food Service Operating System AI-native da EMILABS. Posicionamento: The Modern Table.
 
-Este repositório contém a fundação documental, a experiência de autenticação, a pré-visualização navegável da plataforma, a fundação local de backend e o perfil de negócio da pessoa autenticada. Não há organização, unidade, RBAC, RLS nem deploy.
+Este repositório contém a fundação documental, a experiência de autenticação, a pré-visualização navegável da plataforma, a fundação local de backend e o perfil de negócio da pessoa autenticada. Desde então vieram organização, unidade, RBAC contextual, o operations-service e, na ENG-014, o catálogo de produtos e categorias com RLS real e o Management autenticado. Não há deploy. Estado detalhado em `CURRENT_STATE.md`.
 
 ## Estado atual
 

@@ -11,7 +11,16 @@ Fundação executável do núcleo operacional da BRASEA.
 - Tenant context transaction-local após decisão positiva
 - Endpoint transitório `GET /api/v1/operations/context`
 
-Não inclui produtos, ingredientes, estoque, receitas, cardápios ou pedidos.
+Não inclui ingredientes, estoque, receitas, cardápios ou pedidos.
+
+## Catalog (ENG-014)
+
+- Módulo `dev.emilabs.brasea.operations.catalog` (domain, application, adapter); casos de uso explícitos com `CatalogAccess` (decisão do Identity → transação → GUCs transaction-local).
+- Rotas `/api/v1/operations/organizations/{organizationId}/products`, `/categories` e `/catalog/summary`, com `…/{id}/archive` e `…/{id}/reactivate`. Contrato: `contracts/openapi/catalog.v1.yaml`.
+- Leitura `catalog.read`, escrita `catalog.manage`; papéis de unidade enviam `unitId` de uma unidade atribuída.
+- Migration `V2__catalog_products_categories.sql`: RLS FORCE, grants por coluna sem DELETE, auditoria transacional, idempotência durável e gatilhos de categoria.
+- Money em BRL (0,01–999.999,99, escala 2, sem arredondamento). SKU informado, único por organização.
+- Relatório: `docs/engineering/reports/BRASEA-ENG-014-RPT.md`.
 
 ## Stack
 
@@ -20,7 +29,7 @@ Não inclui produtos, ingredientes, estoque, receitas, cardápios ou pedidos.
 - Spring Modulith 2.2.0 (verificação modular; sem publicação distribuída de eventos)
 - Spring Security OAuth2 Resource Server
 - Spring Data JPA + Flyway + PostgreSQL
-- ArchUnit 1.4.1
+- ArchUnit 1.5.1 (versão única, a mesma do Spring Modulith)
 - Testcontainers
 
 ## Porta local
