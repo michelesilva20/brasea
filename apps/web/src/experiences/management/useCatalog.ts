@@ -15,7 +15,14 @@ export function useCatalogScope(): {
   const access = business.access
   const organizationId = business.organizationId
   const unitScoped = access.status === 'ready' && access.scope === 'UNIT'
-  const unitId = unitScoped ? business.unitId : null
+  // Papéis subordinados não listam unidades no Identity; a unidade vem do contexto
+  // autorizado (unitIds). O operations-service revalida a unidade em cada chamada.
+  const assigned = access.status === 'ready' ? (access.unitIds[0] ?? null) : null
+  const selected =
+    business.unitId && access.status === 'ready' && access.unitIds.includes(business.unitId)
+      ? business.unitId
+      : assigned
+  const unitId = unitScoped ? selected : null
   const scope = useMemo(
     () =>
       organizationId && access.status === 'ready' && (!unitScoped || unitId)

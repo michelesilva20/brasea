@@ -145,7 +145,7 @@ export function CategoryCard({ category, actions }: { category: Category; action
   return (
     <Card as="article" variant="interactive" className="flex h-full flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="m-0 text-base font-semibold">{category.name}</h3>
+        <h2 className="m-0 text-base font-semibold">{category.name}</h2>
         <CatalogStatusBadge status={category.status} />
       </div>
       <p className="m-0 min-h-10 text-sm text-fg-muted">

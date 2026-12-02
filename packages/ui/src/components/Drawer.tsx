@@ -59,12 +59,12 @@ export function Drawer({
           side === 'right' ? 'right-0' : 'left-0',
         )}
       >
-        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <h2 id={titleId} className="m-0 text-base font-semibold">
             {title}
           </h2>
           <IconButton label="Fechar" variant="ghost" icon={<X size={18} />} onClick={onClose} />
-        </header>
+        </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
       </div>
     </div>,

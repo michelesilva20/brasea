@@ -693,7 +693,21 @@ components:
     Product:
       type: object
       additionalProperties: false
-      required: [id, organizationId, categoryId, categoryName, name, description, sku, basePrice, status, createdAt, updatedAt, version]
+      required:
+        [
+          id,
+          organizationId,
+          categoryId,
+          categoryName,
+          name,
+          description,
+          sku,
+          basePrice,
+          status,
+          createdAt,
+          updatedAt,
+          version,
+        ]
       properties:
         id:
           type: string
@@ -792,7 +806,18 @@ components:
     Category:
       type: object
       additionalProperties: false
-      required: [id, organizationId, name, description, status, activeProductCount, createdAt, updatedAt, version]
+      required:
+        [
+          id,
+          organizationId,
+          name,
+          description,
+          status,
+          activeProductCount,
+          createdAt,
+          updatedAt,
+          version,
+        ]
       properties:
         id:
           type: string

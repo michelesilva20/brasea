@@ -130,7 +130,7 @@ export function Modal({
           widths[size],
         )}
       >
-        <header className="flex items-start gap-4 border-b border-line px-6 py-4">
+        <div className="flex items-start gap-4 border-b border-line px-6 py-4">
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="m-0 text-lg font-semibold tracking-[-0.02em]">
               {title}
@@ -144,12 +144,12 @@ export function Modal({
           {dismissible ? (
             <IconButton label="Fechar" variant="ghost" icon={<X size={18} />} onClick={onClose} />
           ) : null}
-        </header>
+        </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
         {footer ? (
-          <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-line px-6 py-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line px-6 py-4">
             {footer}
-          </footer>
+          </div>
         ) : null}
       </div>
     </div>,
