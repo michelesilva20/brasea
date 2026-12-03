@@ -120,7 +120,7 @@ class CatalogIT {
   @Test
   void migrationsAreAppliedAndRuntimeHasMinimalPrivileges() throws Exception {
     assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info -> info.getVersion() != null)
-        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2");
+        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3");
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     try (var connection = admin(); var statement = connection.createStatement()) {
       for (String table : List.of("product_categories", "products", "catalog_audit", "catalog_idempotency")) {
@@ -165,7 +165,7 @@ class CatalogIT {
     var base = Flyway.configure().dataSource(url, "operations_migrator", MIGRATOR_PASSWORD)
         .schemas("operations").defaultSchema("operations").createSchemas(true).locations("classpath:db/migration");
     assertThat(base.target("1").load().migrate().migrationsExecuted).isEqualTo(1);
-    var upgrade = base.target("latest").load().migrate();
+    var upgrade = base.target("2").load().migrate();
     assertThat(upgrade.migrationsExecuted).isEqualTo(1);
     assertThat(upgrade.targetSchemaVersion).isEqualTo("2");
   }
