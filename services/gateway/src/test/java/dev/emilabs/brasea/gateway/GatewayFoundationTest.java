@@ -197,6 +197,21 @@ class GatewayFoundationTest {
         .header("If-Match", "\"0\"")
         .exchange()
         .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).post()
+        .uri("/api/v1/operations/organizations/6f1c2f9e-4c55-4a4d-9d43-0b5b1a2f3c11/ingredients")
+        .header("Idempotency-Key", "gateway-csrf-check-0002")
+        .exchange()
+        .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).patch()
+        .uri("/api/v1/operations/organizations/6f1c2f9e-4c55-4a4d-9d43-0b5b1a2f3c11/ingredients/0b6d1d7a-2a38-4f9e-9b0b-3e2f57a9c8d4")
+        .header("If-Match", "\"0\"")
+        .exchange()
+        .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).post()
+        .uri("/api/v1/operations/organizations/6f1c2f9e-4c55-4a4d-9d43-0b5b1a2f3c11/ingredient-categories/0b6d1d7a-2a38-4f9e-9b0b-3e2f57a9c8d4/archive")
+        .header("If-Match", "\"0\"")
+        .exchange()
+        .expectStatus().isForbidden();
     assertThat(HITS.get()).isEqualTo(before);
   }
 
