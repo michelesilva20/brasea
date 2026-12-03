@@ -1,12 +1,9 @@
 package dev.emilabs.brasea.operations.catalog.application;
 
 import dev.emilabs.brasea.operations.catalog.application.CatalogModels.AuditEntry;
+import dev.emilabs.brasea.operations.foundation.application.RequestFingerprint;
 import dev.emilabs.brasea.operations.foundation.domain.AuthorizedTenant;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -37,20 +34,7 @@ public final class CatalogSupport {
 
   /** Hash canônico dos campos já normalizados, com prefixo de tamanho (sem ambiguidade de separador). */
   public static String canonicalHash(String operation, String... fields) {
-    StringBuilder canonical = new StringBuilder("v1:").append(operation);
-    for (String field : fields) {
-      if (field == null) {
-        canonical.append("|-");
-      } else {
-        canonical.append('|').append(field.length()).append(':').append(field);
-      }
-    }
-    try {
-      byte[] digest = MessageDigest.getInstance("SHA-256").digest(canonical.toString().getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(digest);
-    } catch (NoSuchAlgorithmException exception) {
-      throw new IllegalStateException("SHA-256 indisponível.", exception);
-    }
+    return RequestFingerprint.of(operation, fields);
   }
 
   public static AuditEntry audit(

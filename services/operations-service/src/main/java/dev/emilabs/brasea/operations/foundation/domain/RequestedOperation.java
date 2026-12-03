@@ -1,13 +1,21 @@
 package dev.emilabs.brasea.operations.foundation.domain;
 
+import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Operação pedida ao Identity. Somente permissões conhecidas pelo operations-service seguem
+ * para a decisão; qualquer outra é recusada antes da chamada (fail-closed).
+ */
 public record RequestedOperation(UUID organizationId, UUID unitId, String permission) {
 
   public static final String FOUNDATION_PERMISSION = "catalog.read";
   public static final String CATALOG_READ = "catalog.read";
   public static final String CATALOG_MANAGE = "catalog.manage";
-  private static final java.util.Set<String> KNOWN = java.util.Set.of(CATALOG_READ, CATALOG_MANAGE);
+  /** Matriz técnica 2026.12.03 (ENG-015). catalog.* e inventory.* não autorizam ingredientes. */
+  public static final String INGREDIENTS_READ = "ingredients.read";
+  public static final String INGREDIENTS_MANAGE = "ingredients.manage";
+  private static final Set<String> KNOWN = Set.of(CATALOG_READ, CATALOG_MANAGE, INGREDIENTS_READ, INGREDIENTS_MANAGE);
 
   public RequestedOperation {
     if (organizationId == null) {
