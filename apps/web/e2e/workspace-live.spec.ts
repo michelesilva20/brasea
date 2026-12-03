@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { settle } from './support/evidence.ts'
 
 const live = process.env['BRASEA_LIVE_ROLES'] === 'true'
 const evidence = path.resolve('docs/engineering/evidence/BRASEA-ENG-012')
@@ -25,14 +26,17 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await expect(owner.page.getByRole('link', { name: 'Equipe', exact: true })).toBeVisible()
     await expect(owner.page.getByRole('link', { name: /Management/ })).toHaveCount(0)
     await expect(owner.page.getByText(/Forno 27/)).toHaveCount(0)
+    await settle(owner.page)
     await owner.page.screenshot({
       path: path.join(evidence, 'owner-light-desktop.png'),
       fullPage: true,
     })
+    await settle(owner.page)
     await owner.page.locator('header').screenshot({
       path: path.join(evidence, 'owner-switchers.png'),
     })
     await owner.page.getByRole('button', { name: 'Experiências' }).click()
+    await settle(owner.page)
     await owner.page.getByRole('dialog', { name: 'Experiências' }).screenshot({
       path: path.join(evidence, 'application-switcher.png'),
     })
@@ -43,10 +47,12 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
       'aria-disabled',
       'true',
     )
+    await settle(owner.page)
     await palette.screenshot({ path: path.join(evidence, 'command-palette.png') })
     await owner.page.keyboard.press('Escape')
 
     await owner.page.getByRole('button', { name: 'Ativar tema escuro' }).click()
+    await settle(owner.page)
     await owner.page.screenshot({
       path: path.join(evidence, 'owner-dark-desktop.png'),
       fullPage: true,
@@ -62,6 +68,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await expect(manager.page.getByRole('link', { name: 'Empresa', exact: true })).toHaveCount(0)
     await expect(manager.page.getByRole('link', { name: 'Equipe', exact: true })).toBeVisible()
     await expect(manager.page.getByLabel('Unidade')).toBeVisible()
+    await settle(manager.page)
     await manager.page.screenshot({
       path: path.join(evidence, 'manager-desktop.png'),
       fullPage: true,
@@ -72,6 +79,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await expect(cashier.page.getByRole('link', { name: 'Empresa', exact: true })).toHaveCount(0)
     await expect(cashier.page.getByRole('link', { name: 'Equipe', exact: true })).toHaveCount(0)
     await expect(cashier.page.getByRole('heading', { name: 'Kitchen' })).toHaveCount(0)
+    await settle(cashier.page)
     await cashier.page.screenshot({
       path: path.join(evidence, 'cashier-desktop.png'),
       fullPage: true,
@@ -81,6 +89,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await expectWorkspace(kitchen.page, 'Kitchen')
     await expect(kitchen.page.getByRole('link', { name: 'Empresa', exact: true })).toHaveCount(0)
     await expect(kitchen.page.getByRole('heading', { name: 'POS' })).toHaveCount(0)
+    await settle(kitchen.page)
     await kitchen.page.screenshot({
       path: path.join(evidence, 'kitchen-desktop.png'),
       fullPage: true,
@@ -88,6 +97,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
 
     await cashier.page.goto('/app/settings/organization')
     await expect(cashier.page.getByText('Acesso indisponível')).toBeVisible()
+    await settle(cashier.page)
     await cashier.page.screenshot({
       path: path.join(evidence, 'acesso-direto-negado.png'),
       fullPage: true,
@@ -102,6 +112,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await owner.page.evaluate(() => window.localStorage.removeItem('brasea.organization'))
     await owner.page.goto('/app/workspace')
     await expect(owner.page.getByRole('link', { name: 'Abrir onboarding' })).toBeVisible()
+    await settle(owner.page)
     await owner.page.screenshot({
       path: path.join(evidence, 'sem-organizacao.png'),
       fullPage: true,
@@ -114,6 +125,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await expect(owner.page).toHaveURL(/\/app\/account/)
     await owner.page.goto('/app/workspace')
     await expect(owner.page.getByRole('heading', { name: 'Continuar' })).toBeVisible()
+    await settle(owner.page)
     await owner.page.screenshot({ path: path.join(evidence, 'continuidade.png'), fullPage: true })
 
     for (const viewport of [
@@ -131,6 +143,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
       )
       expect(overflow, viewport.name).toBe(false)
+      await settle(owner.page)
       await owner.page.screenshot({
         path: path.join(evidence, `owner-${viewport.name}.png`),
         fullPage: true,
@@ -140,6 +153,7 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await kitchen.page.route('**/api/v1/identity/organizations', (route) => route.abort('failed'))
     await kitchen.page.goto('/app/workspace')
     await expect(kitchen.page.getByText('Não foi possível consultar a organização.')).toBeVisible()
+    await settle(kitchen.page)
     await kitchen.page.screenshot({
       path: path.join(evidence, 'gateway-indisponivel.png'),
       fullPage: true,

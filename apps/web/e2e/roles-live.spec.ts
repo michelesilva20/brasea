@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { capture } from './support/evidence.ts'
 
 const live = process.env['BRASEA_LIVE_ROLES'] === 'true'
 const ORG = '0c17a22a-6d26-49cb-9d5b-847f26184ee8'
@@ -533,7 +534,7 @@ async function api(
 }
 
 async function shot(page: Page, name: string) {
-  await page.screenshot({ path: path.join(evidence, name), fullPage: true })
+  await capture(page, path.join(evidence, name))
 }
 
 function required(name: string) {
