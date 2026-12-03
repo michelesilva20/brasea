@@ -98,10 +98,68 @@ class OperationsArchitectureTest {
   }
 
   @Test
-  void modulithVerifiesFoundationAndCatalogModules() {
+  void ingredientsDomainDependsOnlyOnItself() {
+    noClasses()
+        .that().resideInAPackage("..ingredients.domain..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..ingredients.application..", "..ingredients.adapter..", "..foundation..", "..catalog..")
+        .check(operations);
+  }
+
+  @Test
+  void ingredientsAndCatalogDoNotReachEachOther() {
+    noClasses()
+        .that().resideInAPackage("..operations.ingredients..")
+        .should().dependOnClassesThat().resideInAPackage("..operations.catalog..")
+        .check(operations);
+    noClasses()
+        .that().resideInAPackage("..operations.catalog..")
+        .should().dependOnClassesThat().resideInAPackage("..operations.ingredients..")
+        .check(operations);
+  }
+
+  @Test
+  void foundationDoesNotDependOnIngredients() {
+    noClasses()
+        .that().resideInAPackage("..operations.foundation..")
+        .should().dependOnClassesThat().resideInAPackage("..operations.ingredients..")
+        .check(operations);
+  }
+
+  @Test
+  void ingredientsApplicationUsesOnlyFoundationPorts() {
+    noClasses()
+        .that().resideInAPackage("..ingredients.application..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..foundation.adapter..", "..foundation.config..", "org.springframework.jdbc..", "org.springframework.web..")
+        .check(operations);
+  }
+
+  @Test
+  void ingredientsWebAdaptersDoNotReachPersistence() {
+    noClasses()
+        .that().resideInAPackage("..ingredients.adapter.in..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..ingredients.adapter.out..", "org.springframework.jdbc..", "org.springframework.data..", "jakarta.persistence..")
+        .check(operations);
+  }
+
+  @Test
+  void quantitiesNeverUseBinaryFloatingPoint() {
+    noClasses()
+        .that().resideInAPackage("..ingredients..")
+        .should().dependOnClassesThat().haveFullyQualifiedName("java.lang.Double")
+        .orShould().dependOnClassesThat().haveFullyQualifiedName("java.lang.Float")
+        .orShould().dependOnClassesThat().haveFullyQualifiedName("double")
+        .orShould().dependOnClassesThat().haveFullyQualifiedName("float")
+        .check(operations);
+  }
+
+  @Test
+  void modulithVerifiesFoundationCatalogAndIngredientsModules() {
     ApplicationModules modules = ApplicationModules.of(OperationsApplication.class);
     modules.verify();
     org.assertj.core.api.Assertions.assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-        .containsExactlyInAnyOrder("foundation", "catalog");
+        .containsExactlyInAnyOrder("foundation", "catalog", "ingredients");
   }
 }
