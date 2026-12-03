@@ -22,6 +22,22 @@ describe('Input', () => {
     )
   })
 
+  it('marca o campo com ícone à esquerda para o rótulo não encostar no ícone', () => {
+    render(
+      <>
+        <Input label="Com ícone" leadingIcon={<svg />} />
+        <Input label="Sem ícone" />
+      </>,
+    )
+    expect(screen.getByLabelText('Com ícone').closest('.brasea-field')).toHaveAttribute(
+      'data-leading',
+      'true',
+    )
+    expect(screen.getByLabelText('Sem ícone').closest('.brasea-field')).not.toHaveAttribute(
+      'data-leading',
+    )
+  })
+
   it('marca campo obrigatório com aria-required sem expor o asterisco', () => {
     render(<Input label="Nome" required />)
     const input = screen.getByLabelText(/Nome/)

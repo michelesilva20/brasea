@@ -64,6 +64,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           )}
           data-invalid={invalid || undefined}
           data-trailing={trailing ? true : undefined}
+          data-leading={leadingIcon ? true : undefined}
         >
           {leadingIcon ? (
             <span aria-hidden="true" className="relative z-[1] mr-3 inline-flex text-fg-muted">
