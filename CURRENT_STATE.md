@@ -1,12 +1,15 @@
 # Estado atual — BRASEA
 
-Atualizado em 02/12/2026. A ENG-014 está concluída localmente: catálogo de produtos e categorias no operations-service, com RLS real, autorização via Identity, idempotência, optimistic locking, auditoria, contrato `catalog.v1.yaml`, rotas no gateway e Management autenticado (Produtos e Categorias). Relatório: `docs/engineering/reports/BRASEA-ENG-014-RPT.md`. A ENG-013 permanece concluída (`docs/engineering/reports/BRASEA-ENG-013-RPT.md`).
+Atualizado em 03/12/2026. A ENG-015 está concluída localmente: cadastro de ingredientes e categorias de ingrediente no operations-service (módulo `ingredients`), com fundação de medição exata (massa, volume e contagem em `BigDecimal`, dimensão imutável), permissões `ingredients.read`/`ingredients.manage` na matriz técnica `2026.12.03`, migration V3 com RLS FORCE, idempotência, If-Match/ETag, auditoria, contrato `ingredients.v1.yaml`, rotas no gateway e Management autenticado em `/app/management/ingredients` e `/app/management/ingredient-categories`. Sem estoque, receitas, custos ou fornecedores. Relatório: `docs/engineering/reports/BRASEA-ENG-015-RPT.md`.
+
+A ENG-014 continua concluída localmente: catálogo de produtos e categorias no operations-service, com RLS real, autorização via Identity, idempotência, optimistic locking, auditoria, contrato `catalog.v1.yaml`, rotas no gateway e Management autenticado (Produtos e Categorias). Relatório: `docs/engineering/reports/BRASEA-ENG-014-RPT.md`. A ENG-013 permanece concluída (`docs/engineering/reports/BRASEA-ENG-013-RPT.md`).
 
 ## Local e Git
 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
+- Branch da ENG-015: `feat/eng-015-ingredient-management`, criada a partir de `647170d`. Sem push, merge ou deploy.
 - Branch da ENG-014: `feat/eng-014-products-categories`, criada a partir de `4058321` (tip da ENG-013). Merge em `main` e push autorizados pela proprietária em 01/12/2026, condicionados ao quality gate.
 
 ## Código e testes

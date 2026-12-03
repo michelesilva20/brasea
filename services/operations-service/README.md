@@ -22,6 +22,15 @@ Não inclui ingredientes, estoque, receitas, cardápios ou pedidos.
 - Money em BRL (0,01–999.999,99, escala 2, sem arredondamento). SKU informado, único por organização.
 - Relatório: `docs/engineering/reports/BRASEA-ENG-014-RPT.md`.
 
+## Ingredients (ENG-015)
+
+- Módulo `dev.emilabs.brasea.operations.ingredients` (domain, application/{port,usecase}, adapter/{in/web,out/persistence}); a autorização e a impressão digital da requisição vêm de `foundation.application` (`AuthorizedWork`, `RequestFingerprint`), compartilhadas com o catálogo.
+- Medição: `MeasurementDimension` (MASS, VOLUME, COUNT), `MeasurementUnit` (MG, G, KG, ML, L, UNIT) e `Quantity` em `BigDecimal` com conversão exata; dimensão imutável depois da criação.
+- Rotas `/api/v1/operations/organizations/{organizationId}/ingredients`, `/ingredients/summary` e `/ingredient-categories`, com `…/{id}/archive` e `…/{id}/reactivate`. Contrato: `contracts/openapi/ingredients.v1.yaml`.
+- Leitura `ingredients.read` (OWNER; MANAGER com unidade), escrita `ingredients.manage` (OWNER), matriz `2026.12.03`.
+- Migration `V3__ingredients.sql`: RLS FORCE, grants mínimos sem DELETE, auditoria transacional e idempotência durável. Sem estoque, receitas, custos ou fornecedores.
+- Relatório: `docs/engineering/reports/BRASEA-ENG-015-RPT.md`.
+
 ## Stack
 
 - Java 25
