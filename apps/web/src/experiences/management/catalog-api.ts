@@ -1,10 +1,18 @@
-import { readCsrfToken } from '../authentication/session.ts'
+import {
+  request,
+  scopedPath as path,
+  type ManagementFailure,
+  type ManagementResult,
+  type ManagementScope,
+  type PageOf,
+  type RecordStatus,
+  type StatusFilter,
+} from './api.ts'
 
 /** Cliente tipado do catálogo (contrato `contracts/openapi/catalog.v1.yaml`). */
 
-export type CatalogStatus = 'ACTIVE' | 'ARCHIVED'
-export type StatusFilter = CatalogStatus | 'ALL'
-
+export type { PageOf, StatusFilter }
+export type CatalogStatus = RecordStatus
 export type Money = { amount: string; currency: 'BRL' }
 
 export type Product = {
@@ -34,14 +42,6 @@ export type Category = {
   version: number
 }
 
-export type PageOf<T> = {
-  items: T[]
-  page: number
-  size: number
-  totalElements: number
-  totalPages: number
-}
-
 export type CatalogSummary = {
   totalProducts: number
   activeProducts: number
@@ -49,8 +49,7 @@ export type CatalogSummary = {
   activeCategories: number
 }
 
-/** Contexto autorizado no servidor. unitId só segue para papéis com escopo de unidade. */
-export type CatalogScope = { organizationId: string; unitId: string | null }
+export type CatalogScope = ManagementScope
 
 export type ProductSort =
   'name,asc' | 'name,desc' | 'sku,asc' | 'basePrice,asc' | 'basePrice,desc' | 'updatedAt,desc'
@@ -66,19 +65,9 @@ export type ProductQuery = {
 
 export type CategoryQuery = { page: number; size: number; search: string; status: StatusFilter }
 
-export type CatalogFailure =
-  | { kind: 'expired' }
-  | { kind: 'denied'; code: string }
-  | { kind: 'not-found'; code: string }
-  | { kind: 'conflict'; code: string; detail: string }
-  | { kind: 'version'; code: string }
-  | { kind: 'invalid'; code: string; detail: string }
-  | { kind: 'unavailable'; code: string }
-  | { kind: 'aborted' }
-  | { kind: 'error' }
+export type CatalogFailure = ManagementFailure
 
-export type CatalogResult<T> =
-  { ok: true; body: T; replayed?: boolean } | { ok: false; failure: CatalogFailure }
+export type CatalogResult<T> = ManagementResult<T>
 
 export type ProductDraft = {
   name: string
@@ -89,15 +78,6 @@ export type ProductDraft = {
 }
 
 export type CategoryDraft = { name: string; description: string | null }
-
-const BASE = '/api/v1/operations/organizations'
-
-function path(scope: CatalogScope, suffix: string, params?: URLSearchParams) {
-  const query = params ?? new URLSearchParams()
-  if (scope.unitId) query.set('unitId', scope.unitId)
-  const text = query.toString()
-  return `${BASE}/${encodeURIComponent(scope.organizationId)}${suffix}${text ? `?${text}` : ''}`
-}
 
 export function listProducts(scope: CatalogScope, query: ProductQuery, signal?: AbortSignal) {
   const params = new URLSearchParams({
@@ -193,86 +173,6 @@ export function changeCategoryStatus(
     path(scope, `/categories/${encodeURIComponent(category.id)}/${action}`),
     { method: 'POST', etag: `"${category.version}"` },
   )
-}
-
-async function request<T>(
-  url: string,
-  options: {
-    method: 'GET' | 'POST' | 'PATCH'
-    body?: string
-    etag?: string
-    idempotencyKey?: string
-    signal?: AbortSignal | undefined
-  },
-): Promise<CatalogResult<T>> {
-  let response: Response
-  try {
-    const headers: Record<string, string> = { Accept: 'application/json' }
-    if (options.method !== 'GET') headers['X-XSRF-TOKEN'] = readCsrfToken()
-    if (options.body) headers['Content-Type'] = 'application/json'
-    if (options.etag) headers['If-Match'] = options.etag
-    if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
-    response = await fetch(url, {
-      method: options.method,
-      credentials: 'include',
-      headers,
-      body: options.body,
-      signal: options.signal,
-    })
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      return { ok: false, failure: { kind: 'aborted' } }
-    }
-    return { ok: false, failure: { kind: 'unavailable', code: 'NETWORK' } }
-  }
-  if (response.ok) {
-    try {
-      return {
-        ok: true,
-        body: (await response.json()) as T,
-        replayed: response.headers.get('Idempotent-Replayed') === 'true',
-      }
-    } catch {
-      return { ok: false, failure: { kind: 'error' } }
-    }
-  }
-  const problem = await readProblem(response)
-  switch (response.status) {
-    case 401:
-      return { ok: false, failure: { kind: 'expired' } }
-    case 403:
-      return { ok: false, failure: { kind: 'denied', code: problem.code } }
-    case 404:
-      return { ok: false, failure: { kind: 'not-found', code: problem.code } }
-    case 409:
-      return {
-        ok: false,
-        failure: { kind: 'conflict', code: problem.code, detail: problem.detail },
-      }
-    case 412:
-    case 428:
-      return { ok: false, failure: { kind: 'version', code: problem.code } }
-    case 400:
-      return { ok: false, failure: { kind: 'invalid', code: problem.code, detail: problem.detail } }
-    case 502:
-    case 503:
-    case 504:
-      return { ok: false, failure: { kind: 'unavailable', code: problem.code } }
-    default:
-      return { ok: false, failure: { kind: 'error' } }
-  }
-}
-
-async function readProblem(response: Response) {
-  try {
-    const body = (await response.json()) as { code?: unknown; detail?: unknown }
-    return {
-      code: typeof body.code === 'string' ? body.code : '',
-      detail: typeof body.detail === 'string' ? body.detail : '',
-    }
-  } catch {
-    return { code: '', detail: '' }
-  }
 }
 
 export function failureMessage(failure: CatalogFailure): string {

@@ -2,11 +2,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBusiness } from '../organization/BusinessProvider.tsx'
 import type { CatalogFailure, CatalogResult, CatalogScope } from './catalog-api.ts'
 
+/** Escopo do catálogo: catalog.read para consultar, catalog.manage para alterar. */
+export function useCatalogScope() {
+  return useManagementScope('catalog.read', 'catalog.manage')
+}
+
 /**
- * Escopo do catálogo a partir do contexto já validado pelo Identity. O catálogo é da
- * organização; papéis com escopo de unidade enviam a unidade selecionada.
+ * Escopo de Management a partir do contexto já validado pelo Identity. Catálogo e
+ * ingredientes são da organização; papéis com escopo de unidade enviam a unidade
+ * selecionada. As permissões aqui só escolhem a interface: o operations-service decide
+ * de novo em cada chamada.
  */
-export function useCatalogScope(): {
+export function useManagementScope(
+  readPermission: string,
+  managePermission: string,
+): {
   scope: CatalogScope | null
   canRead: boolean
   canManage: boolean
@@ -32,8 +42,8 @@ export function useCatalogScope(): {
   )
   return {
     scope,
-    canRead: business.can('catalog.read'),
-    canManage: business.can('catalog.manage'),
+    canRead: business.can(readPermission),
+    canManage: business.can(managePermission),
   }
 }
 
