@@ -15,8 +15,11 @@ export interface ExperienceDefinition {
   description: string
   destination: string | null
   requiredPermissions: string[]
-  /** Permissões do destino funcional. Sem elas, a experiência não tem destino disponível. */
-  destinationPermissions?: string[]
+  /**
+   * Destinos funcionais em ordem de preferência, cada um com a sua permissão. O primeiro
+   * autorizado vira o destino; sem nenhum, a experiência não tem destino disponível.
+   */
+  destinations?: Array<{ path: string; permission: string }>
   requiresOrganization: boolean
   requiresUnit: boolean
   implemented: boolean
@@ -40,10 +43,14 @@ export const experienceCatalog: ExperienceDefinition[] = [
   {
     id: 'management',
     displayName: 'Management',
-    description: 'Catálogo de produtos e categorias. Estoque, pedidos e financeiro ainda não.',
+    description:
+      'Catálogo de produtos e cadastro de ingredientes. Estoque, receitas, pedidos e financeiro ainda não.',
     destination: '/app/management/products',
     requiredPermissions: ['management.access'],
-    destinationPermissions: ['catalog.read'],
+    destinations: [
+      { path: '/app/management/products', permission: 'catalog.read' },
+      { path: '/app/management/ingredients', permission: 'ingredients.read' },
+    ],
     requiresOrganization: true,
     requiresUnit: false,
     implemented: true,
@@ -149,20 +156,65 @@ export function resolveExperience(
   if (!definition.implemented || !definition.destination) {
     return { ...definition, availability: 'NOT_IMPLEMENTED' }
   }
-  const functional = (definition.destinationPermissions ?? []).every((permission) =>
-    allows(context.permissions, permission),
-  )
-  if (!functional) {
-    return { ...definition, availability: 'NOT_IMPLEMENTED' }
+  let destination = definition.destination
+  if (definition.destinations) {
+    const first = definition.destinations.find((item) =>
+      allows(context.permissions, item.permission),
+    )
+    if (!first) {
+      return { ...definition, availability: 'NOT_IMPLEMENTED' }
+    }
+    destination = first.path
   }
   if (definition.requiresOrganization && !context.hasOrganization) {
-    return { ...definition, availability: 'MISSING_CONTEXT' }
+    return { ...definition, destination, availability: 'MISSING_CONTEXT' }
   }
   if (definition.requiresUnit && !context.hasUnit) {
-    return { ...definition, availability: 'MISSING_CONTEXT' }
+    return { ...definition, destination, availability: 'MISSING_CONTEXT' }
   }
-  return { ...definition, availability: 'AVAILABLE' }
+  return { ...definition, destination, availability: 'AVAILABLE' }
 }
+
+/**
+ * Seções funcionais de Management para a busca autenticada. Cada uma exige a sua
+ * permissão; o operations-service decide de novo em cada chamada.
+ */
+export const managementSections: Array<{
+  id: string
+  label: string
+  description: string
+  path: string
+  permission: string
+}> = [
+  {
+    id: 'products',
+    label: 'Produtos',
+    description: 'Produtos comercializáveis do catálogo.',
+    path: '/app/management/products',
+    permission: 'catalog.read',
+  },
+  {
+    id: 'categories',
+    label: 'Categorias de produto',
+    description: 'Organização do catálogo de produtos.',
+    path: '/app/management/categories',
+    permission: 'catalog.read',
+  },
+  {
+    id: 'ingredients',
+    label: 'Ingredientes',
+    description: 'Insumos com dimensão e unidade base.',
+    path: '/app/management/ingredients',
+    permission: 'ingredients.read',
+  },
+  {
+    id: 'ingredient-categories',
+    label: 'Categorias de ingrediente',
+    description: 'Organização dos insumos.',
+    path: '/app/management/ingredient-categories',
+    permission: 'ingredients.read',
+  },
+]
 
 export function resolveCatalog(context: ExperienceContext) {
   return experienceCatalog
@@ -219,8 +271,14 @@ export interface CommandEntry {
   executable: boolean
 }
 
-/** Destinos da busca autenticada. Experiências sem autorização ficam de fora. */
-export function commandEntries(resolved: ResolvedExperience[]): CommandEntry[] {
+/**
+ * Destinos da busca autenticada. Experiências sem autorização ficam de fora; as seções de
+ * Management só aparecem com Management disponível e a permissão de cada seção.
+ */
+export function commandEntries(
+  resolved: ResolvedExperience[],
+  permissions: string[] = [],
+): CommandEntry[] {
   const workspace: CommandEntry = {
     id: 'workspace',
     label: 'Workspace',
@@ -239,5 +297,23 @@ export function commandEntries(resolved: ResolvedExperience[]): CommandEntry[] {
     status: availabilityLabel(item.availability),
     executable: item.availability === 'AVAILABLE' && Boolean(item.destination),
   }))
-  return [workspace, ...rest]
+  const management = resolved.find((item) => item.id === 'management')
+  const sections: CommandEntry[] =
+    management?.availability === 'AVAILABLE'
+      ? managementSections
+          .filter((section) => allows(permissions, section.permission))
+          .map((section) => ({
+            id: section.id,
+            label: section.label,
+            description: section.description,
+            path: section.path,
+            group: 'navegacao' as const,
+            status: availabilityLabel('AVAILABLE'),
+            executable: true,
+          }))
+      : []
+  const index = rest.findIndex((item) => item.id === 'management')
+  return index < 0
+    ? [workspace, ...rest]
+    : [workspace, ...rest.slice(0, index + 1), ...sections, ...rest.slice(index + 1)]
 }

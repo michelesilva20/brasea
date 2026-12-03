@@ -66,6 +66,21 @@ const ManagementLayout = lazy(() =>
     default: module.ManagementLayout,
   })),
 )
+const ManagementIndex = lazy(() =>
+  import('../../experiences/management/ManagementLayout.tsx').then((module) => ({
+    default: module.ManagementIndex,
+  })),
+)
+const IngredientsPage = lazy(() =>
+  import('../../experiences/management/ingredients/pages/IngredientsPage.tsx').then((module) => ({
+    default: module.IngredientsPage,
+  })),
+)
+const IngredientCategoriesPage = lazy(() =>
+  import('../../experiences/management/ingredients/pages/IngredientCategoriesPage.tsx').then(
+    (module) => ({ default: module.IngredientCategoriesPage }),
+  ),
+)
 const ProductsPage = lazy(() =>
   import('../../experiences/management/pages/ProductsPage.tsx').then((module) => ({
     default: module.ProductsPage,
@@ -160,9 +175,39 @@ export const routes: RouteObject[] = [
             path: 'management',
             element: <ManagementLayout />,
             children: [
-              { index: true, element: <Navigate to="/app/management/products" replace /> },
-              { path: 'products', element: <ProductsPage /> },
-              { path: 'categories', element: <CategoriesPage /> },
+              { index: true, element: <ManagementIndex /> },
+              {
+                path: 'products',
+                element: (
+                  <AccessGate permission="catalog.read">
+                    <ProductsPage />
+                  </AccessGate>
+                ),
+              },
+              {
+                path: 'categories',
+                element: (
+                  <AccessGate permission="catalog.read">
+                    <CategoriesPage />
+                  </AccessGate>
+                ),
+              },
+              {
+                path: 'ingredients',
+                element: (
+                  <AccessGate permission="ingredients.read">
+                    <IngredientsPage />
+                  </AccessGate>
+                ),
+              },
+              {
+                path: 'ingredient-categories',
+                element: (
+                  <AccessGate permission="ingredients.read">
+                    <IngredientCategoriesPage />
+                  </AccessGate>
+                ),
+              },
             ],
           },
           {

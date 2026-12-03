@@ -4,17 +4,20 @@ import {
   ChefHat,
   FileText,
   Landmark,
+  Layers,
   LayoutGrid,
   MonitorSmartphone,
   Package,
   Receipt,
   Settings,
   Store,
+  Tags,
   TrendingUp,
   UserRound,
   Users,
   UtensilsCrossed,
   Wallet,
+  Wheat,
 } from 'lucide-react'
 import { BloomMark } from './components/BloomMark.tsx'
 
@@ -48,6 +51,10 @@ const experienceIcons: Record<string, ReactNode> = {
   organization: <Landmark size={20} strokeWidth={1.75} />,
   units: <Store size={20} strokeWidth={1.75} />,
   team: <Users size={20} strokeWidth={1.75} />,
+  products: <UtensilsCrossed {...ICON} />,
+  categories: <Tags {...ICON} />,
+  ingredients: <Wheat {...ICON} />,
+  'ingredient-categories': <Layers {...ICON} />,
 }
 
 export function experienceIcon(id: string) {
