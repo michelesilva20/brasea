@@ -1,21 +1,54 @@
 import type { ReactNode } from 'react'
-import { Heading, PageContainer, Text } from '@brasea/ui'
+import { Link } from 'react-router'
+import { ErrorState, Heading, PageContainer, Text } from '@brasea/ui'
+import { useProfile } from '../account/ProfileProvider.tsx'
 import { useBusiness } from './BusinessProvider.tsx'
+import { gateState } from './access-gate.ts'
 
 export function AccessGate({ permission, children }: { permission: string; children: ReactNode }) {
   const business = useBusiness()
-  if (business.organizations.status === 'ready' && business.organizations.items.length === 0) {
-    return <Denied />
+  const { snapshot, reload } = useProfile()
+  const state = gateState(snapshot.status, business, permission)
+  switch (state) {
+    case 'allowed':
+      return <>{children}</>
+    case 'loading':
+      return (
+        <main className="px-6 py-10">
+          <Text role="status" className="text-fg-muted">
+            Carregando o contexto autorizado.
+          </Text>
+        </main>
+      )
+    case 'unavailable':
+      return (
+        <main className="px-4 py-10 sm:px-8">
+          <PageContainer>
+            <ErrorState
+              title="Contexto indisponível"
+              description="Não foi possível confirmar o vínculo com o serviço de identidade. Nada foi carregado nem alterado."
+              onRetry={() => void (snapshot.status === 'ready' ? business.refresh() : reload())}
+            />
+          </PageContainer>
+        </main>
+      )
+    case 'expired':
+      return (
+        <main className="px-4 py-10 sm:px-8">
+          <PageContainer>
+            <Heading as="h1" size="title">
+              Sessão expirada
+            </Heading>
+            <Text className="text-fg-muted">Entre de novo para continuar.</Text>
+            <Link className="brasea-halo-focus rounded-full font-medium text-primary" to="/login">
+              Entrar de novo
+            </Link>
+          </PageContainer>
+        </main>
+      )
+    case 'denied':
+      return <Denied />
   }
-  if (business.access.status === 'idle' || business.access.status === 'loading') {
-    return (
-      <main className="px-6 py-10">
-        <Text className="text-fg-muted">Carregando o contexto autorizado.</Text>
-      </main>
-    )
-  }
-  if (business.access.status !== 'ready' || !business.can(permission)) return <Denied />
-  return <>{children}</>
 }
 
 function Denied() {

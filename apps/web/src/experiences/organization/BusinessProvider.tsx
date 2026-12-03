@@ -70,6 +70,10 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   async function refresh() {
     if (snapshot.status !== 'ready') return
     setOrganizations({ status: 'loading' })
+    // Uma nova tentativa também relê o contexto autorizado (efeito abaixo depende de tick).
+    setAccess((current) =>
+      current.status === 'ready' ? current : { status: 'loading', permissions: [] },
+    )
     const listed = await listOrganizations()
     if (!listed.ok) {
       setOrganizations({ status: listed.status === 'expired' ? 'expired' : 'error' })
@@ -141,7 +145,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       setAccess({ ...result.body, status: 'ready' })
     })
     return () => controller.abort()
-  }, [organizationId, unitId])
+  }, [organizationId, unitId, tick])
 
   function selectOrganization(id: string) {
     if (id === selectedOrganization.current) return
