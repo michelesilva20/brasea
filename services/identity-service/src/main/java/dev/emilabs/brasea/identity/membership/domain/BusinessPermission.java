@@ -1,7 +1,9 @@
 package dev.emilabs.brasea.identity.membership.domain;
 
 /**
- * Catálogo técnico inicial, versão {@code 2026.11.30}.
+ * Catálogo técnico, versão {@code 2026.12.03}. A ENG-015 acrescentou {@code ingredients.read} e
+ * {@code ingredients.manage}: extensão mínima e restritiva, porque catalog.* e inventory.* não
+ * autorizam a gestão de ingredientes.
  * A matriz oficial de produto não foi recuperada. Isto não é uma decisão estratégica nova.
  */
 public enum BusinessPermission {
@@ -18,6 +20,8 @@ public enum BusinessPermission {
   MANAGEMENT_ACCESS("management.access"),
   CATALOG_READ("catalog.read"),
   CATALOG_MANAGE("catalog.manage"),
+  INGREDIENTS_READ("ingredients.read"),
+  INGREDIENTS_MANAGE("ingredients.manage"),
   INVENTORY_READ("inventory.read"),
   INVENTORY_MANAGE("inventory.manage"),
   POS_ACCESS("pos.access"),
@@ -25,7 +29,7 @@ public enum BusinessPermission {
   ANALYTICS_READ("analytics.read"),
   BLOOM_ACCESS("bloom.access");
 
-  public static final String CATALOG_VERSION = "2026.11.30";
+  public static final String CATALOG_VERSION = "2026.12.03";
 
   private final String code;
 

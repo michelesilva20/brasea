@@ -44,6 +44,20 @@ class MembershipDomainTest {
   }
 
   @Test
+  void ingredientPermissionsAreAMinimalRestrictiveExtension() {
+    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.03");
+    assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isFalse();
+    for (MembershipRole role : new MembershipRole[] {MembershipRole.CASHIER, MembershipRole.KITCHEN}) {
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isFalse();
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isFalse();
+    }
+    assertThat(RolePermissions.granted(MembershipRole.MANAGER, MembershipStatus.SUSPENDED)).isEmpty();
+  }
+
+  @Test
   void assignmentRequiresTheSameTenantPieces() {
     assertThatThrownBy(() -> new UnitAssignment(null, organizationId, UUID.randomUUID(), now))
         .isInstanceOf(InvalidMembershipException.class);

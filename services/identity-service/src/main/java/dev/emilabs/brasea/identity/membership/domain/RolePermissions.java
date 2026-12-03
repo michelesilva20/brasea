@@ -19,6 +19,8 @@ public final class RolePermissions {
       BusinessPermission.MANAGEMENT_ACCESS,
       BusinessPermission.CATALOG_READ,
       BusinessPermission.CATALOG_MANAGE,
+      BusinessPermission.INGREDIENTS_READ,
+      BusinessPermission.INGREDIENTS_MANAGE,
       BusinessPermission.INVENTORY_READ,
       BusinessPermission.INVENTORY_MANAGE,
       BusinessPermission.POS_ACCESS,
@@ -33,6 +35,7 @@ public final class RolePermissions {
       BusinessPermission.CONTEXT_READ,
       BusinessPermission.MANAGEMENT_ACCESS,
       BusinessPermission.CATALOG_READ,
+      BusinessPermission.INGREDIENTS_READ,
       BusinessPermission.INVENTORY_READ,
       BusinessPermission.ANALYTICS_READ);
 
