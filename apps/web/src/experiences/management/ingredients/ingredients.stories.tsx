@@ -178,7 +178,12 @@ function ToolbarDemo() {
           setSort('name,asc')
         }}
         dirty={Boolean(
-          search || categoryId || dimension || baseUnit || status !== 'ACTIVE' || sort !== 'name,asc',
+          search ||
+          categoryId ||
+          dimension ||
+          baseUnit ||
+          status !== 'ACTIVE' ||
+          sort !== 'name,asc',
         )}
       />
     </div>

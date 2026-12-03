@@ -150,9 +150,7 @@ export function IngredientCard({
             </h3>
             <CatalogStatusBadge status={ingredient.status} />
           </div>
-          <p className="m-0 text-sm text-fg-muted">
-            {ingredient.categoryName ?? 'Sem categoria'}
-          </p>
+          <p className="m-0 text-sm text-fg-muted">{ingredient.categoryName ?? 'Sem categoria'}</p>
         </div>
       </div>
       <dl className="m-0 grid grid-cols-2 gap-3 text-sm">

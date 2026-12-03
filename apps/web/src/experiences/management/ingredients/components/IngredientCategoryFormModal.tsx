@@ -97,12 +97,7 @@ export function IngredientCategoryFormModal({
           <Button variant="ghost" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
-          <Button
-            type="submit"
-            form="ingredient-category-form"
-            loading={saving}
-            disabled={saving}
-          >
+          <Button type="submit" form="ingredient-category-form" loading={saving} disabled={saving}>
             {category ? 'Salvar alterações' : 'Criar categoria'}
           </Button>
         </>

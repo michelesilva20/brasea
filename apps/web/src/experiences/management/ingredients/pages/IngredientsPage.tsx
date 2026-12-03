@@ -104,7 +104,12 @@ export function IngredientsPage() {
   )
   const categoryItems = categories.state.status === 'ready' ? categories.state.data.items : []
   const dirty = Boolean(
-    searchInput || categoryId || dimension || baseUnit || status !== 'ACTIVE' || sort !== 'name,asc',
+    searchInput ||
+    categoryId ||
+    dimension ||
+    baseUnit ||
+    status !== 'ACTIVE' ||
+    sort !== 'name,asc',
   )
 
   function refresh() {
@@ -179,9 +184,7 @@ export function IngredientsPage() {
     {
       key: 'code',
       header: 'Código',
-      cell: (ingredient) => (
-        <span className="font-mono text-xs">{ingredient.code ?? '—'}</span>
-      ),
+      cell: (ingredient) => <span className="font-mono text-xs">{ingredient.code ?? '—'}</span>,
     },
     {
       key: 'category',
@@ -253,8 +256,7 @@ export function IngredientsPage() {
         <ManagementSections />
         {!canManage ? (
           <p className="m-0 text-sm text-fg-muted" role="note">
-            Consulta somente leitura. A gestão de ingredientes exige a permissão
-            ingredients.manage.
+            Consulta somente leitura. A gestão de ingredientes exige a permissão ingredients.manage.
           </p>
         ) : null}
         <section
@@ -342,7 +344,9 @@ export function IngredientsPage() {
             </div>
           ) : shown.length === 0 ? (
             <EmptyState
-              title={dirty ? 'Nenhum ingrediente corresponde aos filtros' : 'Nenhum ingrediente ainda'}
+              title={
+                dirty ? 'Nenhum ingrediente corresponde aos filtros' : 'Nenhum ingrediente ainda'
+              }
               description={
                 dirty
                   ? 'Ajuste a busca ou limpe os filtros.'
