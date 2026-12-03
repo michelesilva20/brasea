@@ -266,7 +266,8 @@ describe('Management · Produtos', () => {
       basePrice: { amount: '72.50', currency: 'BRL' },
     })
     expect(await screen.findByText('Costela braseada')).toBeVisible()
-  })
+    // Digita o formulário inteiro; sob a suíte completa com um worker passa de 5 s.
+  }, 20_000)
 
   it('mostra o conflito de versão sem sobrescrever', async () => {
     const user = userEvent.setup()
