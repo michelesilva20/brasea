@@ -921,7 +921,14 @@ components:
     IngredientSummary:
       type: object
       additionalProperties: false
-      required: [totalIngredients, activeIngredients, archivedIngredients, activeCategories, activeByDimension]
+      required:
+        [
+          totalIngredients,
+          activeIngredients,
+          archivedIngredients,
+          activeCategories,
+          activeByDimension,
+        ]
       properties:
         totalIngredients:
           type: integer
