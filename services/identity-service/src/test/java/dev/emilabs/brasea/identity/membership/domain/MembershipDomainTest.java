@@ -45,7 +45,7 @@ class MembershipDomainTest {
 
   @Test
   void ingredientPermissionsAreAMinimalRestrictiveExtension() {
-    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.03");
+    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.08");
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
@@ -55,6 +55,21 @@ class MembershipDomainTest {
       assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isFalse();
     }
     assertThat(RolePermissions.granted(MembershipRole.MANAGER, MembershipStatus.SUSPENDED)).isEmpty();
+  }
+
+  @Test
+  void inventoryCountLetsTheManagerCountWithoutWideningInventoryManage() {
+    assertThat(BusinessPermission.INVENTORY_COUNT.code()).isEqualTo("inventory.count");
+    assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_COUNT)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_MANAGE)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_COUNT)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_READ)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_MANAGE)).isFalse();
+    for (MembershipRole role : new MembershipRole[] {MembershipRole.CASHIER, MembershipRole.KITCHEN}) {
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_COUNT)).isFalse();
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_READ)).isFalse();
+    }
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.SUSPENDED, BusinessPermission.INVENTORY_COUNT)).isFalse();
   }
 
   @Test

@@ -110,4 +110,4 @@ components:
           type: string
         catalogVersion:
           type: string
-          example: '2026.12.03'
+          example: '2026.12.08'
