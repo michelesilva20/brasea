@@ -467,16 +467,22 @@ components:
       type: string
       description: Decimal não negativo em texto, sem expoente nem sinal.
       pattern: '^\d{1,12}(\.\d{1,6})?$'
+    CanonicalDecimal:
+      type: string
+      description: >
+        Valor não negativo na unidade canônica, em texto. Até 15 dígitos inteiros (12 da
+        entrada multiplicados pelo fator 1000) e 6 decimais.
+      pattern: '^\d{1,15}(\.\d{1,6})?$'
     SignedDecimal:
       type: string
-      description: Decimal com sinal em texto, sem expoente.
-      pattern: '^-?\d{1,12}(\.\d{1,6})?$'
+      description: Diferença com sinal na unidade canônica, em texto, sem expoente.
+      pattern: '^-?\d{1,15}(\.\d{1,6})?$'
     DisplayDecimal:
       type: string
       description: >
         Valor convertido para a unidade base do ingrediente, só para exibição. Pode ter até 9
         decimais (por exemplo 0,000001 G = 0,000000001 KG).
-      pattern: '^\d{1,15}(\.\d{1,9})?$'
+      pattern: '^\d{1,18}(\.\d{1,9})?$'
     MeasurementDimension:
       type: string
       enum: [MASS, VOLUME, COUNT]
@@ -548,15 +554,15 @@ components:
         canonicalUnit:
           $ref: '#/components/schemas/CanonicalUnit'
         onHand:
-          $ref: '#/components/schemas/Decimal'
+          $ref: '#/components/schemas/CanonicalDecimal'
         reserved:
           description: Preparação para a ENG-020. Sempre 0 nesta versão.
           allOf:
-            - $ref: '#/components/schemas/Decimal'
+            - $ref: '#/components/schemas/CanonicalDecimal'
         available:
           description: onHand − reserved.
           allOf:
-            - $ref: '#/components/schemas/Decimal'
+            - $ref: '#/components/schemas/CanonicalDecimal'
         onHandInBaseUnit:
           $ref: '#/components/schemas/DisplayDecimal'
         lastMovementAt:
@@ -664,7 +670,7 @@ components:
           allOf:
             - $ref: '#/components/schemas/SignedDecimal'
         balanceAfter:
-          $ref: '#/components/schemas/Decimal'
+          $ref: '#/components/schemas/CanonicalDecimal'
         canonicalUnit:
           $ref: '#/components/schemas/CanonicalUnit'
         reason:
