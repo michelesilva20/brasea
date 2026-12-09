@@ -71,6 +71,21 @@ const ManagementIndex = lazy(() =>
     default: module.ManagementIndex,
   })),
 )
+const RecipesLayout = lazy(() =>
+  import('../../experiences/management/ManagementLayout.tsx').then((module) => ({
+    default: module.RecipesLayout,
+  })),
+)
+const RecipesPage = lazy(() =>
+  import('../../experiences/management/recipes/pages/RecipesPage.tsx').then((module) => ({
+    default: module.RecipesPage,
+  })),
+)
+const RecipeEditorPage = lazy(() =>
+  import('../../experiences/management/recipes/pages/RecipeEditorPage.tsx').then((module) => ({
+    default: module.RecipeEditorPage,
+  })),
+)
 const IngredientsPage = lazy(() =>
   import('../../experiences/management/ingredients/pages/IngredientsPage.tsx').then((module) => ({
     default: module.IngredientsPage,
@@ -180,6 +195,22 @@ export const routes: RouteObject[] = [
                 <UnitsPage />
               </AccessGate>
             ),
+          },
+          {
+            path: 'management/recipes',
+            element: <RecipesLayout />,
+            children: [
+              { index: true, element: <RecipesPage /> },
+              {
+                path: 'new',
+                element: (
+                  <AccessGate permission="recipes.manage">
+                    <RecipeEditorPage />
+                  </AccessGate>
+                ),
+              },
+              { path: ':recipeId', element: <RecipeEditorPage /> },
+            ],
           },
           {
             path: 'management',
