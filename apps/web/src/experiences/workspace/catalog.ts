@@ -44,12 +44,13 @@ export const experienceCatalog: ExperienceDefinition[] = [
     id: 'management',
     displayName: 'Management',
     description:
-      'Catálogo de produtos e cadastro de ingredientes. Estoque, receitas, pedidos e financeiro ainda não.',
+      'Catálogo de produtos, ingredientes e estoque por unidade. Receitas, pedidos e financeiro ainda não.',
     destination: '/app/management/products',
     requiredPermissions: ['management.access'],
     destinations: [
       { path: '/app/management/products', permission: 'catalog.read' },
       { path: '/app/management/ingredients', permission: 'ingredients.read' },
+      { path: '/app/management/inventory', permission: 'inventory.read' },
     ],
     requiresOrganization: true,
     requiresUnit: false,
@@ -213,6 +214,20 @@ export const managementSections: Array<{
     description: 'Organização dos insumos.',
     path: '/app/management/ingredient-categories',
     permission: 'ingredients.read',
+  },
+  {
+    id: 'inventory',
+    label: 'Estoque',
+    description: 'Saldo real por ingrediente na unidade.',
+    path: '/app/management/inventory',
+    permission: 'inventory.read',
+  },
+  {
+    id: 'inventory-movements',
+    label: 'Movimentações de estoque',
+    description: 'Histórico imutável de entradas, ajustes, perdas e contagens.',
+    path: '/app/management/inventory/movements',
+    permission: 'inventory.read',
   },
 ]
 

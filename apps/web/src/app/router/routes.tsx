@@ -81,6 +81,16 @@ const IngredientCategoriesPage = lazy(() =>
     (module) => ({ default: module.IngredientCategoriesPage }),
   ),
 )
+const InventoryPage = lazy(() =>
+  import('../../experiences/management/inventory/pages/InventoryPage.tsx').then((module) => ({
+    default: module.InventoryPage,
+  })),
+)
+const MovementsPage = lazy(() =>
+  import('../../experiences/management/inventory/pages/MovementsPage.tsx').then((module) => ({
+    default: module.MovementsPage,
+  })),
+)
 const ProductsPage = lazy(() =>
   import('../../experiences/management/pages/ProductsPage.tsx').then((module) => ({
     default: module.ProductsPage,
@@ -205,6 +215,22 @@ export const routes: RouteObject[] = [
                 element: (
                   <AccessGate permission="ingredients.read">
                     <IngredientCategoriesPage />
+                  </AccessGate>
+                ),
+              },
+              {
+                path: 'inventory',
+                element: (
+                  <AccessGate permission="inventory.read">
+                    <InventoryPage />
+                  </AccessGate>
+                ),
+              },
+              {
+                path: 'inventory/movements',
+                element: (
+                  <AccessGate permission="inventory.read">
+                    <MovementsPage />
                   </AccessGate>
                 ),
               },

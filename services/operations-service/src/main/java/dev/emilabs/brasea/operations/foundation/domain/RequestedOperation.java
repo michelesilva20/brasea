@@ -15,7 +15,12 @@ public record RequestedOperation(UUID organizationId, UUID unitId, String permis
   /** Matriz técnica 2026.12.03 (ENG-015). catalog.* e inventory.* não autorizam ingredientes. */
   public static final String INGREDIENTS_READ = "ingredients.read";
   public static final String INGREDIENTS_MANAGE = "ingredients.manage";
-  private static final Set<String> KNOWN = Set.of(CATALOG_READ, CATALOG_MANAGE, INGREDIENTS_READ, INGREDIENTS_MANAGE);
+  /** Matriz técnica 2026.12.08 (ENG-016). inventory.count grava só contagem e perda. */
+  public static final String INVENTORY_READ = "inventory.read";
+  public static final String INVENTORY_MANAGE = "inventory.manage";
+  public static final String INVENTORY_COUNT = "inventory.count";
+  private static final Set<String> KNOWN = Set.of(CATALOG_READ, CATALOG_MANAGE, INGREDIENTS_READ, INGREDIENTS_MANAGE,
+      INVENTORY_READ, INVENTORY_MANAGE, INVENTORY_COUNT);
 
   public RequestedOperation {
     if (organizationId == null) {

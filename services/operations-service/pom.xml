@@ -15,7 +15,7 @@
   <artifactId>operations-service</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <name>operations-service</name>
-  <description>Núcleo operacional: fundação e catálogo (produtos e categorias). Sem estoque, receitas ou pedidos.</description>
+  <description>Núcleo operacional: fundação, catálogo, ingredientes e estoque por unidade. Sem receitas ou pedidos.</description>
 
   <properties>
     <java.version>25</java.version>

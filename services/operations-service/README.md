@@ -11,7 +11,7 @@ Fundação executável do núcleo operacional da BRASEA.
 - Tenant context transaction-local após decisão positiva
 - Endpoint transitório `GET /api/v1/operations/context`
 
-Não inclui ingredientes, estoque, receitas, cardápios ou pedidos.
+A fundação em si não inclui módulos de negócio; catálogo, ingredientes e estoque vieram nas missões ENG-014 a ENG-016. Receitas, cardápios e pedidos ainda não existem.
 
 ## Catalog (ENG-014)
 
@@ -27,9 +27,20 @@ Não inclui ingredientes, estoque, receitas, cardápios ou pedidos.
 - Módulo `dev.emilabs.brasea.operations.ingredients` (domain, application/{port,usecase}, adapter/{in/web,out/persistence}); a autorização e a impressão digital da requisição vêm de `foundation.application` (`AuthorizedWork`, `RequestFingerprint`), compartilhadas com o catálogo.
 - Medição: `MeasurementDimension` (MASS, VOLUME, COUNT), `MeasurementUnit` (MG, G, KG, ML, L, UNIT) e `Quantity` em `BigDecimal` com conversão exata; dimensão imutável depois da criação.
 - Rotas `/api/v1/operations/organizations/{organizationId}/ingredients`, `/ingredients/summary` e `/ingredient-categories`, com `…/{id}/archive` e `…/{id}/reactivate`. Contrato: `contracts/openapi/ingredients.v1.yaml`.
-- Leitura `ingredients.read` (OWNER; MANAGER com unidade), escrita `ingredients.manage` (OWNER), matriz `2026.12.03`.
+- Leitura `ingredients.read` (OWNER; MANAGER com unidade), escrita `ingredients.manage` (OWNER), introduzidas na matriz `2026.12.03` (hoje `2026.12.08`).
 - Migration `V3__ingredients.sql`: RLS FORCE, grants mínimos sem DELETE, auditoria transacional e idempotência durável. Sem estoque, receitas, custos ou fornecedores.
 - Relatório: `docs/engineering/reports/BRASEA-ENG-015-RPT.md`.
+
+## Inventory (ENG-016)
+
+- Módulo `dev.emilabs.brasea.operations.inventory` (domain, application/{port,usecase}, adapter/{in/web,out/persistence}); reutiliza a medição de `ingredients` pela interface nomeada `measurement`.
+- Saldo por organização + unidade + ingrediente. Toda chamada exige `unitId` (400 `UNIT_CONTEXT_REQUIRED` antes de consultar o Identity), inclusive para o OWNER.
+- Movimentações RECEIPT, ADJUSTMENT_IN, ADJUSTMENT_OUT, LOSS, COUNT e REVERSAL num livro imutável (só SELECT e INSERT). Correção só por estorno, uma vez por movimentação. Contagem informa o total; o servidor grava a diferença sob bloqueio do saldo.
+- Permissões: `inventory.read` para leitura; `inventory.manage` (OWNER) para entrada, ajustes e estorno; `inventory.count` (OWNER e MANAGER, matriz `2026.12.08`) para contagem e perda.
+- Quantidade em texto decimal (até 12 inteiros e 6 casas), convertida sem arredondamento para a unidade canônica (G, ML, UNIT); saldo `NUMERIC(21,6)` nunca negativo; UNIT só inteiro. Ingrediente arquivado recusa entrada (409 `INGREDIENT_ARCHIVED`).
+- Migration `V4__inventory.sql`: RLS FORCE por organização e unidade, grants mínimos e idempotência durável. Reserva preparada (sempre 0). Sem custo, lotes, validade, estoque mínimo, transferências ou datas retroativas.
+- Rotas `…/inventory/balances`, `…/balances/{ingredientId}`, `…/summary`, `…/movements` e `…/movements/{movementId}/reverse`. Contrato: `contracts/openapi/inventory.v1.yaml`.
+- Relatório: `docs/engineering/reports/BRASEA-ENG-016-RPT.md`.
 
 ## Stack
 

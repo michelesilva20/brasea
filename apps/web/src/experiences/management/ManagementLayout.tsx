@@ -26,5 +26,6 @@ export function ManagementIndex() {
   const { can } = useBusiness()
   if (can('catalog.read')) return <Navigate to="/app/management/products" replace />
   if (can('ingredients.read')) return <Navigate to="/app/management/ingredients" replace />
+  if (can('inventory.read')) return <Navigate to="/app/management/inventory" replace />
   return <AccessGate permission="catalog.read">{null}</AccessGate>
 }

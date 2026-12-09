@@ -198,6 +198,26 @@ describe('catálogo do workspace', () => {
     expect(cashierIds).not.toContain('products')
   })
 
+  it('ENG-016: abre Management no estoque quando só inventory.read autoriza e lista as seções', () => {
+    const inventoryOnly: ExperienceContext = {
+      ...manager,
+      permissions: ['management.access', 'inventory.read', 'inventory.count'],
+    }
+    const management = resolveCatalog(inventoryOnly).find((item) => item.id === 'management')
+    expect(management?.availability).toBe('AVAILABLE')
+    expect(management?.destination).toBe('/app/management/inventory')
+    const ids = commandEntries(resolveCatalog(inventoryOnly), inventoryOnly.permissions).map(
+      (item) => item.id,
+    )
+    expect(ids).toContain('inventory')
+    expect(ids).toContain('inventory-movements')
+    expect(ids).not.toContain('ingredients')
+    const cashierIds = commandEntries(resolveCatalog(cashier), cashier.permissions).map(
+      (item) => item.id,
+    )
+    expect(cashierIds).not.toContain('inventory')
+  })
+
   it('não oferece o ponto de venda como destino executável', () => {
     const pos = commandEntries(resolveCatalog(owner)).find((item) => item.id === 'pos')
     expect(pos?.executable).toBe(false)

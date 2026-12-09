@@ -1,6 +1,8 @@
 # Estado atual — BRASEA
 
-Atualizado em 03/12/2026. A ENG-015 está concluída localmente: cadastro de ingredientes e categorias de ingrediente no operations-service (módulo `ingredients`), com fundação de medição exata (massa, volume e contagem em `BigDecimal`, dimensão imutável), permissões `ingredients.read`/`ingredients.manage` na matriz técnica `2026.12.03`, migration V3 com RLS FORCE, idempotência, If-Match/ETag, auditoria, contrato `ingredients.v1.yaml`, rotas no gateway e Management autenticado em `/app/management/ingredients` e `/app/management/ingredient-categories`. Sem estoque, receitas, custos ou fornecedores. Relatório: `docs/engineering/reports/BRASEA-ENG-015-RPT.md`.
+Atualizado em 08/12/2026. A ENG-016 está concluída localmente: estoque por unidade no operations-service (módulo `inventory`), com saldo por organização + unidade + ingrediente, livro de movimentações imutável (entrada, ajustes, perda, contagem e estorno), quantidades decimais exatas sem arredondamento, nova permissão `inventory.count` (OWNER e MANAGER) na matriz técnica `2026.12.08`, migration V4 com RLS FORCE por organização e unidade, idempotência, contrato `inventory.v1.yaml`, rotas no gateway e Management autenticado em `/app/management/inventory` e `/app/management/inventory/movements`. Sem custo, lotes, validade, estoque mínimo, transferências ou reserva ativa. O E2E ao vivo não foi executado por decisão da proprietária (09/12/2026), que fará os testes. Relatório: `docs/engineering/reports/BRASEA-ENG-016-RPT.md`.
+
+A ENG-015 continua concluída localmente: cadastro de ingredientes e categorias de ingrediente no operations-service (módulo `ingredients`), com fundação de medição exata (massa, volume e contagem em `BigDecimal`, dimensão imutável), permissões `ingredients.read`/`ingredients.manage` na matriz técnica `2026.12.03`, migration V3 com RLS FORCE, idempotência, If-Match/ETag, auditoria, contrato `ingredients.v1.yaml`, rotas no gateway e Management autenticado em `/app/management/ingredients` e `/app/management/ingredient-categories`. Sem estoque, receitas, custos ou fornecedores. Relatório: `docs/engineering/reports/BRASEA-ENG-015-RPT.md`.
 
 A ENG-014 continua concluída localmente: catálogo de produtos e categorias no operations-service, com RLS real, autorização via Identity, idempotência, optimistic locking, auditoria, contrato `catalog.v1.yaml`, rotas no gateway e Management autenticado (Produtos e Categorias). Relatório: `docs/engineering/reports/BRASEA-ENG-014-RPT.md`. A ENG-013 permanece concluída (`docs/engineering/reports/BRASEA-ENG-013-RPT.md`).
 
@@ -9,7 +11,8 @@ A ENG-014 continua concluída localmente: catálogo de produtos e categorias no 
 - Workspace oficial: `C:\projetos\brasea`.
 - Os caminhos `C:\projetos\dev\brasea` e `C:\projetos\dev\brasea-engineering-os` não são o workspace vigente.
 - Remote privado: https://github.com/michelesilva20/brasea (`visibility=PRIVATE`, confirmado em ENG-001-FIX). Sem push/merge.
-- Branch da ENG-015: `feat/eng-015-ingredient-management`, criada a partir de `647170d`. Sem push, merge ou deploy.
+- Branch da ENG-016: `feat/eng-016-inventory-management`, criada a partir de `7509b03`. Sem push, merge ou deploy.
+- Branch da ENG-015: `feat/eng-015-ingredient-management`, criada a partir de `647170d`; PR 2 aberto, aprovado pela proprietária em 08/12/2026, merge ainda não feito.
 - Branch da ENG-014: `feat/eng-014-products-categories`, criada a partir de `4058321` (tip da ENG-013). Merge em `main` e push autorizados pela proprietária em 01/12/2026, condicionados ao quality gate.
 
 ## Código e testes
@@ -141,6 +144,10 @@ Concluída localmente em 02/12/2026. Módulo `catalog` no operations-service (Sp
 
 Quality gate: operations 53/53, identity 34/34, gateway 21 (1 ignorado), OpenAPI válido com 18 avisos, Vitest 188/188, Playwright 66/66 (porta 4174), build (entrada 379,64 kB), Storybook, `verify-foundation.ps1` REQUIRED PASS, E2E ao vivo 1/1 com 28 capturas em `docs/engineering/evidence/BRASEA-ENG-014/`. Ambiente desta máquina: Docker Desktop precisou ter pastas de sockets antigos renomeadas; AF_UNIX falha na pasta Temp (`JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:	mprasea-afunix` na sessão); a 5173 estava ocupada por outro projeto e o ensaio usou 5174.
 
+## Execução ENG-016
+
+Concluída localmente em 08/12/2026. Módulo `inventory` (Spring Modulith: `foundation`, `catalog`, `ingredients`, `inventory`). V4 cria `stock_balances`, `stock_movements` (só SELECT e INSERT) e `inventory_idempotency`, com RLS FORCE por organização e unidade. OWNER registra tudo e estorna; MANAGER registra contagem e perda na unidade atribuída; CASHIER e KITCHEN sem estoque. Quality gate sequencial: operations 122/122, identity 36/36, gateway 25 (1 ignorado), Vitest 226/226, build, lint, typecheck, tokens, OpenAPI e `verify-foundation.ps1` com exit 0; formato exit 0 depois de corrigir o novo contrato. E2E ao vivo e evidências visuais: NOT APPLICABLE por decisão da proprietária. O Docker Desktop precisou de novo ter as pastas de sockets antigos renomeadas (`*.stale-eng016`).
+
 ## Próxima missão
 
-BRASEA-ENG-015 — Ingredient Management, não iniciada. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.
+BRASEA-ENG-017 — receitas, não iniciada; sem missão aprovada. Pendente da ENG-016: teste manual da proprietária. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.

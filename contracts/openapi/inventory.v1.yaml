@@ -1,0 +1,732 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Inventory
+  version: 1.0.0
+  summary: Saldo de ingredientes por unidade e livro de movimentações imutável (ENG-016).
+  description: >
+    Módulo Inventory do operations-service. O saldo pertence à combinação organização +
+    unidade de negócio + ingrediente; toda rota exige unitId. Toda operação consulta a
+    decisão vigente do identity-service (matriz 2026.12.08) antes de abrir a transação e
+    estabelecer o contexto transaction-local usado pelo RLS: inventory.read para leitura,
+    inventory.manage para entrada, ajustes e estorno, e inventory.count para contagem e
+    perda. OWNER tem as três; MANAGER tem inventory.read e inventory.count nas unidades
+    atribuídas; CASHIER e KITCHEN não têm nenhuma. ingredients.* e catalog.* não autorizam
+    estoque. O saldo nunca fica negativo, cada movimentação é gravada uma vez e nunca é
+    alterada nem excluída; correções acontecem por estorno. Quantidades trafegam como texto
+    decimal, nunca como número de ponto flutuante. O saldo fica guardado na unidade
+    canônica da dimensão (G, ML ou UNIT). Reserva existe só como preparação
+    (reserved = 0); não há custo, lote, validade, estoque mínimo, transferência entre
+    unidades nem data retroativa. Pelo navegador, as mesmas rotas passam pelo gateway
+    (sessão + CSRF + TokenRelay).
+servers:
+  - url: http://127.0.0.1:8082
+    description: Operations local, restrito ao loopback.
+security:
+  - bearerAuth: []
+tags:
+  - name: inventory
+    description: Saldos e movimentações de estoque de ingredientes por unidade.
+paths:
+  /api/v1/operations/organizations/{organizationId}/inventory/balances:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [inventory]
+      operationId: listStockBalances
+      summary: Saldos da unidade para os ingredientes da organização.
+      description: >
+        Requer inventory.read. Lista os ingredientes da organização com o saldo da unidade
+        informada; ingrediente sem movimentação aparece com saldo zero. Busca no nome e no
+        código do ingrediente.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: dimension
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/MeasurementDimension'
+        - name: ingredientStatus
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ACTIVE, ARCHIVED, ALL]
+            default: ACTIVE
+        - name: stock
+          in: query
+          required: false
+          description: IN_STOCK (saldo maior que zero), OUT_OF_STOCK (saldo zero) ou ALL.
+          schema:
+            type: string
+            enum: [IN_STOCK, OUT_OF_STOCK, ALL]
+            default: ALL
+        - name: sort
+          in: query
+          required: false
+          description: Campo e direção. Padrão name,asc. Desempate estável por id do ingrediente.
+          schema:
+            type: string
+            enum:
+              - name
+              - name,asc
+              - name,desc
+              - onHand
+              - onHand,asc
+              - onHand,desc
+              - lastMovementAt
+              - lastMovementAt,asc
+              - lastMovementAt,desc
+      responses:
+        '200':
+          description: Página de saldos.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockBalancePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/inventory/balances/{ingredientId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IngredientId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [inventory]
+      operationId: getStockBalance
+      summary: Saldo de um ingrediente na unidade.
+      responses:
+        '200':
+          description: Saldo.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockBalance'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/inventory/summary:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [inventory]
+      operationId: getInventorySummary
+      summary: Indicadores reais da unidade, contados no banco.
+      responses:
+        '200':
+          description: Contagens da unidade autorizada.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventorySummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/inventory/movements:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [inventory]
+      operationId: listStockMovements
+      summary: Histórico de movimentações da unidade, da mais recente para a mais antiga.
+      description: Requer inventory.read. O intervalo usa o instante de registro (from inclusivo, to exclusivo).
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: ingredientId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/MovementType'
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Página de movimentações.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [inventory]
+      operationId: recordStockMovement
+      summary: Registra uma movimentação e atualiza o saldo na mesma transação.
+      description: >
+        Requer Idempotency-Key. RECEIPT, ADJUSTMENT_IN e ADJUSTMENT_OUT exigem
+        inventory.manage; LOSS e COUNT exigem inventory.count. A quantidade é texto decimal
+        positivo (até 12 dígitos inteiros e 6 decimais) numa unidade da dimensão do
+        ingrediente; convertida para a unidade canônica, não pode passar de 6 decimais
+        (INVALID_QUANTITY). Ingredientes de contagem (UNIT) aceitam só inteiros. COUNT
+        informa o valor contado (zero permitido): o servidor calcula a diferença sob bloqueio
+        e grava a movimentação mesmo quando ela é zero. Saídas não deixam o saldo negativo
+        (INSUFFICIENT_STOCK). Ingrediente arquivado recusa RECEIPT e ADJUSTMENT_IN
+        (INGREDIENT_ARCHIVED) e aceita as demais. ADJUSTMENT_IN, ADJUSTMENT_OUT e LOSS
+        exigem motivo. Mesma chave e mesmo conteúdo devolvem a movimentação registrada
+        (Idempotent-Replayed: true) depois de nova autorização; conteúdo diferente responde
+        409 IDEMPOTENCY_CONFLICT.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/MovementCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/inventory/movements/{movementId}/reverse:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/MovementId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [inventory]
+      operationId: reverseStockMovement
+      summary: Estorna uma movimentação com uma nova movimentação REVERSAL de efeito oposto.
+      description: >
+        Requer inventory.manage, Idempotency-Key e motivo. A movimentação original não muda.
+        Cada movimentação é estornada no máximo uma vez (MOVEMENT_ALREADY_REVERSED); um
+        estorno e uma contagem sem diferença não são estornáveis (MOVEMENT_NOT_REVERSIBLE).
+        O estorno não pode deixar o saldo negativo (INSUFFICIENT_STOCK).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockMovementReverse'
+      responses:
+        '201':
+          $ref: '#/components/responses/MovementCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token do Keycloak com audiência brasea-operations-service.
+  headers:
+    CorrelationId:
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotentReplayed:
+      description: Presente com true quando a resposta repete um registro anterior.
+      schema:
+        type: string
+        enum: ['true']
+  parameters:
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      description: Organização pedida. Não é prova de autorização.
+      schema:
+        type: string
+        format: uuid
+    UnitId:
+      name: unitId
+      in: query
+      required: true
+      description: >
+        Unidade de negócio do saldo. Obrigatória para todos os papéis; ausente responde 400
+        UNIT_CONTEXT_REQUIRED e unidade não autorizada responde 403
+        BUSINESS_UNIT_NOT_AUTHORIZED.
+      schema:
+        type: string
+        format: uuid
+    IngredientId:
+      name: ingredientId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MovementId:
+      name: movementId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >
+        Escopo organização + ator + operação. A repetição devolve a movimentação registrada.
+        Retenção indefinida nesta versão.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{16,80}$'
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 100000
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Search:
+      name: search
+      in: query
+      required: false
+      description: Busca sem diferenciar maiúsculas no nome e no código do ingrediente.
+      schema:
+        type: string
+        maxLength: 100
+  responses:
+    MovementCreated:
+      description: Movimentação registrada ou repetição idempotente.
+      headers:
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/StockMovement'
+    BadRequest:
+      description: >
+        Validação (INVENTORY_VALIDATION_FAILED), quantidade inválida (INVALID_QUANTITY),
+        unidade fora da dimensão do ingrediente (INCOMPATIBLE_UNIT), consulta inválida
+        (INVALID_QUERY), JSON malformado (MALFORMED_REQUEST), unidade ausente
+        (UNIT_CONTEXT_REQUIRED), contexto inválido (TENANT_CONTEXT_INVALID) ou chave ausente
+        (IDEMPOTENCY_KEY_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Unauthorized:
+      description: Token ausente, inválido, expirado ou com audiência inadequada (AUTHENTICATION_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Forbidden:
+      description: Permissão ausente (ACCESS_DENIED) ou unidade não autorizada (BUSINESS_UNIT_NOT_AUTHORIZED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    NotFound:
+      description: >
+        INGREDIENT_NOT_FOUND ou STOCK_MOVEMENT_NOT_FOUND. Recurso de outra organização ou de
+        outra unidade também responde assim.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Conflict:
+      description: >
+        INSUFFICIENT_STOCK, INGREDIENT_ARCHIVED, MOVEMENT_ALREADY_REVERSED,
+        MOVEMENT_NOT_REVERSIBLE ou IDEMPOTENCY_CONFLICT.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    IdentityUnavailable:
+      description: IDENTITY_UNAVAILABLE. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    AuthorizationTimeout:
+      description: AUTHORIZATION_TIMEOUT. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+  schemas:
+    Decimal:
+      type: string
+      description: Decimal não negativo em texto, sem expoente nem sinal.
+      pattern: '^\d{1,12}(\.\d{1,6})?$'
+    CanonicalDecimal:
+      type: string
+      description: >
+        Valor não negativo na unidade canônica, em texto. Até 15 dígitos inteiros (12 da
+        entrada multiplicados pelo fator 1000) e 6 decimais.
+      pattern: '^\d{1,15}(\.\d{1,6})?$'
+    SignedDecimal:
+      type: string
+      description: Diferença com sinal na unidade canônica, em texto, sem expoente.
+      pattern: '^-?\d{1,15}(\.\d{1,6})?$'
+    DisplayDecimal:
+      type: string
+      description: >
+        Valor convertido para a unidade base do ingrediente, só para exibição. Pode ter até 9
+        decimais (por exemplo 0,000001 G = 0,000000001 KG).
+      pattern: '^\d{1,18}(\.\d{1,9})?$'
+    MeasurementDimension:
+      type: string
+      enum: [MASS, VOLUME, COUNT]
+    MeasurementUnit:
+      type: string
+      description: >
+        MASS: MG, G, KG (canônica G). VOLUME: ML, L (canônica ML). COUNT: UNIT (canônica
+        UNIT). Fatores exatos: 1 KG = 1000 G, 1 G = 1000 MG, 1 L = 1000 ML.
+      enum: [MG, G, KG, ML, L, UNIT]
+    CanonicalUnit:
+      type: string
+      enum: [G, ML, UNIT]
+    IngredientStatus:
+      type: string
+      enum: [ACTIVE, ARCHIVED]
+    MovementType:
+      type: string
+      description: >
+        RECEIPT (entrada), ADJUSTMENT_IN (ajuste positivo), ADJUSTMENT_OUT (ajuste negativo),
+        LOSS (perda), COUNT (contagem: grava a diferença até o valor contado) e REVERSAL
+        (estorno, só pela rota de estorno). Consumo por pedido pertence à ENG-020.
+      enum: [RECEIPT, ADJUSTMENT_IN, ADJUSTMENT_OUT, LOSS, COUNT, REVERSAL]
+    RecordableMovementType:
+      type: string
+      enum: [RECEIPT, ADJUSTMENT_IN, ADJUSTMENT_OUT, LOSS, COUNT]
+    StockBalance:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          ingredientId,
+          unitId,
+          ingredientName,
+          ingredientCode,
+          categoryId,
+          categoryName,
+          ingredientStatus,
+          measurementDimension,
+          baseUnit,
+          canonicalUnit,
+          onHand,
+          reserved,
+          available,
+          onHandInBaseUnit,
+          lastMovementAt,
+        ]
+      properties:
+        ingredientId:
+          type: string
+          format: uuid
+        unitId:
+          type: string
+          format: uuid
+        ingredientName:
+          type: string
+        ingredientCode:
+          type: [string, 'null']
+        categoryId:
+          type: [string, 'null']
+          format: uuid
+        categoryName:
+          type: [string, 'null']
+        ingredientStatus:
+          $ref: '#/components/schemas/IngredientStatus'
+        measurementDimension:
+          $ref: '#/components/schemas/MeasurementDimension'
+        baseUnit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        canonicalUnit:
+          $ref: '#/components/schemas/CanonicalUnit'
+        onHand:
+          $ref: '#/components/schemas/CanonicalDecimal'
+        reserved:
+          description: Preparação para a ENG-020. Sempre 0 nesta versão.
+          allOf:
+            - $ref: '#/components/schemas/CanonicalDecimal'
+        available:
+          description: onHand − reserved.
+          allOf:
+            - $ref: '#/components/schemas/CanonicalDecimal'
+        onHandInBaseUnit:
+          $ref: '#/components/schemas/DisplayDecimal'
+        lastMovementAt:
+          type: [string, 'null']
+          format: date-time
+    StockBalancePage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockBalance'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    InventorySummary:
+      type: object
+      additionalProperties: false
+      required: [activeIngredients, inStock, outOfStock, movementsLast7Days, lossesLast7Days]
+      properties:
+        activeIngredients:
+          type: integer
+          minimum: 0
+        inStock:
+          type: integer
+          minimum: 0
+          description: Ingredientes ativos com saldo maior que zero na unidade.
+        outOfStock:
+          type: integer
+          minimum: 0
+          description: Ingredientes ativos com saldo zero na unidade.
+        movementsLast7Days:
+          type: integer
+          minimum: 0
+        lossesLast7Days:
+          type: integer
+          minimum: 0
+          description: Quantidade de movimentações LOSS, não volume perdido.
+    StockMovement:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          organizationId,
+          unitId,
+          ingredientId,
+          ingredientName,
+          type,
+          quantity,
+          unit,
+          delta,
+          balanceAfter,
+          canonicalUnit,
+          reason,
+          reversesMovementId,
+          reversedByMovementId,
+          actorProfileId,
+          createdAt,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        unitId:
+          type: string
+          format: uuid
+        ingredientId:
+          type: string
+          format: uuid
+        ingredientName:
+          type: string
+        type:
+          $ref: '#/components/schemas/MovementType'
+        quantity:
+          description: Quantidade informada (valor contado em COUNT), na unidade informada.
+          allOf:
+            - $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        delta:
+          description: Efeito no saldo, na unidade canônica.
+          allOf:
+            - $ref: '#/components/schemas/SignedDecimal'
+        balanceAfter:
+          $ref: '#/components/schemas/CanonicalDecimal'
+        canonicalUnit:
+          $ref: '#/components/schemas/CanonicalUnit'
+        reason:
+          type: [string, 'null']
+          maxLength: 280
+        reversesMovementId:
+          type: [string, 'null']
+          format: uuid
+        reversedByMovementId:
+          type: [string, 'null']
+          format: uuid
+        actorProfileId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+    StockMovementPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    StockMovementCreate:
+      type: object
+      additionalProperties: false
+      required: [ingredientId, type, quantity, unit]
+      properties:
+        ingredientId:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/RecordableMovementType'
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        reason:
+          type: [string, 'null']
+          maxLength: 280
+          description: Obrigatório em ADJUSTMENT_IN, ADJUSTMENT_OUT e LOSS.
+    StockMovementReverse:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 280
