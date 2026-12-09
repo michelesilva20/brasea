@@ -19,8 +19,11 @@ public record RequestedOperation(UUID organizationId, UUID unitId, String permis
   public static final String INVENTORY_READ = "inventory.read";
   public static final String INVENTORY_MANAGE = "inventory.manage";
   public static final String INVENTORY_COUNT = "inventory.count";
+  /** Matriz técnica 2026.12.09 (ENG-017). KITCHEN lê fichas técnicas; só OWNER gerencia. */
+  public static final String RECIPES_READ = "recipes.read";
+  public static final String RECIPES_MANAGE = "recipes.manage";
   private static final Set<String> KNOWN = Set.of(CATALOG_READ, CATALOG_MANAGE, INGREDIENTS_READ, INGREDIENTS_MANAGE,
-      INVENTORY_READ, INVENTORY_MANAGE, INVENTORY_COUNT);
+      INVENTORY_READ, INVENTORY_MANAGE, INVENTORY_COUNT, RECIPES_READ, RECIPES_MANAGE);
 
   public RequestedOperation {
     if (organizationId == null) {
