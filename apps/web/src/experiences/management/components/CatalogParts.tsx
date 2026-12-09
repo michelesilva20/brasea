@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router'
 import { Archive, Pencil, RotateCcw, X } from 'lucide-react'
 import {
   Badge,
@@ -265,20 +264,4 @@ export function CatalogToolbar({
   )
 }
 
-export function ManagementNav() {
-  const item = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'brasea-halo-focus inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors motion-reduce:transition-none',
-      isActive ? 'bg-surface text-primary shadow-sm' : 'text-fg-muted hover:text-fg',
-    )
-  return (
-    <nav aria-label="Management" className="flex w-fit rounded-full bg-elevated/70 p-1">
-      <NavLink to="/app/management/products" className={item}>
-        Produtos
-      </NavLink>
-      <NavLink to="/app/management/categories" className={item}>
-        Categorias
-      </NavLink>
-    </nav>
-  )
-}
+export { ManagementNav } from './ManagementNav.tsx'

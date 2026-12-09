@@ -29,13 +29,13 @@ import {
 import {
   CatalogStatusBadge,
   CatalogToolbar,
-  ManagementNav,
   ProductActions,
   ProductCard,
   ProductPrice,
   type ViewMode,
 } from '../components/CatalogParts.tsx'
 import { CatalogError } from '../components/CatalogFeedback.tsx'
+import { ManagementSections } from '../components/ManagementNav.tsx'
 import { ProductFormModal } from '../components/ProductFormModal.tsx'
 import { scopeKey, useCatalogScope, useRemote } from '../useCatalog.ts'
 
@@ -217,7 +217,7 @@ export function ProductsPage() {
             </div>
           }
         />
-        <ManagementNav />
+        <ManagementSections />
         {!canManage ? (
           <p className="m-0 text-sm text-fg-muted" role="note">
             Consulta somente leitura. A gestão do catálogo exige a permissão catalog.manage.

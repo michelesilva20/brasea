@@ -23,8 +23,9 @@ import {
   type Category,
   type StatusFilter,
 } from '../catalog-api.ts'
-import { CategoryCard, ManagementNav } from '../components/CatalogParts.tsx'
+import { CategoryCard } from '../components/CatalogParts.tsx'
 import { CatalogError } from '../components/CatalogFeedback.tsx'
+import { ManagementSections } from '../components/ManagementNav.tsx'
 import { CategoryFormModal } from '../components/CategoryFormModal.tsx'
 import { scopeKey, useCatalogScope, useRemote } from '../useCatalog.ts'
 
@@ -161,7 +162,7 @@ export function CategoriesPage() {
             </div>
           }
         />
-        <ManagementNav />
+        <ManagementSections />
         <FilterBar label="Filtros de categorias">
           <div className="grid w-full gap-3 sm:grid-cols-[minmax(14rem,2fr)_minmax(9rem,1fr)]">
             <SearchInput

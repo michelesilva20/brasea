@@ -40,7 +40,7 @@ export function AuthenticatedFrame() {
 
 function AuthenticatedBar({ sessionName }: { sessionName: string }) {
   const { snapshot } = useProfile()
-  const { can } = useBusiness()
+  const { can, access } = useBusiness()
   const resolved = useWorkspaceCatalog()
   const [searchOpen, setSearchOpen] = useState(false)
   const name =
@@ -97,6 +97,15 @@ function AuthenticatedBar({ sessionName }: { sessionName: string }) {
             className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
           >
             Catálogo
+          </NavLink>
+        ) : null}
+        {can('management.access') && can('ingredients.read') ? (
+          <NavLink
+            to="/app/management/ingredients"
+            onClick={() => rememberDestination('management')}
+            className="brasea-halo-focus rounded-full text-sm font-medium text-fg"
+          >
+            Ingredientes
           </NavLink>
         ) : null}
         {can('organization.update') ? (
@@ -160,7 +169,7 @@ function AuthenticatedBar({ sessionName }: { sessionName: string }) {
       <CommandPalette
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
-        entries={commandEntries(resolved)}
+        entries={commandEntries(resolved, access.permissions)}
       />
     </header>
   )

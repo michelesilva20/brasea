@@ -151,6 +151,53 @@ describe('catálogo do workspace', () => {
     expect(resolved.find((item) => item.id === 'account')?.availability).toBe('AVAILABLE')
   })
 
+  it('abre Management em ingredientes quando só ingredients.read autoriza', () => {
+    const ingredientsOnly: ExperienceContext = {
+      permissions: ['management.access', 'ingredients.read'],
+      hasOrganization: true,
+      hasUnit: true,
+    }
+    const management = resolveCatalog(ingredientsOnly).find((item) => item.id === 'management')
+    expect(management?.availability).toBe('AVAILABLE')
+    expect(management?.destination).toBe('/app/management/ingredients')
+    const both = resolveCatalog({
+      ...owner,
+      permissions: [...owner.permissions, 'ingredients.read'],
+    }).find((item) => item.id === 'management')
+    expect(both?.destination).toBe('/app/management/products')
+  })
+
+  it('lista na busca só as seções de Management autorizadas', () => {
+    const withIngredients = [...owner.permissions, 'ingredients.read', 'ingredients.manage']
+    const entries = commandEntries(
+      resolveCatalog({ ...owner, permissions: withIngredients }),
+      withIngredients,
+    )
+    const ids = entries.map((item) => item.id)
+    expect(ids.slice(0, 6)).toEqual([
+      'workspace',
+      'management',
+      'products',
+      'categories',
+      'ingredients',
+      'ingredient-categories',
+    ])
+    expect(entries.find((item) => item.id === 'ingredients')).toMatchObject({
+      path: '/app/management/ingredients',
+      executable: true,
+    })
+    const catalogOnly = commandEntries(resolveCatalog(manager), manager.permissions).map(
+      (item) => item.id,
+    )
+    expect(catalogOnly).toContain('products')
+    expect(catalogOnly).not.toContain('ingredients')
+    const cashierIds = commandEntries(resolveCatalog(cashier), cashier.permissions).map(
+      (item) => item.id,
+    )
+    expect(cashierIds).not.toContain('ingredients')
+    expect(cashierIds).not.toContain('products')
+  })
+
   it('não oferece o ponto de venda como destino executável', () => {
     const pos = commandEntries(resolveCatalog(owner)).find((item) => item.id === 'pos')
     expect(pos?.executable).toBe(false)

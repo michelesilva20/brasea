@@ -1,0 +1,16 @@
+-- ENG-015: auditoria do ensaio MX85C3S0 (psql, banco brasea_operations local)
+     entity_type     |           action            | n | actor | correlation 
+---------------------+-----------------------------+---+-------+-------------
+ INGREDIENT          | INGREDIENT_ARCHIVED         | 1 | t     | t
+ INGREDIENT          | INGREDIENT_CREATED          | 2 | t     | t
+ INGREDIENT          | INGREDIENT_REACTIVATED      | 1 | t     | t
+ INGREDIENT          | INGREDIENT_UPDATED          | 1 | t     | t
+ INGREDIENT_CATEGORY | INGREDIENT_CATEGORY_CREATED | 1 | t     | t
+(5 rows)
+
+-- Escritas recusadas no ensaio (devem ser 0)
+ recusadas_gravadas 
+--------------------
+                  0
+(1 row)
+

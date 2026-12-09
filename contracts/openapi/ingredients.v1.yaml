@@ -1,0 +1,958 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Ingredients
+  version: 1.0.0
+  summary: Ingredientes, categorias de ingredientes e unidades de medida da organização (ENG-015).
+  description: >
+    Módulo Ingredients do operations-service. Ingredientes e suas categorias pertencem à
+    organização; as unidades a compartilham. Toda operação consulta a decisão vigente do
+    identity-service (ingredients.read para leitura, ingredients.manage para escrita, matriz
+    2026.12.03) antes de abrir a transação e estabelecer o contexto transaction-local usado
+    pelo RLS. catalog.* e inventory.* não autorizam ingredientes. Papéis com escopo de
+    unidade (MANAGER) informam unitId de uma unidade atribuída. Ingredientes não guardam
+    saldo, custo, fornecedor nem receita. Não há exclusão física. Pelo navegador, as mesmas
+    rotas passam pelo gateway (sessão + CSRF + TokenRelay).
+servers:
+  - url: http://127.0.0.1:8082
+    description: Operations local, restrito ao loopback.
+security:
+  - bearerAuth: []
+tags:
+  - name: ingredients
+    description: Ingredientes e insumos gastronômicos.
+  - name: ingredient-categories
+    description: Categorias de ingredientes (independentes das categorias de produtos).
+paths:
+  /api/v1/operations/organizations/{organizationId}/ingredients:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [ingredients]
+      operationId: listIngredients
+      summary: Lista paginada de ingredientes com busca, filtros e ordenação controlada.
+      description: Requer ingredients.read. Totais e filtros respeitam somente a organização autorizada.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: dimension
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/MeasurementDimension'
+        - name: baseUnit
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/MeasurementUnit'
+        - $ref: '#/components/parameters/StatusFilter'
+        - name: sort
+          in: query
+          required: false
+          description: Campo e direção. Padrão name,asc. Desempate estável por id.
+          schema:
+            type: string
+            enum:
+              - name
+              - name,asc
+              - name,desc
+              - code
+              - code,asc
+              - code,desc
+              - updatedAt
+              - updatedAt,asc
+              - updatedAt,desc
+              - createdAt
+              - createdAt,asc
+              - createdAt,desc
+      responses:
+        '200':
+          description: Página de ingredientes.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [ingredients]
+      operationId: createIngredient
+      summary: Cria ingrediente na organização.
+      description: >
+        Requer ingredients.manage e Idempotency-Key. Mesma chave e mesmo conteúdo devolvem o
+        recurso criado (Idempotent-Replayed: true) depois de nova autorização; mesma chave
+        com conteúdo diferente responde 409 IDEMPOTENCY_CONFLICT. A unidade base precisa
+        pertencer à dimensão informada (INCOMPATIBLE_UNIT). A categoria, quando informada,
+        precisa estar ativa.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/IngredientCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredients/summary:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [ingredients]
+      operationId: getIngredientSummary
+      summary: Indicadores reais de ingredientes, contados no banco.
+      responses:
+        '200':
+          description: Contagens da organização autorizada.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredients/{ingredientId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IngredientId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [ingredients]
+      operationId: getIngredient
+      summary: Consulta um ingrediente.
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    patch:
+      tags: [ingredients]
+      operationId: updateIngredient
+      summary: Atualiza atributos permitidos do ingrediente.
+      description: >
+        Requer ingredients.manage e If-Match com a versão atual. Campos ausentes não mudam;
+        description, code e categoryId null limpam o valor. A dimensão de medida é imutável:
+        measurementDimension não é aceito no corpo e uma unidade base de outra dimensão
+        responde 409 MEASUREMENT_DIMENSION_IMMUTABLE. Status muda só por archive e
+        reactivate. Sem mudança efetiva, a versão não avança e não há auditoria.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredients/{ingredientId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IngredientId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [ingredients]
+      operationId: archiveIngredient
+      summary: Arquiva o ingrediente (sem exclusão física).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredients/{ingredientId}/reactivate:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IngredientId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [ingredients]
+      operationId: reactivateIngredient
+      summary: Reativa o ingrediente. A categoria atual, quando houver, precisa estar ativa.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredient-categories:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [ingredient-categories]
+      operationId: listIngredientCategories
+      summary: Lista paginada de categorias de ingredientes com contagem real de ingredientes ativos.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/StatusFilter'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [name, 'name,asc', 'name,desc', updatedAt, 'updatedAt,asc', 'updatedAt,desc']
+      responses:
+        '200':
+          description: Página de categorias de ingredientes.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientCategoryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [ingredient-categories]
+      operationId: createIngredientCategory
+      summary: Cria categoria de ingredientes. Nome normalizado único na organização.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientCategoryWrite'
+      responses:
+        '201':
+          $ref: '#/components/responses/IngredientCategoryCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredient-categories/{categoryId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CategoryId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [ingredient-categories]
+      operationId: getIngredientCategory
+      summary: Consulta uma categoria de ingredientes.
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientCategoryOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    patch:
+      tags: [ingredient-categories]
+      operationId: updateIngredientCategory
+      summary: Atualiza nome e descrição da categoria de ingredientes.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientCategoryUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientCategoryOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredient-categories/{categoryId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CategoryId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [ingredient-categories]
+      operationId: archiveIngredientCategory
+      summary: Arquiva a categoria. Recusa com INGREDIENT_CATEGORY_IN_USE se houver ingrediente ativo.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientCategoryOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredient-categories/{categoryId}/reactivate:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CategoryId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [ingredient-categories]
+      operationId: reactivateIngredientCategory
+      summary: Reativa a categoria de ingredientes.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/IngredientCategoryOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token com audiência brasea-operations (no navegador, relayed pelo gateway).
+  headers:
+    CorrelationId:
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    ETag:
+      description: Versão atual do recurso entre aspas, por exemplo "3".
+      schema:
+        type: string
+        pattern: '^"\d+"$'
+    IdempotentReplayed:
+      description: Presente com true quando a resposta repete uma criação anterior.
+      schema:
+        type: string
+        enum: ['true']
+  parameters:
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      description: Organização pedida. Não é prova de autorização.
+      schema:
+        type: string
+        format: uuid
+    UnitId:
+      name: unitId
+      in: query
+      required: false
+      description: Unidade do contexto. Obrigatória para papéis com escopo de unidade.
+      schema:
+        type: string
+        format: uuid
+    IngredientId:
+      name: ingredientId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >
+        Escopo organização + ator + operação. A repetição devolve a representação atual do
+        recurso criado, não o corpo original. Retenção indefinida nesta versão.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{16,80}$'
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag da versão lida. Ausente responde 428; desatualizada responde 412.
+      schema:
+        type: string
+        pattern: '^(W/)?"?\d{1,18}"?$'
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 100000
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Search:
+      name: search
+      in: query
+      required: false
+      description: Busca sem diferenciar maiúsculas no nome e no código (ingredientes) ou no nome (categorias).
+      schema:
+        type: string
+        maxLength: 100
+    StatusFilter:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [ACTIVE, ARCHIVED, ALL]
+        default: ACTIVE
+  responses:
+    IngredientOk:
+      description: Ingrediente.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Ingredient'
+    IngredientCreated:
+      description: Ingrediente criado ou repetição idempotente.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Ingredient'
+    IngredientCategoryOk:
+      description: Categoria de ingredientes.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/IngredientCategory'
+    IngredientCategoryCreated:
+      description: Categoria criada ou repetição idempotente.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/IngredientCategory'
+    BadRequest:
+      description: >
+        Validação (INGREDIENT_VALIDATION_FAILED, INGREDIENT_CATEGORY_VALIDATION_FAILED),
+        unidade incompatível com a dimensão (INCOMPATIBLE_UNIT), consulta inválida
+        (INVALID_QUERY), JSON malformado (MALFORMED_REQUEST), contexto inválido
+        (TENANT_CONTEXT_INVALID) ou chave ausente (IDEMPOTENCY_KEY_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Unauthorized:
+      description: Token ausente, inválido, expirado ou com audiência inadequada (AUTHENTICATION_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Forbidden:
+      description: Permissão ausente (ACCESS_DENIED) ou unidade não autorizada (BUSINESS_UNIT_NOT_AUTHORIZED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    NotFound:
+      description: >
+        INGREDIENT_NOT_FOUND ou INGREDIENT_CATEGORY_NOT_FOUND. Recurso de outra organização
+        também responde assim.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Conflict:
+      description: >
+        INGREDIENT_NAME_CONFLICT, INGREDIENT_CODE_CONFLICT, INGREDIENT_CATEGORY_NAME_CONFLICT,
+        INGREDIENT_CATEGORY_IN_USE, INGREDIENT_CATEGORY_ARCHIVED,
+        MEASUREMENT_DIMENSION_IMMUTABLE ou IDEMPOTENCY_CONFLICT.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionConflict:
+      description: VERSION_CONFLICT. Outra alteração chegou antes.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionRequired:
+      description: VERSION_REQUIRED. If-Match ausente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    IdentityUnavailable:
+      description: IDENTITY_UNAVAILABLE. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    AuthorizationTimeout:
+      description: AUTHORIZATION_TIMEOUT. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+  schemas:
+    MeasurementDimension:
+      type: string
+      description: >
+        Grandeza física da unidade base. Imutável após a criação. Conversões só acontecem
+        dentro da mesma dimensão; não há conversão entre massa, volume e contagem.
+      enum: [MASS, VOLUME, COUNT]
+    MeasurementUnit:
+      type: string
+      description: >
+        Unidades autorizadas nesta versão. MASS: MG, G, KG (canônica G). VOLUME: ML, L
+        (canônica ML). COUNT: UNIT (canônica UNIT). Fatores exatos: 1 KG = 1000 G,
+        1 G = 1000 MG, 1 L = 1000 ML. Embalagens e porções não são unidades universais.
+      enum: [MG, G, KG, ML, L, UNIT]
+    IngredientStatus:
+      type: string
+      enum: [ACTIVE, ARCHIVED]
+    IngredientCode:
+      type: string
+      description: Código interno opcional, normalizado em maiúsculas. Único na organização.
+      pattern: '^\s*[A-Za-z0-9]([A-Za-z0-9._-]{0,30}[A-Za-z0-9])?\s*$'
+      maxLength: 40
+    Ingredient:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          organizationId,
+          categoryId,
+          categoryName,
+          name,
+          description,
+          code,
+          measurementDimension,
+          baseUnit,
+          status,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        categoryId:
+          type: [string, 'null']
+          format: uuid
+        categoryName:
+          type: [string, 'null']
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        code:
+          type: [string, 'null']
+          pattern: '^[A-Z0-9]([A-Z0-9._-]{0,30}[A-Z0-9])?$'
+        measurementDimension:
+          $ref: '#/components/schemas/MeasurementDimension'
+        baseUnit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        status:
+          $ref: '#/components/schemas/IngredientStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    IngredientCreate:
+      type: object
+      additionalProperties: false
+      required: [name, measurementDimension, baseUnit]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        code:
+          oneOf:
+            - $ref: '#/components/schemas/IngredientCode'
+            - type: 'null'
+        categoryId:
+          type: [string, 'null']
+          format: uuid
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        measurementDimension:
+          $ref: '#/components/schemas/MeasurementDimension'
+        baseUnit:
+          $ref: '#/components/schemas/MeasurementUnit'
+    IngredientUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        code:
+          oneOf:
+            - $ref: '#/components/schemas/IngredientCode'
+            - type: 'null'
+        categoryId:
+          type: [string, 'null']
+          format: uuid
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        baseUnit:
+          $ref: '#/components/schemas/MeasurementUnit'
+    IngredientPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ingredient'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    IngredientCategory:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          organizationId,
+          name,
+          description,
+          status,
+          activeIngredientCount,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        status:
+          $ref: '#/components/schemas/IngredientStatus'
+        activeIngredientCount:
+          type: integer
+          minimum: 0
+          description: Contagem real de ingredientes ativos associados.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    IngredientCategoryWrite:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: [string, 'null']
+          maxLength: 500
+    IngredientCategoryUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        description:
+          type: [string, 'null']
+          maxLength: 500
+    IngredientCategoryPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IngredientCategory'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    IngredientSummary:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          totalIngredients,
+          activeIngredients,
+          archivedIngredients,
+          activeCategories,
+          activeByDimension,
+        ]
+      properties:
+        totalIngredients:
+          type: integer
+          minimum: 0
+        activeIngredients:
+          type: integer
+          minimum: 0
+        archivedIngredients:
+          type: integer
+          minimum: 0
+        activeCategories:
+          type: integer
+          minimum: 0
+        activeByDimension:
+          type: object
+          additionalProperties: false
+          required: [MASS, VOLUME, COUNT]
+          properties:
+            MASS:
+              type: integer
+              minimum: 0
+            VOLUME:
+              type: integer
+              minimum: 0
+            COUNT:
+              type: integer
+              minimum: 0

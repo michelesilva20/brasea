@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { capture, settle } from './support/evidence.ts'
 
 /**
  * ENG-014 — ensaio ao vivo do catálogo: Keycloak, gateway (sessão BFF + CSRF + TokenRelay),
@@ -20,14 +21,13 @@ test.describe.configure({ mode: 'serial' })
 const shots: string[] = []
 async function shot(page: Page, name: string, fullPage = true) {
   shots.push(name)
-  await page.screenshot({ path: path.join(evidence, `${name}.png`), fullPage })
+  // A captura espera as animações de entrada: registra a cor final, não um quadro intermediário.
+  await capture(page, path.join(evidence, `${name}.png`), { fullPage })
 }
 
 async function axe(page: Page, label: string) {
   // Espera as animações de entrada terminarem: o axe mede a cor final, não um quadro intermediário.
-  await page.evaluate(() =>
-    Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
-  )
+  await settle(page)
   const result = await new AxeBuilder({ page }).analyze()
   expect(
     result.violations.map(
