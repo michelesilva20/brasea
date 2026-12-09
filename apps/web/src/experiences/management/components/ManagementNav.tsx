@@ -3,15 +3,17 @@ import { cn } from '@brasea/ui'
 import { useBusiness } from '../../organization/BusinessProvider.tsx'
 
 /**
- * Seções funcionais de Management. Catálogo e ingredientes têm permissões distintas; a
+ * Seções funcionais de Management. Catálogo, ingredientes e estoque têm permissões distintas; a
  * navegação só mostra o que o vínculo atual pode consultar (o servidor decide de novo).
  */
 export function ManagementNav({
   catalog = true,
   ingredients = true,
+  inventory = true,
 }: {
   catalog?: boolean
   ingredients?: boolean
+  inventory?: boolean
 }) {
   const item = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -43,6 +45,16 @@ export function ManagementNav({
           </NavLink>
         </>
       ) : null}
+      {inventory ? (
+        <>
+          <NavLink to="/app/management/inventory" end className={item}>
+            Estoque
+          </NavLink>
+          <NavLink to="/app/management/inventory/movements" className={item}>
+            Movimentações
+          </NavLink>
+        </>
+      ) : null}
     </nav>
   )
 }
@@ -50,5 +62,11 @@ export function ManagementNav({
 /** Navegação de Management ligada ao contexto autorizado da sessão. */
 export function ManagementSections() {
   const { can } = useBusiness()
-  return <ManagementNav catalog={can('catalog.read')} ingredients={can('ingredients.read')} />
+  return (
+    <ManagementNav
+      catalog={can('catalog.read')}
+      ingredients={can('ingredients.read')}
+      inventory={can('inventory.read')}
+    />
+  )
 }

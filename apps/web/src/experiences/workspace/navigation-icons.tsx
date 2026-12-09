@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import {
+  ArrowLeftRight,
   Building2,
   ChefHat,
   FileText,
@@ -55,6 +56,8 @@ const experienceIcons: Record<string, ReactNode> = {
   categories: <Tags {...ICON} />,
   ingredients: <Wheat {...ICON} />,
   'ingredient-categories': <Layers {...ICON} />,
+  inventory: <Package {...ICON} />,
+  'inventory-movements': <ArrowLeftRight {...ICON} />,
 }
 
 export function experienceIcon(id: string) {
