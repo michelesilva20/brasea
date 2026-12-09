@@ -1,6 +1,6 @@
 # MISSÃO BRASEA-ENG-017 — Recipe Management (fichas técnicas)
 
-> **Status: RASCUNHO com propostas.** Preparado em 09/12/2026 a partir dos documentos do repositório, seguindo o formato da ENG-016. Os pontos de regra de negócio sem fonte oficial estão na seção 18 como **propostas**; a execução segue essas propostas até a proprietária confirmar ou ajustar. Product Bible e PRD não foram recuperados.
+> **Status: aprovada.** Preparada em 09/12/2026 a partir dos documentos do repositório, seguindo o formato da ENG-016. A proprietária aprovou todas as propostas P1 a P9 da seção 18 no cartão de decisão da thread do projeto em 09/12/2026, às 19:02 UTC ("Aprovar todas (P1 a P9)"). Product Bible e PRD não foram recuperados.
 
 ## 1. Missão
 
@@ -148,7 +148,7 @@ Playwright/E2E: NOT EXECUTED por decisão da proprietária. CI remota: NOT APPLI
 
 Fora: custo e valor (ENG-018), cardápio (ENG-019), pedidos/reserva/consumo (ENG-020), Kafka/Outbox (ENG-022), fornecedores, fiscal, Bloom, Analytics. Sem dados fictícios; sem float; sem ampliar permissões além da P9.
 
-## 18. Propostas para a proprietária (seguidas até confirmação)
+## 18. Decisões da proprietária (09/12/2026)
 
 - **P1** Receitas pertencem à organização (não por unidade).
 - **P2** Vínculo opcional com produto do catálogo; no máximo uma receita ativa por produto.
