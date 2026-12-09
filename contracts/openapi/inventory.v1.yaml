@@ -593,14 +593,7 @@ components:
     InventorySummary:
       type: object
       additionalProperties: false
-      required:
-        [
-          activeIngredients,
-          inStock,
-          outOfStock,
-          movementsLast7Days,
-          lossesLast7Days,
-        ]
+      required: [activeIngredients, inStock, outOfStock, movementsLast7Days, lossesLast7Days]
       properties:
         activeIngredients:
           type: integer
