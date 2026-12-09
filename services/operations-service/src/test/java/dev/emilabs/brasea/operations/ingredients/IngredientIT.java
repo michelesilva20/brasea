@@ -120,7 +120,7 @@ class IngredientIT {
   @Test
   void migrationV3IsAppliedAndRuntimeHasMinimalPrivileges() throws Exception {
     assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info -> info.getVersion() != null)
-        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4");
+        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4", "5");
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     try (var connection = admin(); var statement = connection.createStatement()) {
       for (String table : List.of("ingredient_categories", "ingredients", "ingredient_audit", "ingredient_idempotency")) {

@@ -45,7 +45,7 @@ class MembershipDomainTest {
 
   @Test
   void ingredientPermissionsAreAMinimalRestrictiveExtension() {
-    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.08");
+    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.09");
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
@@ -70,6 +70,22 @@ class MembershipDomainTest {
       assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.INVENTORY_READ)).isFalse();
     }
     assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.SUSPENDED, BusinessPermission.INVENTORY_COUNT)).isFalse();
+  }
+
+  @Test
+  void recipePermissionsLetTheKitchenReadAndOnlyTheOwnerManage() {
+    assertThat(BusinessPermission.RECIPES_READ.code()).isEqualTo("recipes.read");
+    assertThat(BusinessPermission.RECIPES_MANAGE.code()).isEqualTo("recipes.manage");
+    for (MembershipRole role : new MembershipRole[] {MembershipRole.OWNER, MembershipRole.MANAGER, MembershipRole.KITCHEN}) {
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.RECIPES_READ)).isTrue();
+    }
+    assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.RECIPES_MANAGE)).isTrue();
+    for (MembershipRole role : new MembershipRole[] {MembershipRole.MANAGER, MembershipRole.KITCHEN, MembershipRole.CASHIER}) {
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.RECIPES_MANAGE)).isFalse();
+    }
+    assertThat(RolePermissions.allows(MembershipRole.CASHIER, MembershipStatus.ACTIVE, BusinessPermission.RECIPES_READ)).isFalse();
+    assertThat(RolePermissions.allows(MembershipRole.KITCHEN, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isFalse();
+    assertThat(RolePermissions.allows(MembershipRole.KITCHEN, MembershipStatus.SUSPENDED, BusinessPermission.RECIPES_READ)).isFalse();
   }
 
   @Test

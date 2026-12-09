@@ -6,6 +6,7 @@ import {
   FileText,
   Landmark,
   Layers,
+  NotebookText,
   LayoutGrid,
   MonitorSmartphone,
   Package,
@@ -58,6 +59,7 @@ const experienceIcons: Record<string, ReactNode> = {
   'ingredient-categories': <Layers {...ICON} />,
   inventory: <Package {...ICON} />,
   'inventory-movements': <ArrowLeftRight {...ICON} />,
+  recipes: <NotebookText {...ICON} />,
 }
 
 export function experienceIcon(id: string) {

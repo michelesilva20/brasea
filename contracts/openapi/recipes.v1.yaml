@@ -1,0 +1,1052 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Recipes
+  version: 1.0.0
+  summary: Fichas técnicas da organização com rascunho editável e versões publicadas imutáveis (ENG-017).
+  description: >
+    Módulo Recipes do operations-service. A ficha técnica pertence à organização (P1), pode
+    se vincular a no máximo um produto ativo do catálogo (P2) e tem um rascunho editável e
+    versões publicadas imutáveis numeradas 1, 2, 3… (P3). O rendimento é em porções
+    (inteiro) ou numa unidade de medida (decimal exato, P4). Os itens usam ingredientes
+    ativos da organização em unidades da mesma dimensão, convertidas exatamente para a
+    unidade canônica (G, ML, UNIT); ingrediente arquivado não entra em rascunho nem versão
+    nova, e as versões já publicadas continuam válidas (P7). O modo de preparo é uma lista
+    ordenada de passos de texto (P8). Sem custo, fator de perda, sub-receita, reserva ou
+    eventos. Toda operação consulta a decisão vigente do identity-service (recipes.read para
+    leitura, recipes.manage para escrita, matriz 2026.12.09) antes de abrir a transação e
+    estabelecer o contexto transaction-local usado pelo RLS. Papéis com escopo de unidade
+    (MANAGER, KITCHEN) informam unitId de uma unidade atribuída. Quantidades trafegam como
+    texto decimal com ponto, nunca como número binário. Pelo navegador, as mesmas rotas
+    passam pelo gateway (sessão + CSRF + TokenRelay).
+servers:
+  - url: http://127.0.0.1:8082
+    description: Operations local, restrito ao loopback.
+security:
+  - bearerAuth: []
+tags:
+  - name: recipes
+    description: Fichas técnicas (cabeçalho, rascunho e ciclo de vida).
+  - name: recipe-versions
+    description: Versões publicadas e imutáveis das fichas técnicas.
+paths:
+  /api/v1/operations/organizations/{organizationId}/recipes:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [recipes]
+      operationId: listRecipes
+      summary: Lista paginada de fichas técnicas com busca, filtros e ordenação controlada.
+      description: Requer recipes.read. Totais e filtros respeitam somente a organização autorizada.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/StatusFilter'
+        - name: product
+          in: query
+          required: false
+          description: LINKED mostra só fichas com produto; UNLINKED, só as sem produto.
+          schema:
+            type: string
+            enum: [LINKED, UNLINKED]
+        - name: productId
+          in: query
+          required: false
+          description: Fichas vinculadas a este produto.
+          schema:
+            type: string
+            format: uuid
+        - name: sort
+          in: query
+          required: false
+          description: Campo e direção. Padrão name,asc. Desempate estável por id.
+          schema:
+            type: string
+            enum:
+              - name
+              - name,asc
+              - name,desc
+              - updatedAt
+              - updatedAt,asc
+              - updatedAt,desc
+              - createdAt
+              - createdAt,asc
+              - createdAt,desc
+      responses:
+        '200':
+          description: Página de fichas técnicas.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [recipes]
+      operationId: createRecipe
+      summary: Cria a ficha técnica com rascunho vazio.
+      description: >
+        Requer recipes.manage e Idempotency-Key. Mesma chave e mesmo conteúdo devolvem o
+        recurso criado (Idempotent-Replayed: true) depois de nova autorização; mesma chave
+        com conteúdo diferente responde 409 IDEMPOTENCY_CONFLICT. O produto, quando
+        informado, precisa estar ativo e sem outra ficha ativa.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeCreate'
+      responses:
+        '201':
+          $ref: '#/components/responses/RecipeCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipes/summary:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [recipes]
+      operationId: getRecipeSummary
+      summary: Indicadores reais das fichas técnicas, contados no banco.
+      responses:
+        '200':
+          description: Contagens da organização autorizada.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipes/{recipeId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/RecipeId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [recipes]
+      operationId: getRecipe
+      summary: Consulta a ficha técnica com o rascunho atual.
+      responses:
+        '200':
+          $ref: '#/components/responses/RecipeOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    patch:
+      tags: [recipes]
+      operationId: updateRecipe
+      summary: Atualiza nome, descrição e produto vinculado.
+      description: >
+        Requer recipes.manage e If-Match com a versão atual. Campos ausentes não mudam;
+        description e productId null limpam o valor. Ficha arquivada responde 409
+        RECIPE_ARCHIVED. Sem mudança efetiva, a versão não avança e não há auditoria.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeUpdate'
+      responses:
+        '200':
+          $ref: '#/components/responses/RecipeOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipes/{recipeId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/RecipeId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [recipes]
+      operationId: archiveRecipe
+      summary: Arquiva a ficha técnica. Versões publicadas permanecem consultáveis.
+      description: Requer recipes.manage e If-Match. Sem exclusão física. Arquivar de novo não muda nada.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/RecipeOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipes/{recipeId}/restore:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/RecipeId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [recipes]
+      operationId: restoreRecipe
+      summary: Reativa a ficha técnica arquivada.
+      description: >
+        Requer recipes.manage e If-Match. O produto vinculado precisa continuar ativo e sem
+        outra ficha ativa (PRODUCT_ARCHIVED, PRODUCT_ALREADY_HAS_RECIPE).
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          $ref: '#/components/responses/RecipeOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipes/{recipeId}/draft:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/RecipeId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    put:
+      tags: [recipes]
+      operationId: saveRecipeDraft
+      summary: Substitui o rascunho (rendimento, itens, passos e observações).
+      description: >
+        Requer recipes.manage e If-Match com a versão da ficha. O rascunho inteiro é
+        substituído. Rendimento, quando informado, é positivo; PORTION e UNIT só aceitam
+        inteiros. Cada item usa um ingrediente ativo da organização (INGREDIENT_NOT_FOUND,
+        INGREDIENT_ARCHIVED), uma unidade da dimensão dele (INCOMPATIBLE_UNIT) e quantidade
+        positiva com até 6 casas, inteira em COUNT (INVALID_QUANTITY). Ingrediente repetido
+        responde DUPLICATE_INGREDIENT. Até 100 itens, 50 passos de até 1000 caracteres e
+        observações de até 2000. A ordem enviada é preservada. Sem mudança efetiva, a
+        versão não avança.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecipeContentWrite'
+      responses:
+        '200':
+          $ref: '#/components/responses/RecipeOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipes/{recipeId}/versions:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/RecipeId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [recipe-versions]
+      operationId: listRecipeVersions
+      summary: Histórico de versões publicadas, da mais recente para a mais antiga.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de versões.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeVersionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [recipe-versions]
+      operationId: publishRecipeVersion
+      summary: Publica o rascunho como nova versão imutável e a torna corrente.
+      description: >
+        Requer recipes.manage, Idempotency-Key e If-Match com a versão da ficha (publica o
+        rascunho que foi lido). Exige rendimento e ao menos um item (RECIPE_EMPTY), ficha
+        ativa (RECIPE_ARCHIVED), ingredientes ainda ativos (INGREDIENT_ARCHIVED) e mudança
+        desde a última publicação (RECIPE_UNCHANGED). A repetição com a mesma chave devolve
+        a versão publicada (Idempotent-Replayed: true).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '201':
+          $ref: '#/components/responses/RecipeVersionCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipes/{recipeId}/versions/{versionNumber}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/RecipeId'
+      - name: versionNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [recipe-versions]
+      operationId: getRecipeVersion
+      summary: Consulta uma versão publicada, somente leitura.
+      responses:
+        '200':
+          $ref: '#/components/responses/RecipeVersionOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token com audiência brasea-operations (no navegador, relayed pelo gateway).
+  headers:
+    CorrelationId:
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    ETag:
+      description: Versão atual da ficha entre aspas, por exemplo "3".
+      schema:
+        type: string
+        pattern: '^"\d+"$'
+    IdempotentReplayed:
+      description: Presente com true quando a resposta repete uma operação anterior.
+      schema:
+        type: string
+        enum: ['true']
+  parameters:
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      description: Organização pedida. Não é prova de autorização.
+      schema:
+        type: string
+        format: uuid
+    UnitId:
+      name: unitId
+      in: query
+      required: false
+      description: Unidade do contexto. Obrigatória para papéis com escopo de unidade.
+      schema:
+        type: string
+        format: uuid
+    RecipeId:
+      name: recipeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >
+        Escopo organização + ator + operação. A repetição devolve a representação atual do
+        recurso, não o corpo original. Retenção indefinida nesta versão.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{16,80}$'
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag da versão lida. Ausente responde 428; desatualizada responde 412.
+      schema:
+        type: string
+        pattern: '^(W/)?"?\d{1,18}"?$'
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 100000
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Search:
+      name: search
+      in: query
+      required: false
+      description: Busca sem diferenciar maiúsculas no nome da ficha e no nome do produto vinculado.
+      schema:
+        type: string
+        maxLength: 100
+    StatusFilter:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [ACTIVE, ARCHIVED, ALL]
+        default: ACTIVE
+  responses:
+    RecipeOk:
+      description: Ficha técnica.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Recipe'
+    RecipeCreated:
+      description: Ficha criada ou repetição idempotente.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Recipe'
+    RecipeVersionOk:
+      description: Versão publicada.
+      headers:
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RecipeVersion'
+    RecipeVersionCreated:
+      description: Versão publicada ou repetição idempotente. ETag traz a nova versão da ficha.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RecipeVersion'
+    BadRequest:
+      description: >
+        Validação (RECIPE_VALIDATION_FAILED), unidade incompatível (INCOMPATIBLE_UNIT),
+        quantidade inválida (INVALID_QUANTITY), ingrediente repetido (DUPLICATE_INGREDIENT),
+        consulta inválida (INVALID_QUERY), JSON malformado (MALFORMED_REQUEST), contexto
+        inválido (TENANT_CONTEXT_INVALID) ou chave ausente (IDEMPOTENCY_KEY_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Unauthorized:
+      description: Token ausente, inválido, expirado ou com audiência inadequada (AUTHENTICATION_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Forbidden:
+      description: Permissão ausente (ACCESS_DENIED) ou unidade não autorizada (BUSINESS_UNIT_NOT_AUTHORIZED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    NotFound:
+      description: >
+        RECIPE_NOT_FOUND, RECIPE_VERSION_NOT_FOUND, PRODUCT_NOT_FOUND ou INGREDIENT_NOT_FOUND.
+        Recurso de outra organização também responde assim.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Conflict:
+      description: >
+        RECIPE_NAME_CONFLICT, PRODUCT_ALREADY_HAS_RECIPE, PRODUCT_ARCHIVED,
+        INGREDIENT_ARCHIVED, RECIPE_ARCHIVED, RECIPE_EMPTY, RECIPE_UNCHANGED ou
+        IDEMPOTENCY_CONFLICT.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionConflict:
+      description: VERSION_CONFLICT. Outra alteração chegou antes.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionRequired:
+      description: VERSION_REQUIRED. If-Match ausente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    IdentityUnavailable:
+      description: IDENTITY_UNAVAILABLE. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    AuthorizationTimeout:
+      description: AUTHORIZATION_TIMEOUT. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+  schemas:
+    Decimal:
+      type: string
+      description: Decimal exato com ponto, até 12 dígitos inteiros e 6 casas. Sem sinal nem notação científica.
+      pattern: '^\d{1,12}(\.\d{1,6})?$'
+    CanonicalDecimal:
+      type: string
+      description: Decimal exato na unidade canônica, sem zeros à direita.
+      pattern: '^\d{1,15}(\.\d{1,6})?$'
+    MeasurementDimension:
+      type: string
+      enum: [MASS, VOLUME, COUNT]
+    MeasurementUnit:
+      type: string
+      description: MASS MG, G, KG (canônica G). VOLUME ML, L (canônica ML). COUNT UNIT.
+      enum: [MG, G, KG, ML, L, UNIT]
+    YieldUnit:
+      type: string
+      description: PORTION (porções, inteiro) ou uma unidade de medida. UNIT também só aceita inteiro.
+      enum: [PORTION, G, KG, ML, L, UNIT]
+    RecipeStatus:
+      type: string
+      enum: [ACTIVE, ARCHIVED]
+    IngredientStatus:
+      type: string
+      enum: [ACTIVE, ARCHIVED]
+    ProductStatus:
+      type: string
+      enum: [ACTIVE, ARCHIVED]
+    Yield:
+      type: object
+      additionalProperties: false
+      required: [quantity, unit]
+      properties:
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/YieldUnit'
+    RecipeItem:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          ingredientId,
+          ingredientName,
+          ingredientStatus,
+          measurementDimension,
+          quantity,
+          unit,
+          canonicalQuantity,
+          canonicalUnit,
+        ]
+      properties:
+        ingredientId:
+          type: string
+          format: uuid
+        ingredientName:
+          type: string
+        ingredientStatus:
+          $ref: '#/components/schemas/IngredientStatus'
+        measurementDimension:
+          $ref: '#/components/schemas/MeasurementDimension'
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        canonicalQuantity:
+          $ref: '#/components/schemas/CanonicalDecimal'
+        canonicalUnit:
+          type: string
+          enum: [G, ML, UNIT]
+    RecipeContent:
+      type: object
+      additionalProperties: false
+      required: [yield, items, steps, notes]
+      properties:
+        yield:
+          oneOf:
+            - $ref: '#/components/schemas/Yield'
+            - type: 'null'
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/RecipeItem'
+        steps:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 1000
+        notes:
+          type: [string, 'null']
+          maxLength: 2000
+    RecipeItemWrite:
+      type: object
+      additionalProperties: false
+      required: [ingredientId, quantity, unit]
+      properties:
+        ingredientId:
+          type: string
+          format: uuid
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/MeasurementUnit'
+    RecipeContentWrite:
+      type: object
+      additionalProperties: false
+      required: [yield, items, steps]
+      properties:
+        yield:
+          oneOf:
+            - $ref: '#/components/schemas/Yield'
+            - type: 'null'
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/RecipeItemWrite'
+        steps:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 1000
+        notes:
+          type: [string, 'null']
+          maxLength: 2000
+    Recipe:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          organizationId,
+          name,
+          description,
+          productId,
+          productName,
+          productStatus,
+          status,
+          currentVersion,
+          publishedAt,
+          hasUnpublishedChanges,
+          draft,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        productId:
+          type: [string, 'null']
+          format: uuid
+        productName:
+          type: [string, 'null']
+        productStatus:
+          oneOf:
+            - $ref: '#/components/schemas/ProductStatus'
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/RecipeStatus'
+        currentVersion:
+          type: [integer, 'null']
+          minimum: 1
+          description: Número da versão publicada corrente; null antes da primeira publicação.
+        publishedAt:
+          type: [string, 'null']
+          format: date-time
+        hasUnpublishedChanges:
+          type: boolean
+          description: O rascunho mudou desde a última publicação.
+        draft:
+          $ref: '#/components/schemas/RecipeContent'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    RecipeListItem:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          organizationId,
+          name,
+          description,
+          productId,
+          productName,
+          productStatus,
+          status,
+          currentVersion,
+          publishedAt,
+          hasUnpublishedChanges,
+          draftItemCount,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: [string, 'null']
+        productId:
+          type: [string, 'null']
+          format: uuid
+        productName:
+          type: [string, 'null']
+        productStatus:
+          oneOf:
+            - $ref: '#/components/schemas/ProductStatus'
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/RecipeStatus'
+        currentVersion:
+          type: [integer, 'null']
+          minimum: 1
+        publishedAt:
+          type: [string, 'null']
+          format: date-time
+        hasUnpublishedChanges:
+          type: boolean
+        draftItemCount:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+    RecipeCreate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        productId:
+          type: [string, 'null']
+          format: uuid
+    RecipeUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: [string, 'null']
+          maxLength: 500
+        productId:
+          type: [string, 'null']
+          format: uuid
+    RecipePage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeListItem'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    RecipeVersion:
+      type: object
+      additionalProperties: false
+      required: [recipeId, number, current, publishedAt, publishedByProfileId, content]
+      properties:
+        recipeId:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+        current:
+          type: boolean
+        publishedAt:
+          type: string
+          format: date-time
+        publishedByProfileId:
+          type: string
+          format: uuid
+        content:
+          $ref: '#/components/schemas/RecipeContent'
+    RecipeVersionListItem:
+      type: object
+      additionalProperties: false
+      required: [number, current, publishedAt, publishedByProfileId, itemCount, yield]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        current:
+          type: boolean
+        publishedAt:
+          type: string
+          format: date-time
+        publishedByProfileId:
+          type: string
+          format: uuid
+        itemCount:
+          type: integer
+          minimum: 1
+        yield:
+          $ref: '#/components/schemas/Yield'
+    RecipeVersionPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeVersionListItem'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    RecipeSummary:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          activeRecipes,
+          archivedRecipes,
+          publishedRecipes,
+          activeWithoutProduct,
+          activeProductsWithoutRecipe,
+          unpublishedChanges,
+        ]
+      properties:
+        activeRecipes:
+          type: integer
+          minimum: 0
+        archivedRecipes:
+          type: integer
+          minimum: 0
+        publishedRecipes:
+          type: integer
+          minimum: 0
+          description: Fichas ativas com ao menos uma versão publicada.
+        activeWithoutProduct:
+          type: integer
+          minimum: 0
+        activeProductsWithoutRecipe:
+          type: integer
+          minimum: 0
+          description: Produtos ativos do catálogo sem ficha técnica ativa.
+        unpublishedChanges:
+          type: integer
+          minimum: 0
+          description: Fichas ativas com rascunho alterado desde a última publicação.
