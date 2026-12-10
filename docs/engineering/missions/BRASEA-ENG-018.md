@@ -1,6 +1,6 @@
 # MISSÃO BRASEA-ENG-018 — Recipe Cost (custo de ingredientes e fichas técnicas)
 
-> **Status: rascunho, aguardando confirmação da proprietária.** Preparada em 10/12/2026 a partir dos documentos do repositório, no formato da ENG-017, depois do pedido "prossiga com o roadmap". As propostas C1 a C10 (seção 18) são do agente: nenhum documento recuperado define como o custo é calculado. A implementação segue a opção recomendada de cada uma e fica numa branch sem merge. Product Bible e PRD não foram recuperados.
+> **Status: regras de custo confirmadas pela proprietária em 10/12/2026**, com "ok" à lista de 7 regras no chat do projeto, incluindo o fator de correção fora do escopo. Preparada em 10/12/2026 a partir dos documentos do repositório, no formato da ENG-017, depois do pedido "prossiga com o roadmap". As propostas C1 a C10 (seção 18) são do agente: nenhum documento recuperado define como o custo é calculado. A lista confirmada resume C1 e C3 a C8 e a exclusão de custos indiretos (C10). Os detalhes que ela não citava (C2: só BRL e zero permitido; C9: ingrediente arquivado; C10: custo único para todas as unidades) seguem a opção recomendada. A implementação fica numa branch sem merge. Product Bible e PRD não foram recuperados.
 
 ## 1. Missão
 
@@ -42,7 +42,7 @@ Fontes:
 
 ### 5.2 Custo da ficha
 - Calculado na leitura com os custos vigentes; nada é gravado na ficha nem nas versões (C4).
-- Item = quantidade canônica × valor ÷ quantidade canônica de referência. Soma em fração exata, sem arredondamento intermediário; arredondamento HALF_UP só na apresentação: total com 2 casas; item e custo por unidade de rendimento com 6.
+- Item = quantidade canônica × valor ÷ quantidade canônica de referência. Soma em fração exata, sem arredondamento intermediário; arredondamento HALF_UP só na apresentação: total e custo por porção ou unidade com 2 casas; item, unidade base e rendimento em massa ou volume com 4.
 - Custo por unidade de rendimento = total exato ÷ rendimento.
 - Cobertura: `COMPLETE`, `INCOMPLETE` (falta custo de algum item) ou `EMPTY`. Incompleta: `total` nulo e lista do que falta. Nenhum valor parcial sai da API nem aparece na tela (C5).
 
