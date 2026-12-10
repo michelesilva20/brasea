@@ -5,7 +5,7 @@ import { useBusiness } from '../organization/BusinessProvider.tsx'
 
 /**
  * Management autenticado. Destinos funcionais: catálogo (ENG-014), ingredientes (ENG-015),
- * estoque (ENG-016) e fichas técnicas (ENG-017); pedidos, financeiro e analytics
+ * estoque (ENG-016), fichas técnicas (ENG-017) e custos (ENG-018); pedidos, financeiro e analytics
  * continuam fora. A permissão efetiva vem do Identity e o operations-service
  * decide de novo em cada chamada. A troca de organização ou unidade remonta as páginas:
  * filtros, seleção e dados do contexto anterior são descartados.
@@ -28,6 +28,7 @@ export function ManagementIndex() {
   if (can('ingredients.read')) return <Navigate to="/app/management/ingredients" replace />
   if (can('inventory.read')) return <Navigate to="/app/management/inventory" replace />
   if (can('recipes.read')) return <Navigate to="/app/management/recipes" replace />
+  if (can('costs.read')) return <Navigate to="/app/management/costs" replace />
   return <AccessGate permission="catalog.read">{null}</AccessGate>
 }
 

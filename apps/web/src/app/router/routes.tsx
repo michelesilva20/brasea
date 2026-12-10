@@ -86,6 +86,16 @@ const RecipeEditorPage = lazy(() =>
     default: module.RecipeEditorPage,
   })),
 )
+const IngredientCostsPage = lazy(() =>
+  import('../../experiences/management/costs/pages/IngredientCostsPage.tsx').then((module) => ({
+    default: module.IngredientCostsPage,
+  })),
+)
+const RecipeCostsPage = lazy(() =>
+  import('../../experiences/management/costs/pages/RecipeCostsPage.tsx').then((module) => ({
+    default: module.RecipeCostsPage,
+  })),
+)
 const IngredientsPage = lazy(() =>
   import('../../experiences/management/ingredients/pages/IngredientsPage.tsx').then((module) => ({
     default: module.IngredientsPage,
@@ -217,6 +227,22 @@ export const routes: RouteObject[] = [
             element: <ManagementLayout />,
             children: [
               { index: true, element: <ManagementIndex /> },
+              {
+                path: 'costs',
+                element: (
+                  <AccessGate permission="costs.read">
+                    <IngredientCostsPage />
+                  </AccessGate>
+                ),
+              },
+              {
+                path: 'costs/recipes',
+                element: (
+                  <AccessGate permission="costs.read">
+                    <RecipeCostsPage />
+                  </AccessGate>
+                ),
+              },
               {
                 path: 'products',
                 element: (

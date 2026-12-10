@@ -41,7 +41,7 @@ const SORTS: ReadonlyArray<{ value: RecipeSort; label: string }> = [
 
 /**
  * Fichas técnicas da organização (ENG-017, MGT-008). Indicadores, busca, filtros e
- * paginação vêm da API real. Sem custo, margem ou preço: isso fica para a ENG-018.
+ * paginação vêm da API real. O custo fica em Custos (ENG-018), com permissão própria.
  */
 export function RecipesPage() {
   const { scope, canManage } = useManagementScope('recipes.read', 'recipes.manage')
@@ -171,7 +171,7 @@ export function RecipesPage() {
         <PageHeader
           eyebrow="Management · Produção"
           title="Fichas técnicas"
-          description="Receitas da organização com rendimento, ingredientes e preparo. Cada publicação gera uma versão imutável. Sem custo nem preço nesta tela."
+          description="Receitas da organização com rendimento, ingredientes e preparo. Cada publicação gera uma versão imutável."
           actions={
             canManage ? (
               <Link

@@ -3,9 +3,11 @@ import {
   ArrowLeftRight,
   Building2,
   ChefHat,
+  CircleDollarSign,
   FileText,
   Landmark,
   Layers,
+  Percent,
   NotebookText,
   LayoutGrid,
   MonitorSmartphone,
@@ -60,6 +62,8 @@ const experienceIcons: Record<string, ReactNode> = {
   inventory: <Package {...ICON} />,
   'inventory-movements': <ArrowLeftRight {...ICON} />,
   recipes: <NotebookText {...ICON} />,
+  'ingredient-costs': <CircleDollarSign {...ICON} />,
+  'recipe-costs': <Percent {...ICON} />,
 }
 
 export function experienceIcon(id: string) {

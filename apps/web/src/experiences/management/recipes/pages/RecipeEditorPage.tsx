@@ -23,6 +23,7 @@ import { listProducts, type Product } from '../../catalog-api.ts'
 import { CatalogStatusBadge } from '../../components/CatalogParts.tsx'
 import { ManagementSections } from '../../components/ManagementNav.tsx'
 import { useBusiness } from '../../../organization/BusinessProvider.tsx'
+import { RecipeCostPanel } from '../../costs/components/RecipeCostPanel.tsx'
 import { listIngredients, type Ingredient } from '../../ingredients/ingredients-api.ts'
 import { newIdempotencyKey, scopeKey, useManagementScope, useRemote } from '../../useCatalog.ts'
 import {
@@ -577,6 +578,14 @@ function ExistingRecipe({ recipeId }: { recipeId: string }) {
                 </div>
               ) : null}
             </SectionCard>
+            {can('costs.read') ? (
+              <RecipeCostPanel
+                scope={scope}
+                recipeId={recipe.id}
+                recipeVersion={recipe.version}
+                published={recipe.currentVersion !== null}
+              />
+            ) : null}
             <SectionCard title="Histórico de versões">
               {versions.state.status === 'failed' ? (
                 <RecipeError failure={versions.state.failure} onRetry={versions.reload} />
