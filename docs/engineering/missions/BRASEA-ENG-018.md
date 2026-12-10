@@ -44,7 +44,7 @@ Fontes:
 - Calculado na leitura com os custos vigentes; nada é gravado na ficha nem nas versões (C4).
 - Item = quantidade canônica × valor ÷ quantidade canônica de referência. Soma em fração exata, sem arredondamento intermediário; arredondamento HALF_UP só na apresentação: total com 2 casas; item e custo por unidade de rendimento com 6.
 - Custo por unidade de rendimento = total exato ÷ rendimento.
-- Cobertura: `COMPLETE`, `INCOMPLETE` (falta custo de algum item) ou `EMPTY`. Incompleta: `total` nulo, subtotal conhecido separado e lista do que falta. Nunca mostrar o parcial como total (C5).
+- Cobertura: `COMPLETE`, `INCOMPLETE` (falta custo de algum item) ou `EMPTY`. Incompleta: `total` nulo e lista do que falta. Nenhum valor parcial sai da API nem aparece na tela (C5).
 
 ### 5.3 Comparação com o preço
 - Só com produto vinculado e rendimento em porções ou unidades: uma venda = uma porção ou unidade (C8).

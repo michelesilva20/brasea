@@ -22,8 +22,12 @@ public record RequestedOperation(UUID organizationId, UUID unitId, String permis
   /** Matriz técnica 2026.12.09 (ENG-017). KITCHEN lê fichas técnicas; só OWNER gerencia. */
   public static final String RECIPES_READ = "recipes.read";
   public static final String RECIPES_MANAGE = "recipes.manage";
+  /** Matriz técnica 2026.12.10 (ENG-018). MANAGER lê custos; só OWNER registra. */
+  public static final String COSTS_READ = "costs.read";
+  public static final String COSTS_MANAGE = "costs.manage";
   private static final Set<String> KNOWN = Set.of(CATALOG_READ, CATALOG_MANAGE, INGREDIENTS_READ, INGREDIENTS_MANAGE,
-      INVENTORY_READ, INVENTORY_MANAGE, INVENTORY_COUNT, RECIPES_READ, RECIPES_MANAGE);
+      INVENTORY_READ, INVENTORY_MANAGE, INVENTORY_COUNT, RECIPES_READ, RECIPES_MANAGE, COSTS_READ,
+      COSTS_MANAGE);
 
   public RequestedOperation {
     if (organizationId == null) {

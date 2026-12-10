@@ -233,9 +233,53 @@ class OperationsArchitectureTest {
   }
 
   @Test
+  void costingDomainDependsOnlyOnItselfAndMeasurements() {
+    noClasses()
+        .that().resideInAPackage("..costing.domain..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..costing.application..", "..costing.adapter..", "..foundation..")
+        .check(operations);
+  }
+
+  @Test
+  void costingUsesOnlyTheMeasurementInterfaceAndNothingDependsOnCosting() {
+    noClasses()
+        .that().resideInAPackage("..operations.costing..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..ingredients.application..", "..ingredients.adapter..", "..ingredients.domain.ingredient..",
+            "..ingredients.domain.category..", "..ingredients.domain.shared..", "..operations.catalog..",
+            "..operations.inventory..", "..operations.recipes..")
+        .check(operations);
+    noClasses()
+        .that().resideInAnyPackage(
+            "..operations.ingredients..", "..operations.catalog..", "..operations.inventory..", "..operations.recipes..",
+            "..operations.foundation..")
+        .should().dependOnClassesThat().resideInAPackage("..operations.costing..")
+        .check(operations);
+  }
+
+  @Test
+  void costingApplicationUsesOnlyFoundationPorts() {
+    noClasses()
+        .that().resideInAPackage("..costing.application..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..foundation.adapter..", "..foundation.config..", "org.springframework.jdbc..", "org.springframework.web..")
+        .check(operations);
+  }
+
+  @Test
+  void costingWebAdaptersDoNotReachPersistence() {
+    noClasses()
+        .that().resideInAPackage("..costing.adapter.in..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..costing.adapter.out..", "org.springframework.jdbc..", "org.springframework.data..", "jakarta.persistence..")
+        .check(operations);
+  }
+
+  @Test
   void quantitiesNeverUseBinaryFloatingPoint() {
     noClasses()
-        .that().resideInAnyPackage("..ingredients..", "..inventory..", "..recipes..")
+        .that().resideInAnyPackage("..ingredients..", "..inventory..", "..recipes..", "..costing..")
         .should().dependOnClassesThat().haveFullyQualifiedName("java.lang.Double")
         .orShould().dependOnClassesThat().haveFullyQualifiedName("java.lang.Float")
         .orShould().dependOnClassesThat().haveFullyQualifiedName("double")
@@ -244,10 +288,10 @@ class OperationsArchitectureTest {
   }
 
   @Test
-  void modulithVerifiesFoundationCatalogIngredientsInventoryAndRecipesModules() {
+  void modulithVerifiesFoundationCatalogIngredientsInventoryRecipesAndCostingModules() {
     ApplicationModules modules = ApplicationModules.of(OperationsApplication.class);
     modules.verify();
     org.assertj.core.api.Assertions.assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-        .containsExactlyInAnyOrder("foundation", "catalog", "ingredients", "inventory", "recipes");
+        .containsExactlyInAnyOrder("foundation", "catalog", "ingredients", "inventory", "recipes", "costing");
   }
 }

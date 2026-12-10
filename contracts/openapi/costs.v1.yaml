@@ -633,7 +633,6 @@ components:
           yield,
           coverage,
           total,
-          knownSubtotal,
           missingItems,
           costPerYieldUnit,
           priceComparison,
@@ -668,8 +667,6 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Total'
             - type: 'null'
-        knownSubtotal:
-          $ref: '#/components/schemas/Total'
         missingItems:
           type: integer
           minimum: 0
@@ -745,7 +742,6 @@ components:
           yield,
           coverage,
           total,
-          knownSubtotal,
           missingItems,
           costPerYieldUnit,
           priceComparison,
@@ -781,8 +777,6 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Total'
             - type: 'null'
-        knownSubtotal:
-          $ref: '#/components/schemas/Total'
         missingItems:
           type: integer
           minimum: 0
