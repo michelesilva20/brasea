@@ -38,6 +38,8 @@ import { CatalogError } from '../components/CatalogFeedback.tsx'
 import { ManagementSections } from '../components/ManagementNav.tsx'
 import { ProductFormModal } from '../components/ProductFormModal.tsx'
 import { scopeKey, useCatalogScope, useRemote } from '../useCatalog.ts'
+import { useBusiness } from '../../organization/BusinessProvider.tsx'
+import { listRecipes } from '../recipes/recipes-api.ts'
 
 const PAGE_SIZE = 12
 const VIEW_KEY = 'brasea.catalog.view'
@@ -91,6 +93,32 @@ export function ProductsPage() {
     listCategories(scope!, { page: 0, size: 100, search: '', status: 'ALL' }, signal),
   )
   const categoryItems = categories.state.status === 'ready' ? categories.state.data.items : []
+  // Link somente leitura para a ficha ativa vinculada (ENG-017), só com recipes.read.
+  const canReadRecipes = useBusiness().can('recipes.read')
+  const linkedRecipes = useRemote(
+    canReadRecipes ? scopeKey(scope, 'linked-recipes', version) : null,
+    (signal) =>
+      listRecipes(
+        scope!,
+        {
+          page: 0,
+          size: 100,
+          search: '',
+          status: 'ACTIVE',
+          product: 'LINKED',
+          productId: '',
+          sort: 'name,asc',
+        },
+        signal,
+      ),
+  )
+  const recipeByProduct = new Map(
+    linkedRecipes.state.status === 'ready'
+      ? linkedRecipes.state.data.items.flatMap((recipe) =>
+          recipe.productId ? [[recipe.productId, recipe.id] as const] : [],
+        )
+      : [],
+  )
   const dirty = Boolean(searchInput || categoryId || status !== 'ACTIVE' || sort !== 'name,asc')
 
   function refresh() {
@@ -171,6 +199,28 @@ export function ProductsPage() {
       header: 'Status',
       cell: (product) => <CatalogStatusBadge status={product.status} />,
     },
+    ...(canReadRecipes
+      ? [
+          {
+            key: 'recipe',
+            header: 'Ficha técnica',
+            cell: (product: Product) => {
+              const recipeId = recipeByProduct.get(product.id)
+              return recipeId ? (
+                <Link
+                  to={`/app/management/recipes/${recipeId}`}
+                  className="brasea-halo-focus rounded text-sm font-medium text-primary"
+                  aria-label={`Ficha técnica de ${product.name}`}
+                >
+                  Ver ficha
+                </Link>
+              ) : (
+                <span className="text-sm text-fg-muted">—</span>
+              )
+            },
+          },
+        ]
+      : []),
     ...(canManage ? [{ key: 'actions', header: 'Ações', cell: actions }] : []),
   ]
 

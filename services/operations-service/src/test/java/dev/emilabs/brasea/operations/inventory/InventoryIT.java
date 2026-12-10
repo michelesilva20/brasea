@@ -119,7 +119,7 @@ class InventoryIT {
   @Test
   void migrationV4IsAppliedWithForcedRlsAndAnInsertOnlyLedger() throws Exception {
     assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info -> info.getVersion() != null)
-        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4");
+        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4", "5", "6");
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     try (var connection = admin(); var statement = connection.createStatement()) {
       for (String table : List.of("stock_balances", "stock_movements", "inventory_idempotency")) {
@@ -168,7 +168,7 @@ class InventoryIT {
       }
       app.commit();
     }
-    var upgrade = base.target("latest").load().migrate();
+    var upgrade = base.target("4").load().migrate();
     assertThat(upgrade.migrationsExecuted).isEqualTo(1);
     assertThat(upgrade.targetSchemaVersion).isEqualTo("4");
     try (Connection app = DriverManager.getConnection(url, "operations_app", APP_PASSWORD)) {

@@ -71,6 +71,31 @@ const ManagementIndex = lazy(() =>
     default: module.ManagementIndex,
   })),
 )
+const RecipesLayout = lazy(() =>
+  import('../../experiences/management/ManagementLayout.tsx').then((module) => ({
+    default: module.RecipesLayout,
+  })),
+)
+const RecipesPage = lazy(() =>
+  import('../../experiences/management/recipes/pages/RecipesPage.tsx').then((module) => ({
+    default: module.RecipesPage,
+  })),
+)
+const RecipeEditorPage = lazy(() =>
+  import('../../experiences/management/recipes/pages/RecipeEditorPage.tsx').then((module) => ({
+    default: module.RecipeEditorPage,
+  })),
+)
+const IngredientCostsPage = lazy(() =>
+  import('../../experiences/management/costs/pages/IngredientCostsPage.tsx').then((module) => ({
+    default: module.IngredientCostsPage,
+  })),
+)
+const RecipeCostsPage = lazy(() =>
+  import('../../experiences/management/costs/pages/RecipeCostsPage.tsx').then((module) => ({
+    default: module.RecipeCostsPage,
+  })),
+)
 const IngredientsPage = lazy(() =>
   import('../../experiences/management/ingredients/pages/IngredientsPage.tsx').then((module) => ({
     default: module.IngredientsPage,
@@ -182,10 +207,42 @@ export const routes: RouteObject[] = [
             ),
           },
           {
+            path: 'management/recipes',
+            element: <RecipesLayout />,
+            children: [
+              { index: true, element: <RecipesPage /> },
+              {
+                path: 'new',
+                element: (
+                  <AccessGate permission="recipes.manage">
+                    <RecipeEditorPage />
+                  </AccessGate>
+                ),
+              },
+              { path: ':recipeId', element: <RecipeEditorPage /> },
+            ],
+          },
+          {
             path: 'management',
             element: <ManagementLayout />,
             children: [
               { index: true, element: <ManagementIndex /> },
+              {
+                path: 'costs',
+                element: (
+                  <AccessGate permission="costs.read">
+                    <IngredientCostsPage />
+                  </AccessGate>
+                ),
+              },
+              {
+                path: 'costs/recipes',
+                element: (
+                  <AccessGate permission="costs.read">
+                    <RecipeCostsPage />
+                  </AccessGate>
+                ),
+              },
               {
                 path: 'products',
                 element: (

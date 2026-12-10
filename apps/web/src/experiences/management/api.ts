@@ -46,7 +46,7 @@ export function scopedPath(scope: ManagementScope, suffix: string, params?: URLS
 export async function request<T>(
   url: string,
   options: {
-    method: 'GET' | 'POST' | 'PATCH'
+    method: 'GET' | 'POST' | 'PATCH' | 'PUT'
     body?: string
     etag?: string
     idempotencyKey?: string

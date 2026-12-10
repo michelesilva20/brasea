@@ -120,7 +120,7 @@ class CatalogIT {
   @Test
   void migrationsAreAppliedAndRuntimeHasMinimalPrivileges() throws Exception {
     assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info -> info.getVersion() != null)
-        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4");
+        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4", "5", "6");
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     try (var connection = admin(); var statement = connection.createStatement()) {
       for (String table : List.of("product_categories", "products", "catalog_audit", "catalog_idempotency")) {

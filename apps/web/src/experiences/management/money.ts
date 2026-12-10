@@ -17,10 +17,17 @@ export function formatMoney(amount: string, currency = 'BRL') {
 export type ParsedPrice = { ok: true; amount: string } | { ok: false; message: string }
 
 /** Aceita "42,90", "1.234,5", "42.90" (ponto decimal só sem vírgula e com até 2 casas). */
-export function parsePrice(input: string): ParsedPrice {
+export function parsePrice(
+  input: string,
+  {
+    subject = 'O preço',
+    missing = 'Informe o preço base.',
+    allowZero = false,
+  }: { subject?: string; missing?: string; allowZero?: boolean } = {},
+): ParsedPrice {
   const raw = input.replace(/\s|R\$/g, '')
-  if (!raw) return { ok: false, message: 'Informe o preço base.' }
-  if (raw.startsWith('-')) return { ok: false, message: 'O preço não pode ser negativo.' }
+  if (!raw) return { ok: false, message: missing }
+  if (raw.startsWith('-')) return { ok: false, message: `${subject} não pode ser negativo.` }
   let integer: string
   let fraction: string
   if (raw.includes(',')) {
@@ -39,9 +46,11 @@ export function parsePrice(input: string): ParsedPrice {
   if (fraction.length > 2) return { ok: false, message: 'Use no máximo duas casas decimais.' }
   const normalizedInteger = integer.replace(/^0+(?=\d)/, '')
   if (normalizedInteger.length > 6)
-    return { ok: false, message: 'O preço excede o limite permitido.' }
+    return { ok: false, message: `${subject} excede o limite permitido.` }
   const amount = `${normalizedInteger}.${(fraction + '00').slice(0, 2)}`
-  if (amount === '0.00') return { ok: false, message: 'O preço precisa ser maior que zero.' }
+  if (amount === '0.00' && !allowZero) {
+    return { ok: false, message: `${subject} precisa ser maior que zero.` }
+  }
   return { ok: true, amount }
 }
 

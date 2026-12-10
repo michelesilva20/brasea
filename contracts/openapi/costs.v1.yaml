@@ -1,0 +1,799 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Costs
+  version: 1.0.0
+  summary: Custo de referência dos ingredientes e custo calculado das fichas técnicas (ENG-018).
+  description: >
+    Módulo Costing do operations-service. O custo de um ingrediente é informado à mão: valor
+    pago em BRL por uma quantidade. Cada registro é uma entrada nova, numerada e imutável; a
+    última vale. O custo da ficha técnica é calculado na leitura com os custos vigentes, em
+    fração exata, e arredondado (HALF_UP) só na resposta: totais com 2 casas, demais valores
+    com 6. Ficha com algum item sem custo é INCOMPLETE e não tem total. Toda operação consulta
+    a decisão vigente do identity-service (matriz 2026.12.10): costs.read para leitura (OWNER
+    e MANAGER) e costs.manage para registrar (OWNER). KITCHEN e CASHIER não veem custo;
+    recipes.read e ingredients.read não autorizam custo. Não há fator de perda, sub-receita,
+    mão de obra, custo indireto, compra, fornecedor nem sugestão de preço. Pelo navegador, as
+    mesmas rotas passam pelo gateway (sessão + CSRF + TokenRelay).
+servers:
+  - url: http://127.0.0.1:8082
+    description: Operations local, restrito ao loopback.
+security:
+  - bearerAuth: []
+tags:
+  - name: costs
+    description: Custo de ingredientes e de fichas técnicas da organização.
+paths:
+  /api/v1/operations/organizations/{organizationId}/ingredient-costs:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [costs]
+      operationId: listIngredientCosts
+      summary: Ingredientes da organização com o custo vigente.
+      description: Requer costs.read. Ingrediente sem custo aparece com currentCost nulo.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ACTIVE, ARCHIVED, ALL]
+            default: ACTIVE
+        - name: cost
+          in: query
+          required: false
+          description: WITH (com custo), WITHOUT (sem custo) ou ALL.
+          schema:
+            type: string
+            enum: [WITH, WITHOUT, ALL]
+            default: ALL
+        - name: sort
+          in: query
+          required: false
+          description: Campo e direção. Padrão name,asc. Desempate estável por id.
+          schema:
+            type: string
+            enum: [name, 'name,asc', 'name,desc', recordedAt, 'recordedAt,asc', 'recordedAt,desc']
+      responses:
+        '200':
+          description: Página de ingredientes.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngredientCostPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredient-costs/summary:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [costs]
+      operationId: getCostSummary
+      summary: Indicadores reais de cobertura de custo, contados no banco.
+      responses:
+        '200':
+          description: Contagens da organização autorizada.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/ingredient-costs/{ingredientId}/entries:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/IngredientId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [costs]
+      operationId: listIngredientCostEntries
+      summary: Histórico de custos do ingrediente, do mais recente para o mais antigo.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página do histórico.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostEntryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+    post:
+      tags: [costs]
+      operationId: recordIngredientCost
+      summary: Registra um novo custo para o ingrediente.
+      description: >
+        Requer costs.manage e Idempotency-Key. amount é texto decimal em BRL, de 0 a 999999.99,
+        com até 2 casas (INVALID_AMOUNT); mais casas são recusadas. quantity é texto decimal
+        positivo numa unidade da dimensão do ingrediente (INCOMPATIBLE_UNIT); ingrediente de
+        contagem aceita só inteiros. Ingrediente arquivado recusa custo novo
+        (INGREDIENT_ARCHIVED). Mesma chave e mesmo conteúdo devolvem o registro já feito
+        (Idempotent-Replayed true); conteúdo diferente responde 409 IDEMPOTENCY_CONFLICT.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostEntryCreate'
+      responses:
+        '201':
+          description: Custo registrado ou repetição idempotente.
+          headers:
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipe-costs:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [costs]
+      operationId: listRecipeCosts
+      summary: Custo da versão atual das fichas ativas e publicadas.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Search'
+        - name: coverage
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [COMPLETE, INCOMPLETE, ALL]
+            default: ALL
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [name, 'name,asc', 'name,desc']
+      responses:
+        '200':
+          description: Página de custos de fichas.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeCostPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/recipe-costs/{recipeId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/RecipeId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [costs]
+      operationId: getRecipeCost
+      summary: Custo detalhado de uma ficha, item a item.
+      parameters:
+        - name: content
+          in: query
+          required: false
+          description: >
+            PUBLISHED usa a versão atual (404 RECIPE_VERSION_NOT_FOUND se não houver); DRAFT
+            usa o rascunho salvo.
+          schema:
+            type: string
+            enum: [PUBLISHED, DRAFT]
+            default: PUBLISHED
+      responses:
+        '200':
+          description: Custo da ficha.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeCost'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token do Keycloak com audiência brasea-operations-service.
+  headers:
+    CorrelationId:
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotentReplayed:
+      description: Presente com true quando a resposta repete um registro anterior.
+      schema:
+        type: string
+        enum: ['true']
+  parameters:
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      description: Organização pedida. Não é prova de autorização.
+      schema:
+        type: string
+        format: uuid
+    IngredientId:
+      name: ingredientId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RecipeId:
+      name: recipeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UnitId:
+      name: unitId
+      in: query
+      required: false
+      description: Contexto de unidade dos papéis com escopo de unidade. O custo é da organização.
+      schema:
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Escopo organização + ator + operação. Retenção indefinida nesta versão.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{16,80}$'
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 100000
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Search:
+      name: search
+      in: query
+      required: false
+      description: Busca sem diferenciar maiúsculas.
+      schema:
+        type: string
+        maxLength: 100
+  responses:
+    BadRequest:
+      description: COST_VALIDATION_FAILED, INVALID_AMOUNT, INVALID_QUANTITY, INCOMPATIBLE_UNIT, INVALID_QUERY, MALFORMED_REQUEST, TENANT_CONTEXT_INVALID ou IDEMPOTENCY_KEY_REQUIRED.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Unauthorized:
+      description: Token ausente, inválido, expirado ou com audiência inadequada (AUTHENTICATION_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Forbidden:
+      description: Permissão ausente (ACCESS_DENIED) ou unidade não autorizada (BUSINESS_UNIT_NOT_AUTHORIZED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    NotFound:
+      description: INGREDIENT_NOT_FOUND, RECIPE_NOT_FOUND ou RECIPE_VERSION_NOT_FOUND. Recurso de outra organização também responde assim.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Conflict:
+      description: INGREDIENT_ARCHIVED, COST_CONFLICT (outro registro simultâneo) ou IDEMPOTENCY_CONFLICT.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    IdentityUnavailable:
+      description: IDENTITY_UNAVAILABLE. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    AuthorizationTimeout:
+      description: AUTHORIZATION_TIMEOUT. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+  schemas:
+    Decimal:
+      type: string
+      description: Quantidade não negativa em texto, sem expoente nem sinal.
+      pattern: '^\d{1,12}(\.\d{1,6})?$'
+    AmountInput:
+      type: string
+      description: Valor em BRL, de 0 a 999999.99.
+      pattern: '^\d{1,6}(\.\d{1,2})?$'
+    Total:
+      type: string
+      description: Valor em BRL com 2 casas, arredondado HALF_UP a partir da fração exata.
+      pattern: '^\d+\.\d{2}$'
+    FineAmount:
+      type: string
+      description: Valor em BRL com 4 casas, arredondado HALF_UP a partir da fração exata.
+      pattern: '^\d+\.\d{4}$'
+    Currency:
+      type: string
+      enum: [BRL]
+    RecordStatus:
+      type: string
+      enum: [ACTIVE, ARCHIVED]
+    MeasurementDimension:
+      type: string
+      enum: [MASS, VOLUME, COUNT]
+    MeasurementUnit:
+      type: string
+      enum: [MG, G, KG, ML, L, UNIT]
+    Coverage:
+      type: string
+      description: EMPTY só ocorre em rascunho sem itens.
+      enum: [COMPLETE, INCOMPLETE, EMPTY]
+    CostEntryCreate:
+      type: object
+      additionalProperties: false
+      required: [amount, currency, quantity, unit]
+      properties:
+        amount:
+          $ref: '#/components/schemas/AmountInput'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/MeasurementUnit'
+    CostEntry:
+      type: object
+      additionalProperties: false
+      required:
+        [ingredientId, number, amount, currency, quantity, unit, recordedAt, recordedByProfileId]
+      properties:
+        ingredientId:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+        amount:
+          $ref: '#/components/schemas/Total'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        recordedAt:
+          type: string
+          format: date-time
+        recordedByProfileId:
+          type: string
+          format: uuid
+    CostEntryPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostEntry'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    IngredientCost:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          ingredientId,
+          ingredientName,
+          ingredientCode,
+          ingredientStatus,
+          measurementDimension,
+          baseUnit,
+          currentCost,
+          costPerBaseUnit,
+        ]
+      properties:
+        ingredientId:
+          type: string
+          format: uuid
+        ingredientName:
+          type: string
+        ingredientCode:
+          type: [string, 'null']
+        ingredientStatus:
+          $ref: '#/components/schemas/RecordStatus'
+        measurementDimension:
+          $ref: '#/components/schemas/MeasurementDimension'
+        baseUnit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        currentCost:
+          oneOf:
+            - $ref: '#/components/schemas/CostEntry'
+            - type: 'null'
+        costPerBaseUnit:
+          oneOf:
+            - $ref: '#/components/schemas/FineAmount'
+            - type: 'null'
+    IngredientCostPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IngredientCost'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    CostSummary:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          activeIngredients,
+          withCost,
+          withoutCost,
+          publishedRecipes,
+          completeRecipes,
+          incompleteRecipes,
+        ]
+      properties:
+        activeIngredients:
+          type: integer
+          minimum: 0
+        withCost:
+          type: integer
+          minimum: 0
+        withoutCost:
+          type: integer
+          minimum: 0
+        publishedRecipes:
+          type: integer
+          minimum: 0
+          description: Fichas ativas com versão publicada.
+        completeRecipes:
+          type: integer
+          minimum: 0
+        incompleteRecipes:
+          type: integer
+          minimum: 0
+    Yield:
+      type: object
+      additionalProperties: false
+      required: [quantity, unit]
+      properties:
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          type: string
+          enum: [PORTION, G, KG, ML, L, UNIT]
+    PriceComparison:
+      type: object
+      additionalProperties: false
+      required: [price, costPercent, grossMargin]
+      properties:
+        price:
+          $ref: '#/components/schemas/Total'
+        costPercent:
+          type: string
+          description: Custo da porção ou unidade sobre o preço base, em %, com 2 casas.
+          pattern: '^\d+\.\d{2}$'
+        grossMargin:
+          type: string
+          description: Preço base menos custo da porção ou unidade, em BRL. Pode ser negativa.
+          pattern: '^-?\d+\.\d{2}$'
+    RecipeCostLine:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          recipeId,
+          recipeName,
+          recipeStatus,
+          versionNumber,
+          productId,
+          productName,
+          currency,
+          yield,
+          coverage,
+          total,
+          missingItems,
+          costPerYieldUnit,
+          priceComparison,
+        ]
+      properties:
+        recipeId:
+          type: string
+          format: uuid
+        recipeName:
+          type: string
+        recipeStatus:
+          $ref: '#/components/schemas/RecordStatus'
+        versionNumber:
+          type: [integer, 'null']
+          minimum: 1
+          description: Nulo quando o conteúdo é o rascunho.
+        productId:
+          type: [string, 'null']
+          format: uuid
+        productName:
+          type: [string, 'null']
+        currency:
+          $ref: '#/components/schemas/Currency'
+        yield:
+          oneOf:
+            - $ref: '#/components/schemas/Yield'
+            - type: 'null'
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+        total:
+          description: Nulo se a cobertura não for COMPLETE.
+          oneOf:
+            - $ref: '#/components/schemas/Total'
+            - type: 'null'
+        missingItems:
+          type: integer
+          minimum: 0
+          description: Quantos itens não têm custo.
+        costPerYieldUnit:
+          description: Total exato dividido pelo rendimento. Com 2 casas por porção ou unidade e 4 nos demais rendimentos.
+          oneOf:
+            - $ref: '#/components/schemas/Total'
+            - $ref: '#/components/schemas/FineAmount'
+            - type: 'null'
+        priceComparison:
+          description: Só com cobertura COMPLETE, produto vinculado e rendimento em PORTION ou UNIT.
+          oneOf:
+            - $ref: '#/components/schemas/PriceComparison'
+            - type: 'null'
+    RecipeCostPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeCostLine'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    RecipeCostItem:
+      type: object
+      additionalProperties: false
+      required: [ingredientId, ingredientName, ingredientStatus, quantity, unit, reference, cost]
+      properties:
+        ingredientId:
+          type: string
+          format: uuid
+        ingredientName:
+          type: string
+        ingredientStatus:
+          $ref: '#/components/schemas/RecordStatus'
+        quantity:
+          $ref: '#/components/schemas/Decimal'
+        unit:
+          $ref: '#/components/schemas/MeasurementUnit'
+        reference:
+          oneOf:
+            - $ref: '#/components/schemas/CostEntry'
+            - type: 'null'
+        cost:
+          oneOf:
+            - $ref: '#/components/schemas/FineAmount'
+            - type: 'null'
+    RecipeCost:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          recipeId,
+          recipeName,
+          recipeStatus,
+          versionNumber,
+          productId,
+          productName,
+          currency,
+          yield,
+          coverage,
+          total,
+          missingItems,
+          costPerYieldUnit,
+          priceComparison,
+          items,
+        ]
+      properties:
+        recipeId:
+          type: string
+          format: uuid
+        recipeName:
+          type: string
+        recipeStatus:
+          $ref: '#/components/schemas/RecordStatus'
+        versionNumber:
+          type: [integer, 'null']
+          minimum: 1
+          description: Nulo quando o conteúdo é o rascunho.
+        productId:
+          type: [string, 'null']
+          format: uuid
+        productName:
+          type: [string, 'null']
+        currency:
+          $ref: '#/components/schemas/Currency'
+        yield:
+          oneOf:
+            - $ref: '#/components/schemas/Yield'
+            - type: 'null'
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+        total:
+          description: Nulo se a cobertura não for COMPLETE.
+          oneOf:
+            - $ref: '#/components/schemas/Total'
+            - type: 'null'
+        missingItems:
+          type: integer
+          minimum: 0
+          description: Quantos itens não têm custo.
+        costPerYieldUnit:
+          description: Total exato dividido pelo rendimento. Com 2 casas por porção ou unidade e 4 nos demais rendimentos.
+          oneOf:
+            - $ref: '#/components/schemas/Total'
+            - $ref: '#/components/schemas/FineAmount'
+            - type: 'null'
+        priceComparison:
+          description: Só com cobertura COMPLETE, produto vinculado e rendimento em PORTION ou UNIT.
+          oneOf:
+            - $ref: '#/components/schemas/PriceComparison'
+            - type: 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeCostItem'

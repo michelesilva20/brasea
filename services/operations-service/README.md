@@ -11,7 +11,7 @@ Fundação executável do núcleo operacional da BRASEA.
 - Tenant context transaction-local após decisão positiva
 - Endpoint transitório `GET /api/v1/operations/context`
 
-A fundação em si não inclui módulos de negócio; catálogo, ingredientes e estoque vieram nas missões ENG-014 a ENG-016. Receitas, cardápios e pedidos ainda não existem.
+A fundação em si não inclui módulos de negócio; catálogo, ingredientes, estoque, fichas técnicas e custos vieram nas missões ENG-014 a ENG-018. Cardápios e pedidos ainda não existem.
 
 ## Catalog (ENG-014)
 
@@ -41,6 +41,27 @@ A fundação em si não inclui módulos de negócio; catálogo, ingredientes e e
 - Migration `V4__inventory.sql`: RLS FORCE por organização e unidade, grants mínimos e idempotência durável. Reserva preparada (sempre 0). Sem custo, lotes, validade, estoque mínimo, transferências ou datas retroativas.
 - Rotas `…/inventory/balances`, `…/balances/{ingredientId}`, `…/summary`, `…/movements` e `…/movements/{movementId}/reverse`. Contrato: `contracts/openapi/inventory.v1.yaml`.
 - Relatório: `docs/engineering/reports/BRASEA-ENG-016-RPT.md`.
+
+## Recipes (ENG-017)
+
+- Módulo `dev.emilabs.brasea.operations.recipes` (domain, application/{port,usecase}, adapter/{in/web,out/persistence}); depende só da interface nomeada `measurement` de `ingredients`. Leituras de ingrediente e produto são SQL no próprio adapter, sob RLS; nenhum módulo depende de `recipes` (ArchUnit).
+- Ficha técnica da organização (P1), com vínculo opcional a produto do catálogo e no máximo uma ficha ativa por produto (P2, índice único parcial).
+- Rascunho editável (`PUT …/draft`, If-Match) e versões publicadas imutáveis e numeradas (`POST …/versions`, Idempotency-Key + If-Match). Publicar rascunho igual à versão atual: 409 `RECIPE_UNCHANGED`; sem rendimento ou sem itens: 409 `RECIPE_EMPTY`.
+- Rendimento em porções (inteiro) ou unidade de medida (decimal exato) (P4). Itens em texto decimal convertidos sem arredondamento para G/ML/UNIT; UNIT só inteiro; ingrediente repetido recusado; ingrediente arquivado não entra em versão nova (P7). Passos de texto (P8). Sem fator de perda, sub-receita, custo ou consumo de estoque.
+- Permissões (matriz `2026.12.09`): `recipes.read` para OWNER, MANAGER e KITCHEN; `recipes.manage` só OWNER (P9).
+- Migration `V5__recipes.sql`: RLS ENABLE+FORCE em todas as tabelas, escrita exige `recipes.manage`; versões, itens e passos publicados só com SELECT e INSERT; DELETE apenas nas tabelas de rascunho; gatilhos de produto ativo e de ingrediente ativo e compatível; auditoria e idempotência. V1–V4 intactas.
+- Rotas `…/recipes`, `…/recipes/summary`, `…/recipes/{id}`, `…/{id}/archive`, `…/{id}/restore`, `…/{id}/draft`, `…/{id}/versions` e `…/{id}/versions/{n}`. Contrato: `contracts/openapi/recipes.v1.yaml`.
+- Relatório: `docs/engineering/reports/BRASEA-ENG-017-RPT.md`.
+
+## Costing (ENG-018)
+
+- Módulo `dev.emilabs.brasea.operations.costing`; depende só de `foundation` e da interface `measurement`. Lê fichas, ingredientes e produtos por SELECT; nenhum módulo depende dele (ArchUnit).
+- Custo do ingrediente: valor em BRL (0 a 999999.99) por uma quantidade. Cada registro é uma entrada numerada e imutável; vale a última. Ingrediente arquivado não recebe custo novo (409 `INGREDIENT_ARCHIVED`).
+- Custo da ficha: calculado na leitura, em fração exata, com os custos atuais. Com item sem custo, a cobertura é `INCOMPLETE` e nenhum valor da ficha é devolvido. Comparação com o preço só com produto e rendimento em porções ou unidades. Sem fator de correção nem custo indireto.
+- Permissões (matriz `2026.12.10`): `costs.read` para OWNER e MANAGER; `costs.manage` só OWNER.
+- Migration `V6__ingredient_costs.sql`: RLS ENABLE+FORCE; a leitura também exige permissão de custo no contexto; o livro aceita só SELECT e INSERT. V1–V5 intactas.
+- Rotas `…/ingredient-costs`, `…/ingredient-costs/summary`, `…/ingredient-costs/{ingredientId}/entries`, `…/recipe-costs` e `…/recipe-costs/{recipeId}`. Contrato: `contracts/openapi/costs.v1.yaml`.
+- Relatório: `docs/engineering/reports/BRASEA-ENG-018-RPT.md`.
 
 ## Stack
 
