@@ -45,7 +45,7 @@ class MembershipDomainTest {
 
   @Test
   void ingredientPermissionsAreAMinimalRestrictiveExtension() {
-    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.09");
+    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.10");
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
@@ -86,6 +86,21 @@ class MembershipDomainTest {
     assertThat(RolePermissions.allows(MembershipRole.CASHIER, MembershipStatus.ACTIVE, BusinessPermission.RECIPES_READ)).isFalse();
     assertThat(RolePermissions.allows(MembershipRole.KITCHEN, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isFalse();
     assertThat(RolePermissions.allows(MembershipRole.KITCHEN, MembershipStatus.SUSPENDED, BusinessPermission.RECIPES_READ)).isFalse();
+  }
+
+  @Test
+  void costPermissionsLetTheManagerReadAndOnlyTheOwnerManage() {
+    assertThat(BusinessPermission.COSTS_READ.code()).isEqualTo("costs.read");
+    assertThat(BusinessPermission.COSTS_MANAGE.code()).isEqualTo("costs.manage");
+    assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.COSTS_READ)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.COSTS_MANAGE)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.COSTS_READ)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.COSTS_MANAGE)).isFalse();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.SUSPENDED, BusinessPermission.COSTS_READ)).isFalse();
+    for (MembershipRole role : new MembershipRole[] {MembershipRole.KITCHEN, MembershipRole.CASHIER}) {
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.COSTS_READ)).isFalse();
+      assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.COSTS_MANAGE)).isFalse();
+    }
   }
 
   @Test

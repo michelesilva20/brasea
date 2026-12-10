@@ -54,7 +54,7 @@ O identity-service é resource server sem estado e sem CSRF. A proteção CSRF f
 
 ## Autorização contextual
 
-O Keycloak autentica. O vínculo empresarial autoriza. Papéis do realm não substituem `OWNER`, `MANAGER`, `CASHIER` e `KITCHEN`. O catálogo `2026.12.09` é técnico e restritivo: a matriz oficial de produto não foi recuperada e esta versão não é uma decisão estratégica nova. Em relação à `2026.11.30`, a ENG-015 acrescentou apenas `ingredients.read` (OWNER e MANAGER) e `ingredients.manage` (OWNER); `catalog.*` e `inventory.*` não autorizam ingredientes. A ENG-016 (versão `2026.12.08`) acrescentou apenas `inventory.count` (OWNER e MANAGER), para registrar contagem e perda na unidade sem ampliar `inventory.manage`. A ENG-017 (versão `2026.12.09`) acrescentou apenas `recipes.read` (OWNER, MANAGER e KITCHEN: a cozinha consulta as fichas técnicas da organização) e `recipes.manage` (somente OWNER). CASHIER não lê receitas.
+O Keycloak autentica. O vínculo empresarial autoriza. Papéis do realm não substituem `OWNER`, `MANAGER`, `CASHIER` e `KITCHEN`. O catálogo `2026.12.10` é técnico e restritivo: a matriz oficial de produto não foi recuperada e esta versão não é uma decisão estratégica nova. Em relação à `2026.11.30`, a ENG-015 acrescentou apenas `ingredients.read` (OWNER e MANAGER) e `ingredients.manage` (OWNER); `catalog.*` e `inventory.*` não autorizam ingredientes. A ENG-016 (versão `2026.12.08`) acrescentou apenas `inventory.count` (OWNER e MANAGER), para registrar contagem e perda na unidade sem ampliar `inventory.manage`. A ENG-017 (versão `2026.12.09`) acrescentou apenas `recipes.read` (OWNER, MANAGER e KITCHEN: a cozinha consulta as fichas técnicas da organização) e `recipes.manage` (somente OWNER). CASHIER não lê receitas. A ENG-018 (versão `2026.12.10`) acrescentou apenas `costs.read` (OWNER e MANAGER) e `costs.manage` (somente OWNER); `recipes.read` não autoriza custo.
 
 A decisão exige, juntas, identidade do access token, perfil `ACTIVE`, membership `ACTIVE`, organização ativa, permissão da matriz e escopo. Sem unidade atribuída, o papel subordinado não acessa unidade. Ausência de atribuição não significa todas as unidades. O `OWNER` enxerga as unidades da própria organização e não recebe linha em `unit_assignments`. O fluxo comum não atribui, altera nem suspende `OWNER`.
 
@@ -75,6 +75,8 @@ A decisão exige, juntas, identidade do access token, perfil `ACTIVE`, membershi
 | ingredients.manage | sim | | | |
 | recipes.read | sim | sim | | sim |
 | recipes.manage | sim | | | |
+| costs.read | sim | sim | | |
+| costs.manage | sim | | | |
 | pos.access | sim | | sim | |
 | kitchen.access | sim | | | sim |
 | bloom.access | sim | | | |

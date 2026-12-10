@@ -1,12 +1,14 @@
 package dev.emilabs.brasea.identity.membership.domain;
 
 /**
- * Catálogo técnico, versão {@code 2026.12.09}. A ENG-015 acrescentou {@code ingredients.read} e
+ * Catálogo técnico, versão {@code 2026.12.10}. A ENG-015 acrescentou {@code ingredients.read} e
  * {@code ingredients.manage}: extensão mínima e restritiva, porque catalog.* e inventory.* não
  * autorizam a gestão de ingredientes. A ENG-016 acrescentou {@code inventory.count} (OWNER e
  * MANAGER): registrar contagem e perda na unidade, sem ampliar {@code inventory.manage}.
  * A ENG-017 acrescentou {@code recipes.read} (OWNER, MANAGER e KITCHEN: a cozinha consulta as
  * fichas técnicas autorizadas) e {@code recipes.manage} (somente OWNER).
+ * A ENG-018 acrescentou {@code costs.read} (OWNER e MANAGER) e {@code costs.manage} (somente
+ * OWNER): custo é dado sensível e recipes.read não o autoriza.
  * A matriz oficial de produto não foi recuperada. Isto não é uma decisão estratégica nova.
  */
 public enum BusinessPermission {
@@ -30,12 +32,14 @@ public enum BusinessPermission {
   INVENTORY_COUNT("inventory.count"),
   RECIPES_READ("recipes.read"),
   RECIPES_MANAGE("recipes.manage"),
+  COSTS_READ("costs.read"),
+  COSTS_MANAGE("costs.manage"),
   POS_ACCESS("pos.access"),
   KITCHEN_ACCESS("kitchen.access"),
   ANALYTICS_READ("analytics.read"),
   BLOOM_ACCESS("bloom.access");
 
-  public static final String CATALOG_VERSION = "2026.12.09";
+  public static final String CATALOG_VERSION = "2026.12.10";
 
   private final String code;
 
