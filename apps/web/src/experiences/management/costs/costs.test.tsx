@@ -67,7 +67,7 @@ const flour: IngredientCost = {
   measurementDimension: 'MASS',
   baseUnit: 'KG',
   currentCost: entry(1, '28.90'),
-  costPerBaseUnit: '5.780000',
+  costPerBaseUnit: '5.7800',
 }
 const egg: IngredientCost = {
   ingredientId: EGG,
@@ -91,7 +91,7 @@ const complete: RecipeCostLine = {
   coverage: 'COMPLETE',
   total: '7.33',
   missingItems: 0,
-  costPerYieldUnit: '1.833333',
+  costPerYieldUnit: '1.83',
   priceComparison: { price: '12.00', costPercent: '15.28', grossMargin: '10.17' },
 }
 const incomplete: RecipeCostLine = {
@@ -218,7 +218,7 @@ const standard: Handler = (url, init) => {
           quantity: '1',
           unit: 'KG',
           reference: entry(1, '28.90'),
-          cost: '5.780000',
+          cost: '5.7800',
         },
         ...(draft
           ? [
@@ -352,7 +352,7 @@ describe('Management · Custos', () => {
     expect(missing).not.toHaveTextContent('R$')
     const full = within(table).getByRole('row', { name: /Pão da casa/ })
     expect(full).toHaveTextContent(/R\$\s7,33/)
-    expect(full).toHaveTextContent(/R\$\s1,833333/)
+    expect(full).toHaveTextContent(/R\$\s1,83 \/ porção/)
     expect(full).toHaveTextContent('15,28%')
     expect(full).toHaveTextContent(/R\$\s10,17/)
   })

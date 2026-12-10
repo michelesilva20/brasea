@@ -18,9 +18,14 @@ import {
 } from '@brasea/ui'
 import { useBusiness } from '../../../organization/BusinessProvider.tsx'
 import { ManagementSections } from '../../components/ManagementNav.tsx'
-import { yieldLabel } from '../../recipes/recipe-form.ts'
 import { scopeKey, useManagementScope, useRemote } from '../../useCatalog.ts'
-import { CostError, CostTabs, CoverageBadge, Money } from '../components/CostParts.tsx'
+import {
+  CostError,
+  CostTabs,
+  CoverageBadge,
+  Money,
+  yieldUnitLabel,
+} from '../components/CostParts.tsx'
 import { formatPercent } from '../cost-format.ts'
 import {
   listRecipeCosts,
@@ -107,7 +112,7 @@ export function RecipeCostsPage() {
       cell: (row) =>
         row.costPerYieldUnit !== null && row.yield ? (
           <span className="whitespace-nowrap">
-            <Money value={row.costPerYieldUnit} /> / {yieldLabel(row.yield.unit)}
+            <Money value={row.costPerYieldUnit} /> / {yieldUnitLabel(row.yield.unit)}
           </span>
         ) : (
           '—'

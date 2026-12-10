@@ -3,11 +3,10 @@ import { SectionCard, SegmentedControl, Skeleton } from '@brasea/ui'
 import type { ManagementScope } from '../../api.ts'
 import { unitSymbol } from '../../ingredients/measurement.ts'
 import { formatDecimal } from '../../inventory/decimal.ts'
-import { yieldLabel } from '../../recipes/recipe-form.ts'
 import { scopeKey, useRemote } from '../../useCatalog.ts'
 import { getRecipeCost, type RecipeCost, type RecipeCostContent } from '../costs-api.ts'
 import { formatPercent } from '../cost-format.ts'
-import { CostError, CostReference, CoverageBadge, Money } from './CostParts.tsx'
+import { CostError, CostReference, CoverageBadge, Money, yieldUnitLabel } from './CostParts.tsx'
 
 /**
  * Custo da ficha (ENG-018), só com costs.read. Calculado no servidor com os custos atuais
@@ -34,15 +33,17 @@ export function RecipeCostPanel({
   return (
     <SectionCard title="Custo">
       {published ? (
-        <SegmentedControl<RecipeCostContent>
-          label="Conteúdo"
-          value={choice}
-          onChange={setChoice}
-          options={[
-            { value: 'PUBLISHED', label: 'Versão publicada' },
-            { value: 'DRAFT', label: 'Rascunho salvo' },
-          ]}
-        />
+        <div className="w-fit max-w-full">
+          <SegmentedControl<RecipeCostContent>
+            label="Conteúdo"
+            value={choice}
+            onChange={setChoice}
+            options={[
+              { value: 'PUBLISHED', label: 'Versão publicada' },
+              { value: 'DRAFT', label: 'Rascunho salvo' },
+            ]}
+          />
+        </div>
       ) : (
         <p className="m-0 text-sm text-fg-muted">Custo do rascunho salvo.</p>
       )}
@@ -79,7 +80,7 @@ function CostSheet({ cost }: { cost: RecipeCost }) {
             <Money value={cost.total} />
           </Figure>
           {cost.costPerYieldUnit !== null && cost.yield ? (
-            <Figure label={`Custo por ${yieldLabel(cost.yield.unit)}`}>
+            <Figure label={`Custo por ${yieldUnitLabel(cost.yield.unit)}`}>
               <Money value={cost.costPerYieldUnit} />
             </Figure>
           ) : null}

@@ -3,6 +3,8 @@ import { Badge, ErrorState, cn } from '@brasea/ui'
 import type { ManagementFailure } from '../../api.ts'
 import { unitSymbol } from '../../ingredients/measurement.ts'
 import { formatDecimal } from '../../inventory/decimal.ts'
+import { yieldLabel } from '../../recipes/recipe-form.ts'
+import type { YieldUnit } from '../../recipes/recipes-api.ts'
 import { costFailureMessage, type CostCoverage, type CostEntry } from '../costs-api.ts'
 import { formatCost } from '../cost-format.ts'
 
@@ -13,6 +15,11 @@ export function Money({ value, className }: { value: string; className?: string 
       {formatCost(value)}
     </span>
   )
+}
+
+/** Rendimento no singular: "porção", "un", "kg". */
+export function yieldUnitLabel(unit: YieldUnit) {
+  return unit === 'PORTION' ? 'porção' : yieldLabel(unit)
 }
 
 /** "R$ 28,90 por 5 kg". */

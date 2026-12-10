@@ -201,7 +201,7 @@ class CostingIT {
 
     Map<String, Object> line = get(owner, orgA, null, "/ingredient-costs?search=farin").items().getFirst();
     assertThat(line).containsEntry("ingredientName", "Farinha").containsEntry("baseUnit", "KG")
-        .containsEntry("costPerBaseUnit", "3.333333");
+        .containsEntry("costPerBaseUnit", "3.3333");
     assertThat(map(line.get("currentCost"))).containsEntry("number", 2).containsEntry("quantity", "3000");
     assertThat(count("select count(*) from operations.ingredient_costs where organization_id = '" + orgA + "'")).isEqualTo(3);
   }
@@ -263,14 +263,14 @@ class CostingIT {
 
     cost(owner, orgA, egg, "20.00", "30", "UNIT", key());
     Response complete = get(owner, orgA, null, "/recipe-costs/" + recipe);
-    // 10/3 + 4 = 7,3333…; por porção 1,833333; 15,28% de R$ 12,00.
+    // 10/3 + 4 = 7,3333…; por porção 1,83; 15,28% de R$ 12,00.
     assertThat(complete.json()).containsEntry("coverage", "COMPLETE").containsEntry("missingItems", 0)
         .containsEntry("versionNumber", 1).containsEntry("productName", "Bolo").containsEntry("currency", "BRL")
-        .containsEntry("total", "7.33").containsEntry("costPerYieldUnit", "1.833333");
+        .containsEntry("total", "7.33").containsEntry("costPerYieldUnit", "1.83");
     assertThat(map(complete.json().get("yield"))).containsEntry("quantity", "4").containsEntry("unit", "PORTION");
     assertThat(map(complete.json().get("priceComparison"))).containsEntry("price", "12.00")
         .containsEntry("costPercent", "15.28").containsEntry("grossMargin", "10.17");
-    assertThat(complete.items()).extracting(line -> line.get("cost")).containsExactly("3.333333", "4.000000");
+    assertThat(complete.items()).extracting(line -> line.get("cost")).containsExactly("3.3333", "4.0000");
     assertThat(map(complete.items().getFirst().get("reference"))).containsEntry("amount", "10.00").containsEntry("number", 1);
 
     // Custo novo muda a ficha na hora, sem publicar versão.
@@ -293,7 +293,7 @@ class CostingIT {
     draft(owner, orgA, recipe, "2", content(null, List.of(item(flour, "2", "KG")), List.of("Asse"), null));
 
     assertThat(get(owner, orgA, null, "/recipe-costs/" + recipe).json()).containsEntry("total", "5.00")
-        .containsEntry("costPerYieldUnit", "2.500000").containsEntry("priceComparison", null);
+        .containsEntry("costPerYieldUnit", "2.5000").containsEntry("priceComparison", null);
     assertThat(get(owner, orgA, null, "/recipe-costs/" + recipe + "?content=DRAFT").json()).containsEntry("total", "10.00")
         .containsEntry("costPerYieldUnit", null);
     expect(get(owner, orgA, null, "/recipe-costs/" + recipe + "?content=OLD"), 400, "INVALID_QUERY");

@@ -8,6 +8,7 @@ A fundação Contract-First começa aqui. Os arquivos descrevem somente o que es
 - `openapi/catalog.v1.yaml` — produtos e categorias do catálogo da organização (ENG-014): paginação, busca, filtros, ordenação controlada, Idempotency-Key, If-Match/ETag e Problem Details.
 - `openapi/ingredients.v1.yaml` — ingredientes, categorias de ingredientes e unidades de medida (ENG-015): dimensões MASS/VOLUME/COUNT, unidades MG/G/KG/ML/L/UNIT, paginação, busca, filtros, Idempotency-Key, If-Match/ETag e Problem Details.
 - `openapi/inventory.v1.yaml` — saldo por unidade e livro imutável de movimentações (ENG-016).
+- `openapi/costs.v1.yaml` — custos (ENG-018): custo por ingrediente com histórico imutável, resumo e custo calculado das fichas (publicada ou rascunho), com valores em texto decimal, Idempotency-Key no registro e Problem Details.
 - `openapi/recipes.v1.yaml` — fichas técnicas da organização (ENG-017): rascunho editável (`PUT …/draft`), versões publicadas imutáveis e numeradas, histórico, resumo, vínculo opcional com produto, quantidades em decimal exato, Idempotency-Key, If-Match/ETag e Problem Details.
 - `openapi/gateway.v1.yaml` — health do gateway, sessão, OIDC, encaminhamentos de identity e `GET /api/v1/operations/context`.
 - `openapi/common/problem-details.yaml` — formato de erro `application/problem+json`.

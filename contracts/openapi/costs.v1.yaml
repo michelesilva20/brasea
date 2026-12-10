@@ -424,8 +424,8 @@ components:
       pattern: '^\d+\.\d{2}$'
     FineAmount:
       type: string
-      description: Valor em BRL com 6 casas, arredondado HALF_UP a partir da fração exata.
-      pattern: '^\d+\.\d{6}$'
+      description: Valor em BRL com 4 casas, arredondado HALF_UP a partir da fração exata.
+      pattern: '^\d+\.\d{4}$'
     Currency:
       type: string
       enum: [BRL]
@@ -672,8 +672,9 @@ components:
           minimum: 0
           description: Quantos itens não têm custo.
         costPerYieldUnit:
-          description: Total exato dividido pelo rendimento.
+          description: Total exato dividido pelo rendimento. Com 2 casas por porção ou unidade e 4 nos demais rendimentos.
           oneOf:
+            - $ref: '#/components/schemas/Total'
             - $ref: '#/components/schemas/FineAmount'
             - type: 'null'
         priceComparison:
@@ -782,8 +783,9 @@ components:
           minimum: 0
           description: Quantos itens não têm custo.
         costPerYieldUnit:
-          description: Total exato dividido pelo rendimento.
+          description: Total exato dividido pelo rendimento. Com 2 casas por porção ou unidade e 4 nos demais rendimentos.
           oneOf:
+            - $ref: '#/components/schemas/Total'
             - $ref: '#/components/schemas/FineAmount'
             - type: 'null'
         priceComparison:

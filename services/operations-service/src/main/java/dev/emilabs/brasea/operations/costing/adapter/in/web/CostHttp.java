@@ -31,7 +31,7 @@ final class CostHttp {
   static final int MAX_SIZE = 100;
   static final int MAX_SEARCH = 100;
   private static final int TOTAL_SCALE = 2;
-  private static final int FINE_SCALE = 6;
+  private static final int FINE_SCALE = 4;
   private static final Set<String> ENTRY_FIELDS = Set.of("amount", "currency", "quantity", "unit");
 
   private CostHttp() {}
@@ -162,6 +162,12 @@ final class CostHttp {
     return value == null ? null : value.rounded(FINE_SCALE).toPlainString();
   }
 
+  /** Por porção ou unidade o valor é de venda: centavos. Por massa ou volume, mais casas. */
+  private static String perYieldUnit(RecipeCostView view) {
+    ExactAmount value = view.sheet().perYieldUnit();
+    return view.recipe().soldByYieldUnit() ? total(value) : fine(value);
+  }
+
   private static String quantity(BigDecimal value) {
     return ReferenceCost.normalize(value).toPlainString();
   }
@@ -222,7 +228,7 @@ final class CostHttp {
           head.productId(), head.productName(), ReferenceCost.CURRENCY,
           head.yieldQuantity() == null ? null : new YieldBody(CostHttp.quantity(head.yieldQuantity()), head.yieldUnit()),
           sheet.coverage().name(), CostHttp.total(sheet.total()), sheet.missingItems(),
-          fine(sheet.perYieldUnit()), ComparisonBody.of(sheet.comparison()));
+          perYieldUnit(view), ComparisonBody.of(sheet.comparison()));
     }
   }
 

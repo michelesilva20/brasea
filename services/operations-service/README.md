@@ -11,7 +11,7 @@ Fundação executável do núcleo operacional da BRASEA.
 - Tenant context transaction-local após decisão positiva
 - Endpoint transitório `GET /api/v1/operations/context`
 
-A fundação em si não inclui módulos de negócio; catálogo, ingredientes, estoque e fichas técnicas vieram nas missões ENG-014 a ENG-017. Custo, cardápios e pedidos ainda não existem.
+A fundação em si não inclui módulos de negócio; catálogo, ingredientes, estoque, fichas técnicas e custos vieram nas missões ENG-014 a ENG-018. Cardápios e pedidos ainda não existem.
 
 ## Catalog (ENG-014)
 
@@ -52,6 +52,16 @@ A fundação em si não inclui módulos de negócio; catálogo, ingredientes, es
 - Migration `V5__recipes.sql`: RLS ENABLE+FORCE em todas as tabelas, escrita exige `recipes.manage`; versões, itens e passos publicados só com SELECT e INSERT; DELETE apenas nas tabelas de rascunho; gatilhos de produto ativo e de ingrediente ativo e compatível; auditoria e idempotência. V1–V4 intactas.
 - Rotas `…/recipes`, `…/recipes/summary`, `…/recipes/{id}`, `…/{id}/archive`, `…/{id}/restore`, `…/{id}/draft`, `…/{id}/versions` e `…/{id}/versions/{n}`. Contrato: `contracts/openapi/recipes.v1.yaml`.
 - Relatório: `docs/engineering/reports/BRASEA-ENG-017-RPT.md`.
+
+## Costing (ENG-018)
+
+- Módulo `dev.emilabs.brasea.operations.costing`; depende só de `foundation` e da interface `measurement`. Lê fichas, ingredientes e produtos por SELECT; nenhum módulo depende dele (ArchUnit).
+- Custo do ingrediente: valor em BRL (0 a 999999.99) por uma quantidade. Cada registro é uma entrada numerada e imutável; vale a última. Ingrediente arquivado não recebe custo novo (409 `INGREDIENT_ARCHIVED`).
+- Custo da ficha: calculado na leitura, em fração exata, com os custos atuais. Com item sem custo, a cobertura é `INCOMPLETE` e nenhum valor da ficha é devolvido. Comparação com o preço só com produto e rendimento em porções ou unidades. Sem fator de correção nem custo indireto.
+- Permissões (matriz `2026.12.10`): `costs.read` para OWNER e MANAGER; `costs.manage` só OWNER.
+- Migration `V6__ingredient_costs.sql`: RLS ENABLE+FORCE; a leitura também exige permissão de custo no contexto; o livro aceita só SELECT e INSERT. V1–V5 intactas.
+- Rotas `…/ingredient-costs`, `…/ingredient-costs/summary`, `…/ingredient-costs/{ingredientId}/entries`, `…/recipe-costs` e `…/recipe-costs/{recipeId}`. Contrato: `contracts/openapi/costs.v1.yaml`.
+- Relatório: `docs/engineering/reports/BRASEA-ENG-018-RPT.md`.
 
 ## Stack
 
