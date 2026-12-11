@@ -248,6 +248,19 @@ class GatewayFoundationTest {
         .header("Idempotency-Key", "gateway-csrf-check-0007")
         .exchange()
         .expectStatus().isForbidden();
+    String menu = "/api/v1/operations/organizations/6f1c2f9e-4c55-4a4d-9d43-0b5b1a2f3c11/units/3a7d1c2b-9e8f-4a6b-8c1d-2e3f4a5b6c7d/menu";
+    client.mutateWith(mockUser("probe")).post().uri(menu + "/items")
+        .header("Idempotency-Key", "gateway-csrf-check-0008")
+        .exchange()
+        .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).patch().uri(menu + "/items/0b6d1d7a-2a38-4f9e-9b0b-3e2f57a9c8d4")
+        .header("If-Match", "\"0\"")
+        .exchange()
+        .expectStatus().isForbidden();
+    client.mutateWith(mockUser("probe")).put().uri(menu + "/order")
+        .header("If-Match", "\"0\"")
+        .exchange()
+        .expectStatus().isForbidden();
     assertThat(HITS.get()).isEqualTo(before);
   }
 

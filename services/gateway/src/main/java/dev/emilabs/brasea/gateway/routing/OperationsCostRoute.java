@@ -11,7 +11,7 @@ import org.springframework.http.HttpMethod;
 
 /**
  * Rotas explícitas de custo (ENG-018), por método. GET: custos dos ingredientes, resumo,
- * histórico e custo das fichas. POST: registrar um custo. Não há PUT, PATCH nem DELETE: o
+ * histórico, custo das fichas e, desde a ENG-019, custo dos itens do cardápio. POST: registrar um custo. Não há PUT, PATCH nem DELETE: o
  * histórico é imutável. Sem curinga recursivo. TokenRelay leva o access token da sessão; a
  * escrita exige CSRF, como no catálogo.
  */
@@ -26,7 +26,8 @@ public class OperationsCostRoute {
       ORGANIZATION + "/ingredient-costs/summary",
       ORGANIZATION + "/ingredient-costs/*/entries",
       ORGANIZATION + "/recipe-costs",
-      ORGANIZATION + "/recipe-costs/*");
+      ORGANIZATION + "/recipe-costs/*",
+      ORGANIZATION + "/menu-item-costs");
 
   static final List<String> POST_PATHS = List.of(ORGANIZATION + "/ingredient-costs/*/entries");
 
