@@ -66,6 +66,40 @@ public final class CostModels {
     }
   }
 
+  /**
+   * Item visível do cardápio da unidade com a ficha ativa e publicada do produto (ENG-019).
+   * recipeId nulo = sem ficha. effectivePrice = preço da unidade ou do catálogo.
+   */
+  public record MenuItemCostHead(
+      UUID menuItemId, UUID productId, String productName, BigDecimal effectivePrice, UUID recipeId,
+      BigDecimal yieldQuantity, String yieldUnit) {
+
+    public boolean soldByYieldUnit() {
+      return "PORTION".equals(yieldUnit) || "UNIT".equals(yieldUnit);
+    }
+  }
+
+  public enum MenuItemCostStatus { COMPLETE, INCOMPLETE, NO_RECIPE, NOT_PORTIONED }
+
+  /** Custo por porção e comparação com o preço efetivo (P7). Valores só com status COMPLETE. */
+  public record MenuItemCostView(MenuItemCostHead item, MenuItemCostStatus status, int missingItems, CostSheet sheet) {
+
+    public static MenuItemCostView of(MenuItemCostHead head, List<RecipeItem> items) {
+      if (head.recipeId() == null) {
+        return new MenuItemCostView(head, MenuItemCostStatus.NO_RECIPE, 0, null);
+      }
+      List<ExactAmount> costs = items.stream().map(RecipeItem::cost).toList();
+      CostSheet sheet = CostSheet.of(costs, head.yieldQuantity(), head.soldByYieldUnit(), head.effectivePrice());
+      if (sheet.coverage() != CostSheet.Coverage.COMPLETE) {
+        return new MenuItemCostView(head, MenuItemCostStatus.INCOMPLETE, sheet.missingItems(), null);
+      }
+      if (!head.soldByYieldUnit()) {
+        return new MenuItemCostView(head, MenuItemCostStatus.NOT_PORTIONED, 0, null);
+      }
+      return new MenuItemCostView(head, MenuItemCostStatus.COMPLETE, 0, sheet);
+    }
+  }
+
   public record Page<T>(List<T> items, int page, int size, long totalElements) {
     public long totalPages() {
       return totalElements == 0 ? 0 : (totalElements + size - 1) / size;

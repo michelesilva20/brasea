@@ -4,6 +4,7 @@ import dev.emilabs.brasea.operations.costing.application.CostFailure;
 import dev.emilabs.brasea.operations.costing.application.CostModels.CostEntry;
 import dev.emilabs.brasea.operations.costing.application.CostModels.CostRequest;
 import dev.emilabs.brasea.operations.costing.application.CostModels.IngredientCostView;
+import dev.emilabs.brasea.operations.costing.application.CostModels.MenuItemCostView;
 import dev.emilabs.brasea.operations.costing.application.CostModels.Page;
 import dev.emilabs.brasea.operations.costing.application.CostModels.RecipeCostView;
 import dev.emilabs.brasea.operations.costing.application.CostModels.RecipeItem;
@@ -205,6 +206,22 @@ final class CostHttp {
           total(comparison.costPercent()), total(comparison.grossMargin()));
     }
   }
+
+  /** Custo de um item do cardápio da unidade (ENG-019): custo por porção e margem sobre o preço efetivo. */
+  record MenuItemCostBody(
+      UUID menuItemId, UUID productId, String productName, UUID recipeId, String status, int missingItems,
+      String costPerPortion, ComparisonBody priceComparison) {
+
+    static MenuItemCostBody of(MenuItemCostView view) {
+      var item = view.item();
+      var sheet = view.sheet();
+      return new MenuItemCostBody(item.menuItemId(), item.productId(), item.productName(), item.recipeId(),
+          view.status().name(), view.missingItems(), sheet == null ? null : total(sheet.perYieldUnit()),
+          sheet == null ? null : ComparisonBody.of(sheet.comparison()));
+    }
+  }
+
+  record MenuItemCostListBody(UUID unitId, List<MenuItemCostBody> items) {}
 
   record RecipeCostItemBody(
       UUID ingredientId, String ingredientName, String ingredientStatus, String quantity, String unit,

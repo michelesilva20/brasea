@@ -2,6 +2,8 @@ package dev.emilabs.brasea.operations.costing.adapter.in.web;
 
 import dev.emilabs.brasea.operations.costing.adapter.in.web.CostHttp.EntryBody;
 import dev.emilabs.brasea.operations.costing.adapter.in.web.CostHttp.IngredientCostBody;
+import dev.emilabs.brasea.operations.costing.adapter.in.web.CostHttp.MenuItemCostBody;
+import dev.emilabs.brasea.operations.costing.adapter.in.web.CostHttp.MenuItemCostListBody;
 import dev.emilabs.brasea.operations.costing.adapter.in.web.CostHttp.PageBody;
 import dev.emilabs.brasea.operations.costing.adapter.in.web.CostHttp.RecipeCostBody;
 import dev.emilabs.brasea.operations.costing.adapter.in.web.CostHttp.RecipeCostLineBody;
@@ -136,5 +138,16 @@ class CostController {
       default -> throw CostFailure.invalidQuery("Conteúdo aceita PUBLISHED ou DRAFT.");
     };
     return CostHttp.ok(RecipeCostBody.of(query.recipe(request, CostHttp.recipeId(recipeId), kind)));
+  }
+
+  @GetMapping("/menu-item-costs")
+  ResponseEntity<MenuItemCostListBody> menuItems(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable String organizationId,
+      @RequestParam(required = false) String unitId,
+      HttpServletRequest http) {
+    var request = CostHttp.request(jwt, organizationId, unitId, http);
+    var items = query.menuItems(request).stream().map(MenuItemCostBody::of).toList();
+    return CostHttp.ok(new MenuItemCostListBody(request.unitId(), items));
   }
 }

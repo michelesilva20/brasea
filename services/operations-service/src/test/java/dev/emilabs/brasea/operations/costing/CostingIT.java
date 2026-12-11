@@ -109,7 +109,7 @@ class CostingIT {
   @Test
   void migrationV6IsAppliedWithForcedRlsAndAnInsertOnlyLedger() throws Exception {
     assertThat(java.util.Arrays.stream(flyway.info().applied()).filter(info -> info.getVersion() != null)
-        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4", "5", "6");
+        .map(info -> info.getVersion().getVersion())).containsExactly("1", "2", "3", "4", "5", "6", "7");
     assertThat(flyway.migrate().migrationsExecuted).isZero();
     try (var connection = admin(); var statement = connection.createStatement()) {
       for (String table : TABLES) {
@@ -154,7 +154,7 @@ class CostingIT {
       }
       app.commit();
     }
-    var upgrade = base.target("latest").load().migrate();
+    var upgrade = base.target("6").load().migrate();
     assertThat(upgrade.migrationsExecuted).isEqualTo(1);
     assertThat(upgrade.targetSchemaVersion).isEqualTo("6");
     try (Connection app = DriverManager.getConnection(url, "operations_app", APP_PASSWORD)) {
@@ -276,6 +276,49 @@ class CostingIT {
     // Custo novo muda a ficha na hora, sem publicar versão.
     cost(owner, orgA, flour, "6.00", "1", "KG", key());
     assertThat(get(owner, orgA, null, "/recipe-costs/" + recipe).json()).containsEntry("total", "10.00");
+  }
+
+  @Test
+  void menuItemCostComparesWithTheEffectivePriceOfTheUnit() {
+    String flour = ingredient(owner, orgA, "Farinha", "MASS", "KG");
+    String egg = ingredient(owner, orgA, "Ovo", "COUNT", "UNIT");
+    String cake = product(owner, orgA, "Bolo", "BOLO-M", "12.00");
+    String water = product(owner, orgA, "Água", "AGUA-M", "5.00");
+    published("Bolo do cardápio", cake, yieldOf("4", "PORTION"), List.of(item(flour, "1", "KG"), item(egg, "6", "UNIT")));
+    cost(owner, orgA, flour, "10.00", "3", "KG", key());
+    cost(owner, orgA, egg, "20.00", "30", "UNIT", key());
+
+    Response added = call(client(), HttpMethod.POST, "/api/v1/operations/organizations/" + orgA + "/units/" + unitA1
+        + "/menu/items", owner, Map.of("productIds", List.of(cake, water)), Map.of("Idempotency-Key", key()));
+    assertThat(added.status()).as(added.body()).isEqualTo(201);
+    String cakeItem = added.items().stream().filter(line -> cake.equals(line.get("productId"))).findFirst()
+        .orElseThrow().get("id").toString();
+
+    Response catalogPrice = get(owner, orgA, unitA1, "/menu-item-costs");
+    assertThat(catalogPrice.status()).as(catalogPrice.body()).isEqualTo(200);
+    Map<String, Object> cakeCost = catalogPrice.items().stream().filter(line -> cake.equals(line.get("productId")))
+        .findFirst().orElseThrow();
+    assertThat(cakeCost).containsEntry("status", "COMPLETE").containsEntry("costPerPortion", "1.83")
+        .containsEntry("menuItemId", cakeItem);
+    assertThat(map(cakeCost.get("priceComparison"))).containsEntry("price", "12.00").containsEntry("costPercent", "15.28");
+    assertThat(catalogPrice.items().stream().filter(line -> water.equals(line.get("productId"))).findFirst().orElseThrow())
+        .containsEntry("status", "NO_RECIPE").containsEntry("costPerPortion", null).containsEntry("priceComparison", null);
+
+    Response priced = call(client(), HttpMethod.PATCH, "/api/v1/operations/organizations/" + orgA + "/units/" + unitA1
+        + "/menu/items/" + cakeItem, owner, Map.of("unitPrice", Map.of("amount", "15.00", "currency", "BRL")),
+        Map.of("If-Match", "\"0\""));
+    assertThat(priced.status()).as(priced.body()).isEqualTo(200);
+    Map<String, Object> unitPrice = get(manager, orgA, unitA1, "/menu-item-costs").items().stream()
+        .filter(line -> cake.equals(line.get("productId"))).findFirst().orElseThrow();
+    // 1,8333… sobre R$ 15,00 = 12,22%; margem 13,17.
+    assertThat(map(unitPrice.get("priceComparison"))).containsEntry("price", "15.00").containsEntry("costPercent", "12.22")
+        .containsEntry("grossMargin", "13.17");
+    // A outra unidade não tem cardápio: lista vazia.
+    assertThat(get(owner, orgA, unitA2, "/menu-item-costs").items()).isEmpty();
+
+    expect(get(owner, orgA, null, "/menu-item-costs"), 400, "UNIT_CONTEXT_REQUIRED");
+    expect(get(manager, orgA, unitA2, "/menu-item-costs"), 403, "BUSINESS_UNIT_NOT_AUTHORIZED");
+    expect(get(kitchen, orgA, unitA1, "/menu-item-costs"), 403, "ACCESS_DENIED");
   }
 
   @Test

@@ -5,6 +5,7 @@ import dev.emilabs.brasea.operations.costing.application.CostModels.CostSummary;
 import dev.emilabs.brasea.operations.costing.application.CostModels.IngredientCostQuery;
 import dev.emilabs.brasea.operations.costing.application.CostModels.IngredientCostView;
 import dev.emilabs.brasea.operations.costing.application.CostModels.IngredientRef;
+import dev.emilabs.brasea.operations.costing.application.CostModels.MenuItemCostHead;
 import dev.emilabs.brasea.operations.costing.application.CostModels.Page;
 import dev.emilabs.brasea.operations.costing.application.CostModels.RecipeContentKind;
 import dev.emilabs.brasea.operations.costing.application.CostModels.RecipeCostQuery;
@@ -53,6 +54,11 @@ public final class CostPorts {
     Optional<RecipeHead> head(UUID organizationId, UUID recipeId, RecipeContentKind content);
 
     Map<UUID, List<RecipeItem>> items(UUID organizationId, Collection<UUID> recipeIds, RecipeContentKind content);
+  }
+
+  /** Cardápio visível da unidade, lido no mesmo banco e transação. Costing nunca grava no cardápio. */
+  public interface MenuCostReader {
+    List<MenuItemCostHead> menuItems(UUID organizationId, UUID unitId);
   }
 
   public interface CostIdempotency {

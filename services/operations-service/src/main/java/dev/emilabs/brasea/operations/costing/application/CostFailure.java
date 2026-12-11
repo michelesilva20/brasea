@@ -32,6 +32,10 @@ public final class CostFailure extends RuntimeException {
     return new CostFailure(404, "RECIPE_VERSION_NOT_FOUND", "A ficha técnica ainda não tem versão publicada.");
   }
 
+  public static CostFailure unitRequired() {
+    return new CostFailure(400, "UNIT_CONTEXT_REQUIRED", "Informe a unidade do cardápio.");
+  }
+
   public static CostFailure costConflict() {
     return new CostFailure(409, "COST_CONFLICT", "Outro custo foi registrado ao mesmo tempo. Confira e tente de novo.");
   }
