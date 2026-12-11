@@ -395,7 +395,7 @@ async function openRole(browser: Browser, username: string, password: string) {
   await page.locator('#password').fill(password)
   await page.locator('#kc-login').click()
   await page.waitForURL(/\/app(\/|$)/)
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Menu do perfil/ })).toBeVisible()
   return { context, page }
 }
 

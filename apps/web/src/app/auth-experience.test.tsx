@@ -183,6 +183,7 @@ describe('sessão', () => {
     expect(screen.getByText('Usuário de desenvolvimento')).toBeInTheDocument()
     expect(screen.getByText(/contexto empresarial ainda não está disponível/)).toBeInTheDocument()
     expect(screen.queryByText(/Forno 27/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Menu do perfil/ }))
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
   })
 
