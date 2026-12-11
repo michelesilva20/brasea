@@ -44,13 +44,16 @@ export const experienceCatalog: ExperienceDefinition[] = [
     id: 'management',
     displayName: 'Management',
     description:
-      'Catálogo de produtos, ingredientes e estoque por unidade. Receitas, pedidos e financeiro ainda não.',
+      'Catálogo de produtos, ingredientes, estoque por unidade, fichas técnicas, cardápio por unidade e custos. Pedidos e financeiro ainda não.',
     destination: '/app/management/products',
     requiredPermissions: ['management.access'],
     destinations: [
       { path: '/app/management/products', permission: 'catalog.read' },
       { path: '/app/management/ingredients', permission: 'ingredients.read' },
       { path: '/app/management/inventory', permission: 'inventory.read' },
+      { path: '/app/management/recipes', permission: 'recipes.read' },
+      { path: '/app/management/menu', permission: 'menu.read' },
+      { path: '/app/management/costs', permission: 'costs.read' },
     ],
     requiresOrganization: true,
     requiresUnit: false,
@@ -186,6 +189,8 @@ export const managementSections: Array<{
   description: string
   path: string
   permission: string
+  /** Fichas técnicas também valem para quem só tem recipes.read (cozinha), sem Management. */
+  standalone?: boolean
 }> = [
   {
     id: 'products',
@@ -228,6 +233,35 @@ export const managementSections: Array<{
     description: 'Histórico imutável de entradas, ajustes, perdas e contagens.',
     path: '/app/management/inventory/movements',
     permission: 'inventory.read',
+  },
+  {
+    id: 'recipes',
+    label: 'Fichas técnicas',
+    description: 'Receitas com rendimento, ingredientes, preparo e versões publicadas.',
+    path: '/app/management/recipes',
+    permission: 'recipes.read',
+    standalone: true,
+  },
+  {
+    id: 'menu',
+    label: 'Cardápio',
+    description: 'O que a unidade oferece, com preço local, pausas e ordem das seções.',
+    path: '/app/management/menu',
+    permission: 'menu.read',
+  },
+  {
+    id: 'ingredient-costs',
+    label: 'Custo dos ingredientes',
+    description: 'Valor pago por ingrediente, com histórico.',
+    path: '/app/management/costs',
+    permission: 'costs.read',
+  },
+  {
+    id: 'recipe-costs',
+    label: 'Custo das receitas',
+    description: 'Custo por porção, custo sobre o preço e margem.',
+    path: '/app/management/costs/recipes',
+    permission: 'costs.read',
   },
 ]
 
@@ -313,20 +347,21 @@ export function commandEntries(
     executable: item.availability === 'AVAILABLE' && Boolean(item.destination),
   }))
   const management = resolved.find((item) => item.id === 'management')
-  const sections: CommandEntry[] =
-    management?.availability === 'AVAILABLE'
-      ? managementSections
-          .filter((section) => allows(permissions, section.permission))
-          .map((section) => ({
-            id: section.id,
-            label: section.label,
-            description: section.description,
-            path: section.path,
-            group: 'navegacao' as const,
-            status: availabilityLabel('AVAILABLE'),
-            executable: true,
-          }))
-      : []
+  const managementAvailable = management?.availability === 'AVAILABLE'
+  const sections: CommandEntry[] = managementSections
+    .filter(
+      (section) =>
+        (managementAvailable || section.standalone) && allows(permissions, section.permission),
+    )
+    .map((section) => ({
+      id: section.id,
+      label: section.label,
+      description: section.description,
+      path: section.path,
+      group: 'navegacao' as const,
+      status: availabilityLabel('AVAILABLE'),
+      executable: true,
+    }))
   const index = rest.findIndex((item) => item.id === 'management')
   return index < 0
     ? [workspace, ...rest]

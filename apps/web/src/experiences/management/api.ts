@@ -46,7 +46,7 @@ export function scopedPath(scope: ManagementScope, suffix: string, params?: URLS
 export async function request<T>(
   url: string,
   options: {
-    method: 'GET' | 'POST' | 'PATCH'
+    method: 'GET' | 'POST' | 'PATCH' | 'PUT'
     body?: string
     etag?: string
     idempotencyKey?: string
@@ -74,6 +74,14 @@ export async function request<T>(
     return { ok: false, failure: { kind: 'unavailable', code: 'NETWORK' } }
   }
   if (response.ok) {
+    // 204 (retirada do cardápio) não tem corpo: o resultado é só o sucesso.
+    if (response.status === 204) {
+      return {
+        ok: true,
+        body: undefined as T,
+        replayed: response.headers.get('Idempotent-Replayed') === 'true',
+      }
+    }
     try {
       return {
         ok: true,
