@@ -1,0 +1,868 @@
+openapi: 3.1.0
+info:
+  title: BRASEA Menu
+  version: 1.0.0
+  summary: Cardápio por unidade de negócio (ENG-019).
+  description: >
+    Módulo Menu do operations-service. Cada unidade tem um cardápio, criado vazio na primeira
+    escrita. As seções são as categorias do catálogo; a unidade define a ordem das seções e dos
+    itens. Um item é um produto ativo do catálogo naquela unidade, no máximo uma vez. O preço
+    efetivo é calculado no servidor: o preço da unidade, quando definido, ou o preço base do
+    catálogo, que acompanha as mudanças do catálogo. A disponibilidade (AVAILABLE ou PAUSED) é
+    manual e não lê estoque. Mudanças valem na hora, sem rascunho nem publicação. Produto ou
+    categoria arquivados somem do cardápio de todas as unidades na leitura; a configuração da
+    unidade fica guardada e volta quando forem restaurados. Toda operação consulta a decisão
+    vigente do identity-service (matriz 2026.12.11): menu.read para leitura (OWNER e MANAGER),
+    menu.manage para incluir, remover, preço da unidade e ordem (OWNER) e menu.availability
+    para pausar e reativar (OWNER e MANAGER). O MANAGER só age nas unidades atribuídas.
+    CASHIER e KITCHEN não acessam o cardápio nesta versão. Não há pedido, reserva,
+    disponibilidade por estoque, combos, adicionais, horários, canais, promoções nem eventos.
+    Pelo navegador, as mesmas rotas passam pelo gateway (sessão + CSRF + TokenRelay).
+servers:
+  - url: http://127.0.0.1:8082
+    description: Operations local, restrito ao loopback.
+security:
+  - bearerAuth: []
+tags:
+  - name: menu
+    description: Cardápio da unidade de negócio.
+paths:
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [menu]
+      operationId: getMenu
+      summary: Seções e itens do cardápio da unidade, na ordem da unidade.
+      description: >
+        Requer menu.read na unidade. Produtos ou categorias arquivados não aparecem. Sem
+        nenhuma escrita anterior, o cardápio vem vazio com version 0. O ETag é a versão da
+        estrutura (itens incluídos, removidos e ordem) e vai no If-Match de PUT …/menu/order.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Busca sem diferenciar maiúsculas no nome e no SKU do produto.
+          schema:
+            type: string
+            maxLength: 100
+        - name: sectionId
+          in: query
+          required: false
+          description: Somente a seção (categoria) informada.
+          schema:
+            type: string
+            format: uuid
+        - name: availability
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [AVAILABLE, PAUSED, ALL]
+            default: ALL
+      responses:
+        '200':
+          description: Cardápio da unidade.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/summary:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [menu]
+      operationId: getMenuSummary
+      summary: Indicadores reais do cardápio da unidade, contados no banco.
+      responses:
+        '200':
+          description: Contagens da unidade autorizada.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/candidates:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [menu]
+      operationId: listMenuCandidates
+      summary: Produtos ativos, em categoria ativa, que ainda não estão no cardápio da unidade.
+      description: Requer menu.manage na unidade. Ordem por nome do produto, no máximo 100.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        '200':
+          description: Produtos que podem ser incluídos.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuCandidates'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/items:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [menu]
+      operationId: addMenuItems
+      summary: Inclui produtos no cardápio da unidade.
+      description: >
+        Requer menu.manage. Cada produto precisa existir na organização, estar ativo e em
+        categoria ativa, e não estar no cardápio. Ficha técnica publicada não é exigida. Os
+        itens entram no fim da sua seção, disponíveis e com o preço do catálogo. Tudo ou nada.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMenuItemsRequest'
+      responses:
+        '201':
+          description: Itens incluídos ou repetição idempotente.
+          headers:
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItemList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/ItemId'
+      - $ref: '#/components/parameters/CorrelationId'
+    patch:
+      tags: [menu]
+      operationId: updateMenuItemPrice
+      summary: Define o preço da unidade ou volta ao preço do catálogo.
+      description: >
+        Requer menu.manage. unitPrice nulo volta ao preço do catálogo. Preço igual ao atual
+        não muda a versão.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMenuItemPriceRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/MenuItemOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/items/{itemId}/pause:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/ItemId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [menu]
+      operationId: pauseMenuItem
+      summary: Pausa o item (esgotado ou fora de venda) na unidade.
+      description: >
+        Requer menu.availability. Item já pausado com o mesmo motivo não muda; com outro
+        motivo, o motivo é atualizado.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PauseMenuItemRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/MenuItemOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/items/{itemId}/resume:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/ItemId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [menu]
+      operationId: resumeMenuItem
+      summary: Reativa o item na unidade.
+      description: Requer menu.availability. Item já disponível não muda.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          $ref: '#/components/responses/MenuItemOk'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/items/{itemId}/remove:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/ItemId'
+      - $ref: '#/components/parameters/CorrelationId'
+    post:
+      tags: [menu]
+      operationId: removeMenuItem
+      summary: Retira o item do cardápio da unidade.
+      description: >
+        Requer menu.manage. Remoção lógica: o item some do cardápio e fica na auditoria. O
+        produto pode ser incluído de novo depois, como item novo.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Item retirado ou repetição idempotente.
+          headers:
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/units/{unitId}/menu/order:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/UnitId'
+      - $ref: '#/components/parameters/CorrelationId'
+    put:
+      tags: [menu]
+      operationId: reorderMenu
+      summary: Define a ordem das seções e dos itens.
+      description: >
+        Requer menu.manage e If-Match com o ETag de GET …/menu. A lista traz todas as seções
+        visíveis, cada uma com todos os seus itens visíveis, sem repetir nem faltar nenhum.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderMenuRequest'
+      responses:
+        '200':
+          description: Cardápio com a nova ordem.
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '412':
+          $ref: '#/components/responses/VersionConflict'
+        '428':
+          $ref: '#/components/responses/VersionRequired'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/menu-placements:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [menu]
+      operationId: listMenuPlacements
+      summary: Unidades em cujo cardápio o produto está.
+      description: >
+        Requer menu.read. Sem unitId, a leitura cobre a organização e só é autorizada para
+        quem tem escopo de organização (OWNER). Com unitId, cobre apenas aquela unidade.
+        Somente leitura.
+      parameters:
+        - name: productId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: unitId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Unidades com o produto no cardápio.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuPlacements'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token do Keycloak com audiência brasea-operations-service.
+  headers:
+    CorrelationId:
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    ETag:
+      description: Versão atual entre aspas, por exemplo "3".
+      schema:
+        type: string
+        pattern: '^"\d+"$'
+    IdempotentReplayed:
+      description: Presente com true quando a resposta repete uma operação anterior.
+      schema:
+        type: string
+        enum: ['true']
+  parameters:
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      description: Organização pedida. Não é prova de autorização.
+      schema:
+        type: string
+        format: uuid
+    UnitId:
+      name: unitId
+      in: path
+      required: true
+      description: >
+        Unidade de negócio do cardápio. Unidade não autorizada responde 403
+        BUSINESS_UNIT_NOT_AUTHORIZED; unidade inexistente na organização responde 404
+        UNIT_NOT_FOUND.
+      schema:
+        type: string
+        format: uuid
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9-]{1,64}$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >
+        Escopo organização + ator + operação. A unidade, o item e o corpo entram no hash. A
+        repetição devolve o estado atual do recurso. Retenção indefinida nesta versão.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{16,80}$'
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag da versão lida. Ausente responde 428; desatualizada responde 412.
+      schema:
+        type: string
+        pattern: '^(W/)?"?\d{1,18}"?$'
+  responses:
+    MenuItemOk:
+      description: Item atualizado ou repetição idempotente.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Idempotent-Replayed:
+          $ref: '#/components/headers/IdempotentReplayed'
+        X-Correlation-Id:
+          $ref: '#/components/headers/CorrelationId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MenuItem'
+    BadRequest:
+      description: >
+        Validação (MENU_VALIDATION_FAILED), preço inválido (INVALID_PRICE), ordem incompleta
+        ou repetida (INVALID_MENU_ORDER), consulta inválida (INVALID_QUERY), JSON malformado
+        (MALFORMED_REQUEST), contexto inválido (TENANT_CONTEXT_INVALID) ou chave ausente
+        (IDEMPOTENCY_KEY_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Unauthorized:
+      description: Token ausente, inválido, expirado ou com audiência inadequada (AUTHENTICATION_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Forbidden:
+      description: Permissão ausente (ACCESS_DENIED) ou unidade não autorizada (BUSINESS_UNIT_NOT_AUTHORIZED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    NotFound:
+      description: >
+        MENU_ITEM_NOT_FOUND, PRODUCT_NOT_FOUND ou UNIT_NOT_FOUND. Recurso de outra organização
+        ou de outra unidade também responde assim. Item retirado ou de produto arquivado
+        responde MENU_ITEM_NOT_FOUND.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    Conflict:
+      description: >
+        PRODUCT_ARCHIVED, CATEGORY_ARCHIVED, PRODUCT_ALREADY_ON_MENU ou IDEMPOTENCY_CONFLICT.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionConflict:
+      description: VERSION_CONFLICT. Outra alteração chegou antes.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    VersionRequired:
+      description: VERSION_REQUIRED. If-Match ausente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    IdentityUnavailable:
+      description: IDENTITY_UNAVAILABLE. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+    AuthorizationTimeout:
+      description: AUTHORIZATION_TIMEOUT. Fail-closed, nada é gravado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './common/problem-details.yaml#/Problem'
+  schemas:
+    Money:
+      type: object
+      additionalProperties: false
+      required: [amount, currency]
+      description: Decimal textual com ponto e duas casas. Moeda autorizada nesta versão, BRL.
+      properties:
+        amount:
+          type: string
+          pattern: '^\d{1,6}\.\d{2}$'
+        currency:
+          type: string
+          enum: [BRL]
+    Menu:
+      type: object
+      additionalProperties: false
+      required: [unitId, version, sections]
+      properties:
+        unitId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Versão da estrutura (inclusão, remoção e ordem). É o ETag.
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuSection'
+    MenuSection:
+      type: object
+      additionalProperties: false
+      required: [categoryId, name, position, items]
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        position:
+          type: integer
+          minimum: 0
+          description: Posição na unidade. Seção ainda sem posição definida vem depois das outras, por nome.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+    MenuItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - unitId
+        - productId
+        - productName
+        - productSku
+        - categoryId
+        - position
+        - effectivePrice
+        - priceSource
+        - catalogPrice
+        - unitPrice
+        - availability
+        - pauseReason
+        - hasRecipe
+        - version
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        unitId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        productSku:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        position:
+          type: integer
+          minimum: 0
+        effectivePrice:
+          $ref: '#/components/schemas/Money'
+        priceSource:
+          type: string
+          enum: [UNIT, CATALOG]
+          description: UNIT quando a unidade definiu preço próprio; CATALOG quando vale o preço base.
+        catalogPrice:
+          $ref: '#/components/schemas/Money'
+        unitPrice:
+          description: Preço próprio da unidade; nulo quando vale o do catálogo.
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        availability:
+          type: string
+          enum: [AVAILABLE, PAUSED]
+        pauseReason:
+          type: [string, 'null']
+          maxLength: 120
+        hasRecipe:
+          type: boolean
+          description: Falso quando o produto não tem ficha técnica ativa publicada (selo "sem ficha técnica").
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+        updatedAt:
+          type: string
+          format: date-time
+    MenuItemList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+    MenuSummary:
+      type: object
+      additionalProperties: false
+      required: [items, paused, withUnitPrice, activeProductsOffMenu, withoutRecipe]
+      properties:
+        items:
+          type: integer
+          format: int64
+          description: Itens visíveis no cardápio.
+        paused:
+          type: integer
+          format: int64
+        withUnitPrice:
+          type: integer
+          format: int64
+        activeProductsOffMenu:
+          type: integer
+          format: int64
+          description: Produtos ativos, em categoria ativa, fora do cardápio da unidade.
+        withoutRecipe:
+          type: integer
+          format: int64
+    MenuCandidate:
+      type: object
+      additionalProperties: false
+      required: [productId, name, sku, categoryId, categoryName, catalogPrice, hasRecipe]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sku:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+        catalogPrice:
+          $ref: '#/components/schemas/Money'
+        hasRecipe:
+          type: boolean
+    MenuCandidates:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/MenuCandidate'
+    MenuPlacement:
+      type: object
+      additionalProperties: false
+      required: [unitId, itemId, effectivePrice, priceSource, availability]
+      properties:
+        unitId:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        effectivePrice:
+          $ref: '#/components/schemas/Money'
+        priceSource:
+          type: string
+          enum: [UNIT, CATALOG]
+        availability:
+          type: string
+          enum: [AVAILABLE, PAUSED]
+    MenuPlacements:
+      type: object
+      additionalProperties: false
+      required: [productId, items]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuPlacement'
+    AddMenuItemsRequest:
+      type: object
+      additionalProperties: false
+      required: [productIds]
+      properties:
+        productIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+    UpdateMenuItemPriceRequest:
+      type: object
+      additionalProperties: false
+      required: [unitPrice]
+      properties:
+        unitPrice:
+          description: Nulo volta ao preço do catálogo.
+          oneOf:
+            - $ref: '#/components/schemas/MoneyInput'
+            - type: 'null'
+    MoneyInput:
+      type: object
+      additionalProperties: false
+      required: [amount, currency]
+      description: >
+        Decimal textual com ponto e até duas casas, entre 0.01 e 999999.99. Mais casas são
+        recusadas (INVALID_PRICE), nunca arredondadas.
+      properties:
+        amount:
+          type: string
+          pattern: '^\d{1,6}(\.\d{1,2})?$'
+        currency:
+          type: string
+          enum: [BRL]
+    PauseMenuItemRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 120
+          description: Motivo curto, opcional. Espaços nas pontas são removidos.
+    ReorderMenuRequest:
+      type: object
+      additionalProperties: false
+      required: [sections]
+      properties:
+        sections:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            additionalProperties: false
+            required: [categoryId, itemIds]
+            properties:
+              categoryId:
+                type: string
+                format: uuid
+              itemIds:
+                type: array
+                maxItems: 500
+                uniqueItems: true
+                items:
+                  type: string
+                  format: uuid

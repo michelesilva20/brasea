@@ -9,7 +9,7 @@ info:
     última vale. O custo da ficha técnica é calculado na leitura com os custos vigentes, em
     fração exata, e arredondado (HALF_UP) só na resposta: totais com 2 casas, demais valores
     com 6. Ficha com algum item sem custo é INCOMPLETE e não tem total. Toda operação consulta
-    a decisão vigente do identity-service (matriz 2026.12.10): costs.read para leitura (OWNER
+    a decisão vigente do identity-service (matriz 2026.12.11): costs.read para leitura (OWNER
     e MANAGER) e costs.manage para registrar (OWNER). KITCHEN e CASHIER não veem custo;
     recipes.read e ingredients.read não autorizam custo. Não há fator de perda, sub-receita,
     mão de obra, custo indireto, compra, fornecedor nem sugestão de preço. Pelo navegador, as
@@ -273,6 +273,47 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/IdentityUnavailable'
+        '504':
+          $ref: '#/components/responses/AuthorizationTimeout'
+  /api/v1/operations/organizations/{organizationId}/menu-item-costs:
+    parameters:
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [costs]
+      operationId: listMenuItemCosts
+      summary: Custo por porção, custo sobre o preço efetivo e margem dos itens do cardápio da unidade (ENG-019).
+      description: >
+        Requer costs.read na unidade. Lê o cardápio visível da unidade e a versão publicada da
+        ficha técnica ativa de cada produto. O preço comparado é o preço efetivo do item
+        (preço da unidade ou do catálogo). Uma venda equivale a uma porção ou unidade do
+        rendimento. Somente leitura.
+      parameters:
+        - name: unitId
+          in: query
+          required: true
+          description: Unidade do cardápio.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Custos dos itens, na ordem do cardápio.
+          headers:
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItemCostList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '503':
           $ref: '#/components/responses/IdentityUnavailable'
         '504':
@@ -612,11 +653,11 @@ components:
           $ref: '#/components/schemas/Total'
         costPercent:
           type: string
-          description: Custo da porção ou unidade sobre o preço base, em %, com 2 casas.
+          description: Custo da porção ou unidade sobre o preço comparado (base do catálogo nas fichas; efetivo no cardápio), em %, com 2 casas.
           pattern: '^\d+\.\d{2}$'
         grossMargin:
           type: string
-          description: Preço base menos custo da porção ou unidade, em BRL. Pode ser negativa.
+          description: Preço comparado menos custo da porção ou unidade, em BRL. Pode ser negativa.
           pattern: '^-?\d+\.\d{2}$'
     RecipeCostLine:
       type: object
@@ -797,3 +838,50 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecipeCostItem'
+    MenuItemCost:
+      type: object
+      additionalProperties: false
+      required: [menuItemId, productId, productName, recipeId, status, missingItems, costPerPortion, priceComparison]
+      properties:
+        menuItemId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        recipeId:
+          type: [string, 'null']
+          format: uuid
+        status:
+          type: string
+          description: >
+            COMPLETE (todos os itens com custo), INCOMPLETE (algum item sem custo), NO_RECIPE
+            (sem ficha ativa publicada) ou NOT_PORTIONED (rendimento fora de PORTION ou UNIT).
+          enum: [COMPLETE, INCOMPLETE, NO_RECIPE, NOT_PORTIONED]
+        missingItems:
+          type: integer
+          minimum: 0
+        costPerPortion:
+          description: Só com status COMPLETE.
+          oneOf:
+            - $ref: '#/components/schemas/Total'
+            - type: 'null'
+        priceComparison:
+          description: Comparação com o preço efetivo do item; só com status COMPLETE.
+          oneOf:
+            - $ref: '#/components/schemas/PriceComparison'
+            - type: 'null'
+    MenuItemCostList:
+      type: object
+      additionalProperties: false
+      required: [unitId, items]
+      properties:
+        unitId:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItemCost'
