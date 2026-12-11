@@ -44,7 +44,7 @@ export const experienceCatalog: ExperienceDefinition[] = [
     id: 'management',
     displayName: 'Management',
     description:
-      'Catálogo de produtos, ingredientes, estoque por unidade, fichas técnicas e custos. Pedidos e financeiro ainda não.',
+      'Catálogo de produtos, ingredientes, estoque por unidade, fichas técnicas, cardápio por unidade e custos. Pedidos e financeiro ainda não.',
     destination: '/app/management/products',
     requiredPermissions: ['management.access'],
     destinations: [
@@ -52,6 +52,7 @@ export const experienceCatalog: ExperienceDefinition[] = [
       { path: '/app/management/ingredients', permission: 'ingredients.read' },
       { path: '/app/management/inventory', permission: 'inventory.read' },
       { path: '/app/management/recipes', permission: 'recipes.read' },
+      { path: '/app/management/menu', permission: 'menu.read' },
       { path: '/app/management/costs', permission: 'costs.read' },
     ],
     requiresOrganization: true,
@@ -240,6 +241,13 @@ export const managementSections: Array<{
     path: '/app/management/recipes',
     permission: 'recipes.read',
     standalone: true,
+  },
+  {
+    id: 'menu',
+    label: 'Cardápio',
+    description: 'O que a unidade oferece, com preço local, pausas e ordem das seções.',
+    path: '/app/management/menu',
+    permission: 'menu.read',
   },
   {
     id: 'ingredient-costs',

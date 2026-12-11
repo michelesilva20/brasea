@@ -3,7 +3,7 @@ import { cn } from '@brasea/ui'
 import { useBusiness } from '../../organization/BusinessProvider.tsx'
 
 /**
- * Seções funcionais de Management. Catálogo, ingredientes, estoque, fichas e custos têm permissões distintas; a
+ * Seções funcionais de Management. Catálogo, ingredientes, estoque, fichas, cardápio e custos têm permissões distintas; a
  * navegação só mostra o que o vínculo atual pode consultar (o servidor decide de novo).
  */
 export function ManagementNav({
@@ -11,12 +11,14 @@ export function ManagementNav({
   ingredients = true,
   inventory = true,
   recipes = true,
+  menu = true,
   costs = true,
 }: {
   catalog?: boolean
   ingredients?: boolean
   inventory?: boolean
   recipes?: boolean
+  menu?: boolean
   costs?: boolean
 }) {
   const item = ({ isActive }: { isActive: boolean }) =>
@@ -64,6 +66,11 @@ export function ManagementNav({
           Fichas técnicas
         </NavLink>
       ) : null}
+      {menu ? (
+        <NavLink to="/app/management/menu" className={item}>
+          Cardápio
+        </NavLink>
+      ) : null}
       {costs ? (
         <NavLink to="/app/management/costs" className={item}>
           Custos
@@ -82,6 +89,7 @@ export function ManagementSections() {
       ingredients={can('ingredients.read')}
       inventory={can('inventory.read')}
       recipes={can('recipes.read')}
+      menu={can('menu.read')}
       costs={can('costs.read')}
     />
   )

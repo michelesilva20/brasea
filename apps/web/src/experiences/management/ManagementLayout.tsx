@@ -28,6 +28,7 @@ export function ManagementIndex() {
   if (can('ingredients.read')) return <Navigate to="/app/management/ingredients" replace />
   if (can('inventory.read')) return <Navigate to="/app/management/inventory" replace />
   if (can('recipes.read')) return <Navigate to="/app/management/recipes" replace />
+  if (can('menu.read')) return <Navigate to="/app/management/menu" replace />
   if (can('costs.read')) return <Navigate to="/app/management/costs" replace />
   return <AccessGate permission="catalog.read">{null}</AccessGate>
 }

@@ -96,6 +96,11 @@ const RecipeCostsPage = lazy(() =>
     default: module.RecipeCostsPage,
   })),
 )
+const MenuPage = lazy(() =>
+  import('../../experiences/management/menu/pages/MenuPage.tsx').then((module) => ({
+    default: module.MenuPage,
+  })),
+)
 const IngredientsPage = lazy(() =>
   import('../../experiences/management/ingredients/pages/IngredientsPage.tsx').then((module) => ({
     default: module.IngredientsPage,
@@ -227,6 +232,14 @@ export const routes: RouteObject[] = [
             element: <ManagementLayout />,
             children: [
               { index: true, element: <ManagementIndex /> },
+              {
+                path: 'menu',
+                element: (
+                  <AccessGate permission="menu.read">
+                    <MenuPage />
+                  </AccessGate>
+                ),
+              },
               {
                 path: 'costs',
                 element: (

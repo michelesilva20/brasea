@@ -40,6 +40,7 @@ import { ProductFormModal } from '../components/ProductFormModal.tsx'
 import { scopeKey, useCatalogScope, useRemote } from '../useCatalog.ts'
 import { useBusiness } from '../../organization/BusinessProvider.tsx'
 import { listRecipes } from '../recipes/recipes-api.ts'
+import { MenuPlacementsModal } from '../menu/components/MenuPlacementsModal.tsx'
 
 const PAGE_SIZE = 12
 const VIEW_KEY = 'brasea.catalog.view'
@@ -95,6 +96,8 @@ export function ProductsPage() {
   const categoryItems = categories.state.status === 'ready' ? categories.state.data.items : []
   // Link somente leitura para a ficha ativa vinculada (ENG-017), só com recipes.read.
   const canReadRecipes = useBusiness().can('recipes.read')
+  const canReadMenu = useBusiness().can('menu.read')
+  const [placements, setPlacements] = useState<Product | null>(null)
   const linkedRecipes = useRemote(
     canReadRecipes ? scopeKey(scope, 'linked-recipes', version) : null,
     (signal) =>
@@ -218,6 +221,23 @@ export function ProductsPage() {
                 <span className="text-sm text-fg-muted">—</span>
               )
             },
+          },
+        ]
+      : []),
+    ...(canReadMenu
+      ? [
+          {
+            key: 'menu',
+            header: 'Cardápios',
+            cell: (product: Product) => (
+              <Button
+                variant="ghost"
+                aria-label={`Cardápios com ${product.name}`}
+                onClick={() => setPlacements(product)}
+              >
+                Ver unidades
+              </Button>
+            ),
           },
         ]
       : []),
@@ -409,6 +429,13 @@ export function ProductsPage() {
             })
             refresh()
           }}
+        />
+      ) : null}
+      {placements ? (
+        <MenuPlacementsModal
+          productId={placements.id}
+          productName={placements.name}
+          onClose={() => setPlacements(null)}
         />
       ) : null}
       <ConfirmDialog
