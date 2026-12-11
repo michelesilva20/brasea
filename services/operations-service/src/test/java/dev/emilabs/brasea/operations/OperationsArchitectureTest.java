@@ -277,9 +277,55 @@ class OperationsArchitectureTest {
   }
 
   @Test
+  void menuDomainDependsOnlyOnItselfAndCatalogMoney() {
+    noClasses()
+        .that().resideInAPackage("..menu.domain..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..menu.application..", "..menu.adapter..", "..foundation..", "..catalog.application..",
+            "..catalog.adapter..", "..catalog.domain.product..", "..catalog.domain.category..", "..ingredients..",
+            "..inventory..", "..recipes..", "..costing..")
+        .check(operations);
+  }
+
+  @Test
+  void menuUsesOnlyTheMoneyInterfaceOfCatalogAndNothingDependsOnMenu() {
+    noClasses()
+        .that().resideInAPackage("..operations.menu..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..catalog.application..", "..catalog.adapter..", "..catalog.domain.product..",
+            "..catalog.domain.category..", "..operations.ingredients..", "..operations.inventory..",
+            "..operations.recipes..", "..operations.costing..")
+        .check(operations);
+    noClasses()
+        .that().resideInAnyPackage(
+            "..operations.ingredients..", "..operations.catalog..", "..operations.inventory..", "..operations.recipes..",
+            "..operations.costing..", "..operations.foundation..")
+        .should().dependOnClassesThat().resideInAPackage("..operations.menu..")
+        .check(operations);
+  }
+
+  @Test
+  void menuApplicationUsesOnlyFoundationPorts() {
+    noClasses()
+        .that().resideInAPackage("..menu.application..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..foundation.adapter..", "..foundation.config..", "org.springframework.jdbc..", "org.springframework.web..")
+        .check(operations);
+  }
+
+  @Test
+  void menuWebAdaptersDoNotReachPersistence() {
+    noClasses()
+        .that().resideInAPackage("..menu.adapter.in..")
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "..menu.adapter.out..", "org.springframework.jdbc..", "org.springframework.data..", "jakarta.persistence..")
+        .check(operations);
+  }
+
+  @Test
   void quantitiesNeverUseBinaryFloatingPoint() {
     noClasses()
-        .that().resideInAnyPackage("..ingredients..", "..inventory..", "..recipes..", "..costing..")
+        .that().resideInAnyPackage("..ingredients..", "..inventory..", "..recipes..", "..costing..", "..menu..")
         .should().dependOnClassesThat().haveFullyQualifiedName("java.lang.Double")
         .orShould().dependOnClassesThat().haveFullyQualifiedName("java.lang.Float")
         .orShould().dependOnClassesThat().haveFullyQualifiedName("double")
@@ -288,10 +334,10 @@ class OperationsArchitectureTest {
   }
 
   @Test
-  void modulithVerifiesFoundationCatalogIngredientsInventoryRecipesAndCostingModules() {
+  void modulithVerifiesFoundationCatalogIngredientsInventoryRecipesCostingAndMenuModules() {
     ApplicationModules modules = ApplicationModules.of(OperationsApplication.class);
     modules.verify();
     org.assertj.core.api.Assertions.assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-        .containsExactlyInAnyOrder("foundation", "catalog", "ingredients", "inventory", "recipes", "costing");
+        .containsExactlyInAnyOrder("foundation", "catalog", "ingredients", "inventory", "recipes", "costing", "menu");
   }
 }

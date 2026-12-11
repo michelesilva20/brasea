@@ -473,9 +473,10 @@ components:
       in: path
       required: true
       description: >
-        Unidade de negócio do cardápio. Unidade não autorizada responde 403
-        BUSINESS_UNIT_NOT_AUTHORIZED; unidade inexistente na organização responde 404
-        UNIT_NOT_FOUND.
+        Unidade de negócio do cardápio, validada pela decisão do Identity. Unidade não
+        autorizada ou inexistente na organização responde 403 (BUSINESS_UNIT_NOT_AUTHORIZED ou
+        ACCESS_DENIED), sem revelar se ela existe; identificador malformado responde 400
+        TENANT_CONTEXT_INVALID.
       schema:
         type: string
         format: uuid
@@ -549,7 +550,7 @@ components:
             $ref: './common/problem-details.yaml#/Problem'
     NotFound:
       description: >
-        MENU_ITEM_NOT_FOUND, PRODUCT_NOT_FOUND ou UNIT_NOT_FOUND. Recurso de outra organização
+        MENU_ITEM_NOT_FOUND ou PRODUCT_NOT_FOUND. Recurso de outra organização
         ou de outra unidade também responde assim. Item retirado ou de produto arquivado
         responde MENU_ITEM_NOT_FOUND.
       content:
