@@ -841,7 +841,17 @@ components:
     MenuItemCost:
       type: object
       additionalProperties: false
-      required: [menuItemId, productId, productName, recipeId, status, missingItems, costPerPortion, priceComparison]
+      required:
+        [
+          menuItemId,
+          productId,
+          productName,
+          recipeId,
+          status,
+          missingItems,
+          costPerPortion,
+          priceComparison,
+        ]
       properties:
         menuItemId:
           type: string

@@ -1,6 +1,6 @@
 # MISSÃO BRASEA-ENG-019 — Menu Management (cardápio por unidade)
 
-> **Status: APROVADA pela proprietária em 11/12/2026 (P1–P10, cartão de decisão).** Preparada a partir dos documentos do repositório, no formato da ENG-017. Product Bible e PRD não foram recuperados.
+> **Status: APROVADA pela proprietária em 11/12/2026 (P1–P10, cartão de decisão). CONCLUÍDA localmente em 11/12/2026 (relatório `docs/engineering/reports/BRASEA-ENG-019-RPT.md`).** Preparada a partir dos documentos do repositório, no formato da ENG-017. Product Bible e PRD não foram recuperados.
 
 ## 1. Missão
 

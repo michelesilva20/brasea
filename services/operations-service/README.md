@@ -11,7 +11,7 @@ Fundação executável do núcleo operacional da BRASEA.
 - Tenant context transaction-local após decisão positiva
 - Endpoint transitório `GET /api/v1/operations/context`
 
-A fundação em si não inclui módulos de negócio; catálogo, ingredientes, estoque, fichas técnicas e custos vieram nas missões ENG-014 a ENG-018. Cardápios e pedidos ainda não existem.
+A fundação em si não inclui módulos de negócio; catálogo, ingredientes, estoque, fichas técnicas, custos e cardápio vieram nas missões ENG-014 a ENG-019. Pedidos ainda não existem.
 
 ## Catalog (ENG-014)
 
@@ -62,6 +62,18 @@ A fundação em si não inclui módulos de negócio; catálogo, ingredientes, es
 - Migration `V6__ingredient_costs.sql`: RLS ENABLE+FORCE; a leitura também exige permissão de custo no contexto; o livro aceita só SELECT e INSERT. V1–V5 intactas.
 - Rotas `…/ingredient-costs`, `…/ingredient-costs/summary`, `…/ingredient-costs/{ingredientId}/entries`, `…/recipe-costs` e `…/recipe-costs/{recipeId}`. Contrato: `contracts/openapi/costs.v1.yaml`.
 - Relatório: `docs/engineering/reports/BRASEA-ENG-018-RPT.md`.
+- ENG-019: `…/menu-item-costs?unitId=` compara o custo por porção da ficha publicada com o preço efetivo de cada item do cardápio da unidade (status `COMPLETE`, `INCOMPLETE`, `NO_RECIPE` ou `NOT_PORTIONED`).
+
+## Menu (ENG-019)
+
+- Módulo `dev.emilabs.brasea.operations.menu` (domain, application/{port,usecase}, adapter/{in/web,out/persistence}); usa o `Money` do catálogo pela interface nomeada `money` e lê produtos, categorias e fichas por SELECT, sob RLS.
+- Um cardápio por unidade (P1). Seções são as categorias do catálogo; a unidade só define a ordem (P2). Produto sem ficha técnica entra com aviso `hasRecipe=false` (P4).
+- Preço efetivo calculado no servidor: o preço da unidade quando existe, senão o do catálogo (P3), em decimal exato (0,01 a 999999,99). Sem rascunho nem publicação: cada mudança vale na hora (P6).
+- Disponibilidade manual por item e unidade, com motivo opcional de até 120 caracteres (P5). Produto ou categoria arquivados somem das leituras e voltam com o preço e a ordem que tinham quando restaurados (P9).
+- Permissões (matriz `2026.12.11`): `menu.read` (OWNER e MANAGER), `menu.availability` (OWNER e MANAGER) para pausar e retomar, `menu.manage` (só OWNER) para incluir, retirar, mudar preço e ordenar (P8).
+- Migration `V7__menu.sql`: `menus`, `menu_sections`, `menu_items`, `menu_audit` e `menu_idempotency`, com RLS ENABLE+FORCE por organização e unidade, grants por coluna sem DELETE, retirada lógica e gatilhos de produto ativo e de alteração permitida a `menu.availability`. V1–V6 intactas.
+- Rotas `…/units/{unitId}/menu`, `…/menu/summary`, `…/menu/candidates`, `…/menu/items`, `…/menu/items/{itemId}` (PATCH com If-Match), `…/pause`, `…/resume`, `…/remove`, `…/menu/order` (PUT com If-Match) e `…/menu-placements`. Contrato: `contracts/openapi/menu.v1.yaml`.
+- Relatório: `docs/engineering/reports/BRASEA-ENG-019-RPT.md`.
 
 ## Stack
 
