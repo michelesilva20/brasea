@@ -28,6 +28,9 @@ public final class RolePermissions {
       BusinessPermission.RECIPES_MANAGE,
       BusinessPermission.COSTS_READ,
       BusinessPermission.COSTS_MANAGE,
+      BusinessPermission.MENU_READ,
+      BusinessPermission.MENU_MANAGE,
+      BusinessPermission.MENU_AVAILABILITY,
       BusinessPermission.POS_ACCESS,
       BusinessPermission.KITCHEN_ACCESS,
       BusinessPermission.ANALYTICS_READ,
@@ -45,6 +48,8 @@ public final class RolePermissions {
       BusinessPermission.INVENTORY_COUNT,
       BusinessPermission.RECIPES_READ,
       BusinessPermission.COSTS_READ,
+      BusinessPermission.MENU_READ,
+      BusinessPermission.MENU_AVAILABILITY,
       BusinessPermission.ANALYTICS_READ);
 
   private static final Set<BusinessPermission> CASHIER = EnumSet.of(

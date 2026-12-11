@@ -45,7 +45,7 @@ class MembershipDomainTest {
 
   @Test
   void ingredientPermissionsAreAMinimalRestrictiveExtension() {
-    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.10");
+    assertThat(BusinessPermission.CATALOG_VERSION).isEqualTo("2026.12.11");
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_MANAGE)).isTrue();
     assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.INGREDIENTS_READ)).isTrue();
@@ -101,6 +101,26 @@ class MembershipDomainTest {
       assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.COSTS_READ)).isFalse();
       assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, BusinessPermission.COSTS_MANAGE)).isFalse();
     }
+  }
+
+  @Test
+  void menuPermissionsLetTheManagerReadAndPauseAndOnlyTheOwnerManage() {
+    assertThat(BusinessPermission.MENU_READ.code()).isEqualTo("menu.read");
+    assertThat(BusinessPermission.MENU_MANAGE.code()).isEqualTo("menu.manage");
+    assertThat(BusinessPermission.MENU_AVAILABILITY.code()).isEqualTo("menu.availability");
+    for (BusinessPermission permission : new BusinessPermission[] {
+        BusinessPermission.MENU_READ, BusinessPermission.MENU_MANAGE, BusinessPermission.MENU_AVAILABILITY}) {
+      assertThat(RolePermissions.allows(MembershipRole.OWNER, MembershipStatus.ACTIVE, permission)).isTrue();
+      for (MembershipRole role : new MembershipRole[] {MembershipRole.CASHIER, MembershipRole.KITCHEN}) {
+        assertThat(RolePermissions.allows(role, MembershipStatus.ACTIVE, permission)).isFalse();
+      }
+      assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.SUSPENDED, permission)).isFalse();
+    }
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.MENU_READ)).isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.MENU_AVAILABILITY))
+        .isTrue();
+    assertThat(RolePermissions.allows(MembershipRole.MANAGER, MembershipStatus.ACTIVE, BusinessPermission.MENU_MANAGE)).isFalse();
+    assertThat(RolePermissions.scope(MembershipRole.MANAGER)).isEqualTo(AccessScope.UNIT);
   }
 
   @Test
