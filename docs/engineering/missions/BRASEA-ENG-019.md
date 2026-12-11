@@ -1,6 +1,6 @@
 # MISSÃO BRASEA-ENG-019 — Menu Management (cardápio por unidade)
 
-> **Status: RASCUNHO com propostas.** Preparado em 11/12/2026 a partir dos documentos do repositório, no formato da ENG-017. Os pontos de regra de negócio sem fonte oficial estão na seção 18 como **propostas** (P1–P10); a execução segue essas propostas até a proprietária confirmar ou ajustar. Product Bible e PRD não foram recuperados.
+> **Status: APROVADA pela proprietária em 11/12/2026 (P1–P10, cartão de decisão).** Preparada a partir dos documentos do repositório, no formato da ENG-017. Product Bible e PRD não foram recuperados.
 
 ## 1. Missão
 
