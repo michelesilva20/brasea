@@ -12,7 +12,7 @@ Atualizado em 08/12/2026, com a ENG-016 concluída localmente. Catálogo (produt
 | 4 | Connected Operations | Não iniciada. Sem reserva atômica, Outbox ou coordenação de preparo. |
 | 5 | Analytics | Não iniciada. Os gráficos da Visão geral são estáticos. |
 | 6 | Bloom AI Engineering | Não iniciada. DEC-064 pendente. O painel Bloom da pré-visualização não chama modelo nem ferramenta. |
-| 7 | Commercial Experience | Não iniciada. Sem landing. |
+| 7 | Commercial Experience | BRASEA-WEB-001 implementou a landing institucional The Connected Table em `apps/landing`. A conversão atual é explorar a plataforma. Domínio, publicação e destino comercial estão pendentes. |
 | 8 | Quality, Security & Launch | Verificações locais da fundação e do frontend. Sem deploy, sem CI executada nesta missão como publicação. |
 | 9 | Portfolio Experience | Não iniciada. |
 
