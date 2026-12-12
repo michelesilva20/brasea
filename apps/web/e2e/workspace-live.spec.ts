@@ -163,7 +163,9 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await cashier.page.goto('/app/workspace')
     await cashier.page.getByRole('button', { name: /Menu do perfil/ }).click()
     await cashier.page.getByRole('button', { name: 'Sair' }).click()
-    await expect(cashier.page.getByRole('heading', { name: 'Bom ter você aqui.' })).toBeVisible()
+    await expect(
+      cashier.page.getByRole('heading', { name: 'Bem-vindo à sua operação.' }),
+    ).toBeVisible()
     await openRole(browser, 'brasea.caixa', required('BRASEA_CASHIER_USER_PASSWORD')).then(
       async (again) => {
         await expectWorkspace(again.page, 'POS')
@@ -189,7 +191,7 @@ async function openRole(browser: Browser, username: string, password: string) {
   const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto('/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).click()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).click()
   await page.locator('#username').fill(username)
   await page.locator('#password').fill(password)
   await page.locator('#kc-login').click()

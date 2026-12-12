@@ -52,7 +52,7 @@ describe('rotas', () => {
   it('redireciona / para /login', async () => {
     const router = renderAt('/')
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Bom ter você aqui.' }),
+      await screen.findByRole('heading', { level: 1, name: 'Bem-vindo à sua operação.' }),
     ).toBeVisible()
     expect(router.state.location.pathname).toBe('/login')
   })
@@ -67,16 +67,16 @@ describe('rotas', () => {
 describe('Login', () => {
   it('exibe o conteúdo oficial do formulário e remove a composição rejeitada', async () => {
     renderAt('/login')
-    expect(await screen.findByText('Bom ter você aqui.')).toBeInTheDocument()
-    expect(screen.getByText('Entre no seu espaço de trabalho.')).toBeInTheDocument()
+    expect(await screen.findByText('Bem-vindo à sua operação.')).toBeInTheDocument()
+    expect(screen.getByText('Acesse sua conta BRASEA para continuar.')).toBeInTheDocument()
     expect(screen.getByText('BRASEA / Acesso')).toBeInTheDocument()
     expect(screen.queryByText('The Food Service OS')).not.toBeInTheDocument()
     expect(screen.queryByText(/The Art of Operating/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Por trás de cada/)).not.toBeInTheDocument()
-    expect(screen.getByText('Seu espaço de trabalho BRASEA.')).toBeInTheDocument()
+    expect(screen.getByText('A product by EMILABS.')).toBeInTheDocument()
     expect(screen.queryByLabelText(/Senha/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/E-mail profissional/)).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Acessar com segurança' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Entrar na BRASEA' })).toHaveAttribute(
       'href',
       '/oauth2/authorization/keycloak',
     )
@@ -89,7 +89,7 @@ describe('Login', () => {
 
   it('não grava token nem credencial no navegador', async () => {
     renderAt('/login')
-    await screen.findByRole('link', { name: 'Acessar com segurança' })
+    await screen.findByRole('link', { name: 'Entrar na BRASEA' })
     expect(window.localStorage.length).toBe(0)
     expect(window.sessionStorage.length).toBe(0)
     expect(document.cookie).toBe('')
@@ -103,7 +103,7 @@ describe('Login', () => {
 
   it('compõe fotografia e Signature Petal decorativas, com uma única marca no formulário', async () => {
     renderAt('/login')
-    await screen.findByRole('heading', { level: 1, name: 'Bom ter você aqui.' })
+    await screen.findByRole('heading', { level: 1, name: 'Bem-vindo à sua operação.' })
     // Sem painel editorial nem controle de pausa.
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Pausar|Retomar/ })).not.toBeInTheDocument()
@@ -161,7 +161,7 @@ describe('sessão', () => {
   it('protege a área autenticada e não apresenta organização fictícia', async () => {
     renderAt('/app/workspace')
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Bom ter você aqui.' }),
+      await screen.findByRole('heading', { level: 1, name: 'Bem-vindo à sua operação.' }),
     ).toBeVisible()
     expect(screen.queryByText(/Forno 27/)).not.toBeInTheDocument()
   })

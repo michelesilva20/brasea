@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
 /** Atualiza o título do documento para cada tela da experiência. */
-export function usePageTitle(title: string) {
+export function usePageTitle(title: string, documentTitle = `${title} · BRASEA`) {
   useEffect(() => {
-    document.title = `${title} · BRASEA`
-  }, [title])
+    document.title = documentTitle
+  }, [documentTitle])
 }

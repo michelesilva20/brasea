@@ -6,3 +6,100 @@
   background-color: color-mix(in srgb, var(--brasea-color-canvas) 78%, var(--brasea-color-surface));
   border-color: color-mix(in srgb, var(--brasea-color-border) 90%, transparent);
 }
+
+.auth-functional {
+  min-height: clamp(25rem, 46vw, 36.5rem);
+}
+
+.auth-title {
+  max-width: 16ch;
+  font-size: clamp(2.3rem, 4.25vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+
+.auth-kicker,
+.auth-art-caption p:first-child {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.auth-kicker::before {
+  display: inline-block;
+  width: 1.4rem;
+  height: 2px;
+  margin-right: 0.65rem;
+  background: var(--brasea-color-primary);
+  vertical-align: middle;
+  content: '';
+}
+
+.auth-signature {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  border-top: 1px solid var(--brasea-color-border);
+  padding-top: 0.85rem;
+  color: var(--brasea-color-text-secondary);
+  font-size: 0.68rem;
+}
+
+.auth-art {
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  background: var(--brasea-color-carvao);
+}
+
+.auth-art-photo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #191817 2%, #191817bd 32%, transparent 75%);
+  content: '';
+}
+
+.auth-art-caption {
+  padding: clamp(1.35rem, 3vw, 3.5rem);
+  color: var(--brasea-color-creme);
+}
+
+.auth-art-caption p:first-child {
+  margin-bottom: 0.55rem;
+  color: #ffb596;
+}
+
+.auth-art-caption p:last-child {
+  max-width: 12ch;
+  font-size: clamp(1.65rem, 3.8vw, 3.65rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+@media (min-width: 1024px) {
+  .auth-art {
+    mask-image: linear-gradient(90deg, transparent, black 20%);
+  }
+  .auth-art-caption {
+    padding-left: 24%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-art-photo {
+    animation: auth-photo-enter 950ms var(--brasea-easing-decelerate) both;
+  }
+  @keyframes auth-photo-enter {
+    from {
+      transform: scale(1.045);
+      opacity: 0.58;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}

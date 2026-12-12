@@ -37,10 +37,13 @@
   --brasea-carvao: #242321;
   --brasea-canvas: #faf7f1;
   --brasea-ink: #242321;
-  --brasea-muted: #5c564e;
-  --brasea-line: #e4d8c4;
-  --brasea-surface: #fffdf8;
+  --brasea-muted: #75604b;
+  --brasea-line: #e5ded4;
+  --brasea-control: #8c7b68;
+  --brasea-surface: #fff;
   --brasea-focus: #a92e23;
+  --brasea-action-ink: #fff;
+  --brasea-logo: url("../img/logo.svg");
   color-scheme: light;
 }
 
@@ -48,10 +51,13 @@
   :root {
     --brasea-canvas: #191817;
     --brasea-ink: #f6e9d3;
-    --brasea-muted: #cbbfae;
-    --brasea-line: #3a342c;
+    --brasea-muted: #b8aea1;
+    --brasea-line: #514c46;
+    --brasea-control: #8a8176;
     --brasea-surface: #242321;
     --brasea-focus: #e46c42;
+    --brasea-action-ink: #242321;
+    --brasea-logo: url("../img/logo-negativo.svg");
     color-scheme: dark;
   }
 }
@@ -85,29 +91,44 @@ body,
 }
 
 #kc-header-wrapper {
-  background: url("../img/logo.svg") center 24px / 148px no-repeat;
+  background: var(--brasea-logo) left center / 132px no-repeat;
   color: transparent;
   min-height: 88px;
   text-indent: -999px;
   overflow: hidden;
 }
 
-.card-pf,
-#kc-form-wrapper,
-.login-pf-page .card-pf {
-  background: var(--brasea-surface);
+.login-pf-page {
+  position: relative;
+  isolation: isolate;
+  width: min(calc(100% - 2rem), 75rem);
+  margin: clamp(1rem, 6vh, 4.5rem) auto;
   border: 1px solid var(--brasea-line);
-  border-radius: 28px;
-  box-shadow: 0 24px 60px rgb(36 35 33 / 8%);
-  padding: 32px 28px;
+  border-radius: 24px;
+  overflow: clip;
+  background: var(--brasea-surface);
+  padding: clamp(1.5rem, 4.4vw, 4.25rem);
+}
+
+.login-pf-page .card-pf {
+  width: min(100%, 27rem);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: var(--brasea-ink);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 #kc-page-title {
   color: var(--brasea-ink);
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  margin-bottom: 8px;
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  text-align: left;
+  margin-bottom: 1.25rem;
 }
 
 .pf-c-form__label,
@@ -122,8 +143,8 @@ label {
 input[type="text"],
 input[type="password"],
 input[type="email"] {
-  background: transparent;
-  border: 1px solid var(--brasea-line);
+  background: var(--brasea-canvas);
+  border: 1px solid var(--brasea-control);
   border-radius: 16px;
   color: var(--brasea-ink);
   font-family: inherit;
@@ -139,13 +160,32 @@ input:focus-visible {
   outline: none;
 }
 
+#password:has(+ button[data-password-toggle]) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+button[data-password-toggle] {
+  min-width: 48px;
+  min-height: 52px;
+  background: var(--brasea-canvas);
+  color: var(--brasea-ink);
+  border: 1px solid var(--brasea-control);
+  border-inline-start: 0;
+  border-radius: 0 16px 16px 0;
+}
+
+button[data-password-toggle]::after {
+  border: 0;
+}
+
 #kc-login,
 .pf-c-button.pf-m-primary,
 input[type="submit"] {
-  background: var(--brasea-brasa);
+  background: var(--brasea-focus);
   border: 0;
   border-radius: 999px;
-  color: #fffdf8;
+  color: var(--brasea-action-ink);
   font-family: inherit;
   font-weight: 600;
   min-height: 52px;
@@ -154,7 +194,7 @@ input[type="submit"] {
 
 #kc-login:hover,
 .pf-c-button.pf-m-primary:hover {
-  background: #92271e;
+  background: color-mix(in srgb, var(--brasea-focus) 87%, var(--brasea-action-ink));
 }
 
 #kc-login:focus-visible,
@@ -165,7 +205,7 @@ button:focus-visible {
 }
 
 a {
-  color: var(--brasea-brasa);
+  color: var(--brasea-focus);
   font-weight: 500;
 }
 
@@ -196,11 +236,35 @@ a {
   color: var(--brasea-muted);
 }
 
-@media (max-width: 768px) {
-  .card-pf,
-  .login-pf-page .card-pf {
-    border-radius: 0;
+.login-pf-page::after {
+  display: block;
+  min-height: 9rem;
+  margin-top: 1.5rem;
+  border-radius: 14px;
+  background:
+    url("../img/bloom-dark.svg") right 1rem bottom 1rem / 3.5rem no-repeat,
+    linear-gradient(0deg, #191817b0, transparent),
+    url("../img/before-the-service.webp") center 55% / cover;
+  content: "";
+}
+
+@media (min-width: 960px) {
+  .login-pf-page {
+    min-height: 38rem;
+  }
+
+  .login-pf-page .card-pf,
+  #kc-header {
+    max-width: 45%;
+  }
+
+  .login-pf-page::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 45%;
     margin: 0;
-    min-height: 100vh;
+    border-radius: 0;
+    background-size: 7rem, auto, cover;
+    mask-image: linear-gradient(90deg, transparent, black 22%);
   }
 }

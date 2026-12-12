@@ -18,7 +18,7 @@ function DecorPetal({ rotation, className }: { rotation: number; className?: str
 export function AuthenticationArtwork({ className }: { className?: string }) {
   return (
     <div className={className} data-testid="authentication-artwork">
-      <div className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent,black_42%)] max-lg:[mask-image:linear-gradient(to_top,black_46%,transparent)]">
+      <div className="auth-art-photo absolute inset-0">
         <GastronomicImage className="bg-transparent" />
       </div>
       <DecorPetal
@@ -30,6 +30,10 @@ export function AuthenticationArtwork({ className }: { className?: string }) {
         className="pointer-events-none absolute -right-16 bottom-6 hidden size-36 text-brasa/90 lg:block"
       />
       <SignaturePetal className="absolute -right-1 -bottom-1 w-24 lg:-right-[6%] lg:-bottom-[4%] lg:w-[34%]" />
+      <div className="auth-art-caption relative z-10">
+        <p>Before the Service</p>
+        <p>Todo grande serviço começa aqui.</p>
+      </div>
     </div>
   )
 }

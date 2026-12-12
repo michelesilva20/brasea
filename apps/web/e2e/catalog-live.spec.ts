@@ -224,7 +224,7 @@ test('ciclo real de produto do OWNER, papéis, isolamento e falhas', async ({ br
   // 21–23. Logout, novo login, persistência.
   await page.getByRole('button', { name: /Menu do perfil/ }).click()
   await page.getByRole('button', { name: 'Sair' }).click()
-  await expect(page.getByRole('heading', { name: 'Bom ter você aqui.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bem-vindo à sua operação.' })).toBeVisible()
   await owner.context.close()
   const again = await openRole(browser, 'brasea.dev', required('BRASEA_DEV_USER_PASSWORD'))
   await chooseOrganization(again.page)
@@ -472,7 +472,7 @@ async function openRole(browser: Browser, username: string, password: string) {
   const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto('/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).click()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).click()
   await page.locator('#username').fill(username)
   await page.locator('#password').fill(password)
   await page.locator('#kc-login').click()

@@ -12,7 +12,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, col
 
 async function login() {
   await page.goto('http://localhost:5173/oauth2/authorization/keycloak')
-  await page.getByRole('heading', { name: 'Acessar a BRASEA' }).waitFor()
+  await page.getByRole('heading', { name: 'Bem-vindo à sua operação.' }).waitFor()
   await page.getByRole('textbox', { name: 'E-mail profissional' }).fill('brasea.dev')
   await page.getByRole('textbox', { name: 'Senha' }).fill(password)
   await page.getByRole('button', { name: 'Entrar' }).click()

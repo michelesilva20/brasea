@@ -26,7 +26,7 @@ const summary = { overflow: {}, axe: [], isolation: {} }
 
 async function login(page, username, secret) {
   await page.goto('http://localhost:5173/oauth2/authorization/keycloak')
-  await page.getByRole('heading', { name: 'Acessar a BRASEA' }).waitFor()
+  await page.getByRole('heading', { name: 'Bem-vindo à sua operação.' }).waitFor()
   await page.getByRole('textbox', { name: 'E-mail profissional' }).fill(username)
   await page.getByRole('textbox', { name: 'Senha' }).fill(secret)
   await page.getByRole('button', { name: 'Entrar' }).click()
