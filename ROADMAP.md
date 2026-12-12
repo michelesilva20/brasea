@@ -18,6 +18,8 @@ Atualizado em 08/12/2026, com a ENG-016 concluída localmente. Catálogo (produt
 
 ## Próximas missões
 
+- WEB-002 — Before the Service, experiência de acesso revisada localmente com continuidade entre entrada da plataforma, credenciais e recuperação no Keycloak.
+
 A ENG-010 a ENG-013 estão concluídas localmente. Convite, cobrança, transferência de propriedade e evento Kafka continuam fora. A mensagem de recuperação da ENG-008 chegou ao Mailpit local; a senha não foi trocada.
 
 - ENG-012 — Intelligent Workspace, concluída localmente.
