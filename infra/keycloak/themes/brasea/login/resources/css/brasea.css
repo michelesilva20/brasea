@@ -165,7 +165,11 @@ input:focus-visible {
   border-end-end-radius: 0;
 }
 
-button[data-password-toggle] {
+#kc-form-login .pf-c-input-group {
+  background: transparent;
+}
+
+#kc-form-login button[data-password-toggle] {
   min-width: 48px;
   min-height: 52px;
   background: var(--brasea-canvas);
@@ -175,7 +179,7 @@ button[data-password-toggle] {
   border-radius: 0 16px 16px 0;
 }
 
-button[data-password-toggle]::after {
+#kc-form-login button[data-password-toggle]::after {
   border: 0;
 }
 

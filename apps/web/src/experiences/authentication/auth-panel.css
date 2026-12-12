@@ -11,6 +11,10 @@
   min-height: clamp(25rem, 46vw, 36.5rem);
 }
 
+.auth-functional main {
+  min-block-size: 17rem;
+}
+
 .auth-title {
   max-width: 16ch;
   font-size: clamp(2.3rem, 4.25vw, 4rem);
