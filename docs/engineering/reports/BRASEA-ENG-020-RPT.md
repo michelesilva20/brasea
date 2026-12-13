@@ -22,7 +22,7 @@ Dez contratos OpenAPI passam no lint. Permanecem 23 avisos, sendo dez de licenç
 
 O projeto Compose `brasea-eng-020` criou volumes próprios de PostgreSQL e Kafka. O Compose original foi pausado para liberar portas canônicas e seus volumes foram preservados. O primeiro arranque do Keycloak ultrapassou o limite de espera de quatro minutos sob carga. O serviço terminou o bootstrap e a repetição de `infra-up.ps1` confirmou os quatro containers saudáveis. O realm, os clientes e os usuários sintéticos foram provisionados pelos scripts do repositório.
 
-A worktree começou sem artefatos Maven. Flyway aplicou Identity V1–V6 e Operations V1–V7. A consulta a `flyway_schema_history` confirmou 13 versões com checksum e sucesso. Nenhuma migration histórica foi alterada. O ensaio incremental parametrizado V4→V7 e V6→V7 passou com dados sintéticos de catálogo gravados pelo papel de aplicação. Os três serviços voltaram a responder `UP` depois de reiniciados e o Identity retornou as organizações sintéticas persistidas. O ensaio de persistência pós-reinício ficou concentrado no Identity.
+A worktree começou sem artefatos Maven. Flyway aplicou Identity V1–V6 e Operations V1–V7. A consulta a `flyway_schema_history` confirmou 13 versões com checksum e sucesso. Nenhuma migration histórica foi alterada. O ensaio incremental parametrizado V4→V7 e V6→V7 passou com dados sintéticos de catálogo gravados pelo papel de aplicação. Os três serviços voltaram a responder `UP` depois de reiniciados e o Identity retornou as organizações sintéticas persistidas. Após reiniciar também o PostgreSQL dedicado, conferi a persistência no Operations. As contagens de produtos, versões de ficha, custos, itens de cardápio e movimentos permaneceram 3/3/3/3/3. Gateway, Identity e Operations responderam UP novamente.
 
 ## 5. Verificação funcional e de segurança
 
@@ -50,7 +50,7 @@ O cenário funcional usou chamadas aos contratos reais via sessão do navegador,
 | TypeScript, ESLint e tokens | Exit 0 no gate de consolidação. |
 | Builds | App, landing pré-renderizada e Storybook com exit 0. |
 | Playwright | App 66/66. Landing 13/13 em preview novo. O primeiro ensaio da landing encontrou um servidor dev antigo na mesma porta. |
-| Vitest | Resultado da repetição final registrado no fechamento abaixo. A primeira rodada revelou a asserção ambígua do link Cardápio e instabilidade no primeiro carregamento de rotas sob carga. |
+| Vitest | 272/272 em 35 arquivos. O gate passou com dois workers e limites explícitos para a navegação assíncrona. |
 | OpenAPI e fundação | Dez contratos válidos com 23 avisos. `verify-foundation.ps1` retornou REQUIRED PASS na worktree vinculada. |
 | CI | Workflow recebeu TypeScript, lint, tokens, Vitest, builds, Storybook e Playwright. A execução remota depende do PR e da permissão de push. |
 
@@ -67,12 +67,14 @@ Os cinco kits são originais preservados. Os cinco SHA-256 conferem com o invent
 - `3061475` documentação da base e verificação de worktree vinculada.
 - `b9a0b83` asserção de cardápio no escopo da sidebar.
 - `86677a2` migração incremental e capturas.
-- `bf8d58f` pré-carregamento do módulo de produtos na suíte de interface.
+- `bf8d58f` diagnóstico do carregamento inicial de Produtos. A tentativa de pré-carregamento foi substituída na sequência.
+- `a7c611f` limites explícitos para a renderização assíncrona na suíte.
+- `0e08dbe` relatório de consolidação e validação.
 
-Nenhum P0 foi observado nos ensaios concluídos. **P1:** revisão e gate remoto para promoção da base. **P2:** sessão em memória, expiração de recuperação sem ensaio, smoke de navegador de múltiplos papéis pendente e verificação pós-reinício de registros de Operations incompleta. **P3:** avisos documentais de contrato e pendências visuais e de publicação listadas acima.
+Nenhum P0 foi observado nos ensaios concluídos. **P1:** revisão e gate remoto para promoção da base. **P2:** sessão em memória, expiração de recuperação sem ensaio e smoke de navegador de múltiplos papéis pendente. **P3:** avisos documentais de contrato e pendências visuais e de publicação listadas acima.
 
 A ENG-021 tem uma base candidata com catálogo, estoque, fichas, custos e cardápio executados. A base oficial fica condicionada à revisão da candidata. A ENG-021 permanece futura.
 
 ### Fechamento
 
-A rodada de diagnóstico com dois workers registrou 266 aprovações e seis timeouts. As asserções foram preservadas. O gate foi repetido com janelas explícitas para as rotas assíncronas. A revisão automática de permissões bloqueou a ação que incluía push, por exigir autorização explícita e confirmação do destino remoto. Push, PR draft e CI remoto aguardam essa autorização.
+A rodada de diagnóstico com dois workers registrou 266 aprovações e seis timeouts. As asserções foram preservadas. A repetição com janelas explícitas para as rotas assíncronas aprovou os 272 testes. A revisão automática de permissões bloqueou a ação que incluía push, por exigir autorização explícita e confirmação do destino remoto. Push, PR draft e CI remoto aguardam essa autorização.
