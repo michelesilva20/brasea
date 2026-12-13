@@ -34,21 +34,26 @@ jobs:
           cache: pnpm
       - name: Instalar dependências do lockfile
         run: pnpm install --frozen-lockfile
-      - name: Verificar frontend e Design System
-        run: |
-          pnpm typecheck
-          pnpm lint
-          pnpm tokens:check
-          pnpm test --maxWorkers=1
-          pnpm build
-          pnpm --filter @brasea/landing build
-          pnpm build-storybook
+      - name: TypeScript
+        run: pnpm typecheck
+      - name: ESLint
+        run: pnpm lint
+      - name: Design tokens
+        run: pnpm tokens:check
+      - name: Vitest
+        run: pnpm exec vitest run --maxWorkers=1
+      - name: Build do app
+        run: pnpm build
+      - name: Build da landing
+        run: pnpm --filter @brasea/landing build
+      - name: Storybook
+        run: pnpm build-storybook
       - name: Instalar Chromium
         run: pnpm exec playwright install --with-deps chromium
-      - name: Verificar aplicação e landing no navegador
-        run: |
-          pnpm test:e2e --workers=2
-          pnpm --filter @brasea/landing test:e2e --workers=2
+      - name: Playwright app
+        run: pnpm run test:e2e --workers=2
+      - name: Playwright landing
+        run: pnpm --filter @brasea/landing run test:e2e --workers=2
   services:
     runs-on: ubuntu-latest
     strategy:
