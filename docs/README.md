@@ -1,5 +1,7 @@
 # Documentação BRASEA
 
+[Relatório da ENG-020](engineering/reports/BRASEA-ENG-020-RPT.md)
+
 [Panorama do projeto](engineering/panorama-do-projeto.md) — inventário da implementação, estado das branches, lacunas e resultados da execução local de 13/12/2026.
 
 ## Pacotes e referências originais

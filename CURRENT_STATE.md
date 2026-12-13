@@ -1,5 +1,7 @@
 # Estado atual — BRASEA
 
+[Relatório da ENG-020](docs/engineering/reports/BRASEA-ENG-020-RPT.md)
+
 Em 13/12/2026, a BRASEA-ENG-020 reuniu a linha WEB-002 e o histórico operacional até ENG-019 na branch candidata. O levantamento anterior permanece arquivado em [Panorama do projeto](docs/engineering/panorama-do-projeto.md).
 
 A BRASEA-WEB-002 refinou localmente a entrada `/login` com o conceito Before the Service e alinhou o tema de credenciais e recuperação do Keycloak. A composição preserva a fotografia e o fluxo OIDC do Gateway. [Relatório BRASEA-WEB-002](docs/engineering/reports/BRASEA-WEB-002-RPT.md).
@@ -33,7 +35,7 @@ A ENG-014 continua concluída localmente: catálogo de produtos e categorias no 
 ## Código e testes
 
 - Frontend: `apps/web` (`/login`, `/forgot-password`, `/app`, `/app/workspace`, `/preview/*`, 404) e `packages/{ui,design-tokens,brand-assets}`.
-- Autenticação local: realm Keycloak `brasea`, cliente confidencial `brasea-gateway`, Authorization Code com PKCE S256, sessão em memória no gateway e cookie `BRASEA_SESSION` HttpOnly. A senha é informada somente ao Keycloak. O identity-service persiste o perfil, a organização, a unidade e o vínculo. Desde a ENG-011, o vínculo pode ser OWNER, MANAGER, CASHIER ou KITCHEN, com permissões da matriz técnica `2026.11.30` e escopo de unidade para os papéis subordinados. Não há RBAC além dessa matriz, convite, cobrança, landing, módulos de negócio nem deploy.
+- Autenticação local: realm Keycloak `brasea`, cliente confidencial `brasea-gateway`, Authorization Code com PKCE S256, sessão em memória no gateway e cookie `BRASEA_SESSION` HttpOnly. A senha é informada somente ao Keycloak. O identity-service persiste o perfil, a organização, a unidade e o vínculo. Desde a ENG-011, o vínculo pode ser OWNER, MANAGER, CASHIER ou KITCHEN, com permissões da matriz técnica consolidada `2026.12.11` e escopo de unidade para os papéis subordinados. Convites, cobrança e deploy seguem pendentes.
 - Layout da plataforma (29/11/2026, instrução explícita da proprietária): casca e Visão geral aprovadas. A ENG-005 tornou essa casca navegável em `/preview`, sem transformar os módulos em produto. A Visão geral continua em `/preview/workspace`, com os mesmos dados de exemplo e sem vínculo com a sessão. Os demais destinos (`/preview/management`, produtos, estoque, pedidos, vendas, operação, equipe, financeiro, relatórios, configurações e `/preview/bloom`) abrem uma página que declara o módulo indisponível. `/app` e `/app/workspace` exigem sessão. Com organização persistida, o workspace mostra o nome real e o vínculo de proprietário. Sem organização, a entrada autenticada leva ao onboarding. `/app/account` mostra o perfil persistido. `/app/settings/organization` e `/app/settings/units` editam o contexto autorizado.
 - Preferência visual da sidebar em `localStorage['brasea.sidebar']` (`expanded` ou `collapsed`). Não guarda pessoa, sessão ou permissão. Avisos marcados como lidos existem só na memória da tela.
 - Execução em 29/11/2026, ao fim de ENG-004: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` e `pnpm tokens:check` sem erros; `pnpm test` 129/129; `pnpm test:e2e` 64/64 (Chromium); `pnpm build` e `pnpm build-storybook` concluídos. Uma primeira passagem do e2e teve 2 falhas (logo ainda não decodificado e foto que mudava de lugar entre login e recuperação); a altura do cartão de acesso foi fixada e a leitura do logo passou a esperar o carregamento. A repetição completa ficou em 64/64.
@@ -179,4 +181,4 @@ Concluída localmente em 11/12/2026. Módulo `menu` (Spring Modulith). Quality g
 
 ## Próxima missão
 
-BRASEA-ENG-020 — pedidos, sem missão aprovada. Pendentes: merge dos PRs da ENG-017, ENG-018 e ENG-019, nessa ordem, e testes manuais das ENG-016 a ENG-019. Tokens derivados e a licença da fotografia continuam pendentes. A sessão do gateway continua em memória. `GatewayIdentityLiveIT` permanece ignorado sem `BRASEA_GATEWAY_LIVE=true`.
+BRASEA-ENG-021 — Orders Domain Foundation, prevista após a revisão da candidata ENG-020. Tokens derivados e licença da fotografia continuam pendentes. A sessão do gateway é mantida em memória. O perfil de teste ao vivo do Maven continua opt-in.
