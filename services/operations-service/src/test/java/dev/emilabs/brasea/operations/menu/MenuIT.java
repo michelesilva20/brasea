@@ -21,6 +21,8 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -140,8 +142,9 @@ class MenuIT {
     }
   }
 
-  @Test
-  void v7UpgradesAnExistingV6DatabaseAndKeepsTheCatalog() throws Exception {
+  @ParameterizedTest
+  @ValueSource(ints = {4, 6})
+  void v7UpgradesAnExistingDatabaseAndKeepsTheCatalog(int sourceVersion) throws Exception {
     String database = "upgrade_" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
     try (var connection = admin(); var statement = connection.createStatement()) {
       statement.execute("create database " + database);
@@ -151,7 +154,7 @@ class MenuIT {
     String url = postgres.getJdbcUrl().replace("/" + postgres.getDatabaseName(), "/" + database);
     var base = Flyway.configure().dataSource(url, "operations_migrator", MIGRATOR_PASSWORD)
         .schemas("operations").defaultSchema("operations").createSchemas(true).locations("classpath:db/migration");
-    assertThat(base.target("6").load().migrate().migrationsExecuted).isEqualTo(6);
+    assertThat(base.target(Integer.toString(sourceVersion)).load().migrate().migrationsExecuted).isEqualTo(sourceVersion);
     UUID organization = UUID.randomUUID();
     UUID category = UUID.randomUUID();
     try (Connection app = DriverManager.getConnection(url, "operations_app", APP_PASSWORD)) {
@@ -168,7 +171,7 @@ class MenuIT {
       app.commit();
     }
     var upgrade = base.target("7").load().migrate();
-    assertThat(upgrade.migrationsExecuted).isEqualTo(1);
+    assertThat(upgrade.migrationsExecuted).isEqualTo(7 - sourceVersion);
     assertThat(upgrade.targetSchemaVersion).isEqualTo("7");
     try (Connection app = DriverManager.getConnection(url, "operations_app", APP_PASSWORD)) {
       app.setAutoCommit(false);
