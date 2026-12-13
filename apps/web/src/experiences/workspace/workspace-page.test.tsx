@@ -114,6 +114,35 @@ describe('workspace autenticado', () => {
     expect(document.querySelector('.brasea-rise-in')).toBeTruthy()
   })
 
+  it('usa a casca aprovada com destinos do vínculo real, sem dados de exemplo', async () => {
+    mockApi([...ownerPermissions, 'catalog.read', 'ingredients.read', 'inventory.read'])
+    renderAt()
+    const nav = await screen.findByRole('navigation', { name: 'Navegação principal' })
+    for (const label of [
+      'Catálogo',
+      'Ingredientes',
+      'Estoque',
+      'Empresa',
+      'Unidades',
+      'Equipe',
+      'Minha conta',
+    ]) {
+      expect(await within(nav).findByRole('link', { name: label })).toBeVisible()
+    }
+    expect(within(nav).getByRole('link', { name: 'Visão geral' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(nav).getByRole('link', { name: 'Catálogo' })).toHaveAttribute(
+      'href',
+      '/app/management/products',
+    )
+    expect(await screen.findByLabelText('Organização')).toHaveValue(organization.id)
+    expect(screen.getByLabelText('Unidade')).toHaveValue(unit.id)
+    expect(screen.queryByText(/Helena/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/dados de exemplo/)).not.toBeInTheDocument()
+  })
+
   it('omite a gestão empresarial para o caixa', async () => {
     mockApi(['unit.read', 'context.read', 'pos.access'])
     renderAt()
@@ -143,14 +172,14 @@ describe('workspace autenticado', () => {
     mockApi(['unit.read', 'context.read', 'pos.access'])
     renderAt()
     expect(await screen.findByRole('heading', { name: 'POS' })).toBeVisible()
-    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+    await user.click(screen.getByRole('button', { name: /Abrir busca/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Buscar na BRASEA' })
     expect(dialog).toHaveTextContent('Ainda não disponível')
     await user.click(screen.getByRole('option', { name: /POS/ }))
     expect(screen.getByRole('dialog', { name: 'Buscar na BRASEA' })).toBeVisible()
     await user.keyboard('{Escape}')
-    await user.click(screen.getByRole('button', { name: 'Experiências' }))
-    const switcher = await screen.findByRole('dialog', { name: 'Experiências' })
+    await user.click(screen.getByRole('button', { name: /Menu do perfil/ }))
+    const switcher = await screen.findByRole('region', { name: 'Experiências' })
     expect(switcher).toHaveTextContent('Ainda não disponível')
     expect(within(switcher).queryByRole('button', { name: 'Abrir' })).not.toBeInTheDocument()
   })

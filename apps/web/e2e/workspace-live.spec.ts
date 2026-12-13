@@ -32,16 +32,16 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
       fullPage: true,
     })
     await settle(owner.page)
-    await owner.page.locator('header').screenshot({
+    await owner.page.getByRole('complementary', { name: 'Navegação da plataforma' }).screenshot({
       path: path.join(evidence, 'owner-switchers.png'),
     })
-    await owner.page.getByRole('button', { name: 'Experiências' }).click()
+    await owner.page.getByRole('button', { name: /Menu do perfil/ }).click()
     await settle(owner.page)
-    await owner.page.getByRole('dialog', { name: 'Experiências' }).screenshot({
+    await owner.page.getByRole('dialog', { name: 'Perfil' }).screenshot({
       path: path.join(evidence, 'application-switcher.png'),
     })
     await owner.page.keyboard.press('Escape')
-    await owner.page.getByRole('button', { name: 'Buscar' }).click()
+    await owner.page.getByRole('button', { name: /Abrir busca/ }).click()
     const palette = owner.page.getByRole('dialog', { name: 'Buscar na BRASEA' })
     await expect(palette.getByRole('option', { name: /Management/ })).toHaveAttribute(
       'aria-disabled',
@@ -161,8 +161,11 @@ test('workspace autenticado para os quatro papéis', async ({ browser }) => {
     await kitchen.page.unroute('**/api/v1/identity/organizations')
 
     await cashier.page.goto('/app/workspace')
+    await cashier.page.getByRole('button', { name: /Menu do perfil/ }).click()
     await cashier.page.getByRole('button', { name: 'Sair' }).click()
-    await expect(cashier.page.getByRole('heading', { name: 'Bom ter você aqui.' })).toBeVisible()
+    await expect(
+      cashier.page.getByRole('heading', { name: 'Bem-vindo à sua operação.' }),
+    ).toBeVisible()
     await openRole(browser, 'brasea.caixa', required('BRASEA_CASHIER_USER_PASSWORD')).then(
       async (again) => {
         await expectWorkspace(again.page, 'POS')
@@ -188,12 +191,12 @@ async function openRole(browser: Browser, username: string, password: string) {
   const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto('/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).click()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).click()
   await page.locator('#username').fill(username)
   await page.locator('#password').fill(password)
   await page.locator('#kc-login').click()
   await page.waitForURL(/\/app(\/|$)/)
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Menu do perfil/ })).toBeVisible()
   return { context, page }
 }
 

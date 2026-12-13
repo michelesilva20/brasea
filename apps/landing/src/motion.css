@@ -1,0 +1,191 @@
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .action,
+  .icon-button,
+  .header-cta,
+  .hero-index a,
+  .segment-picker button {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .hero h1 {
+    animation: text-enter 790ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-summary {
+    animation: lift 790ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-actions {
+    animation: lift 790ms 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-photo {
+    animation: photo-enter 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .photo-label {
+    animation: label-enter 670ms 270ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .photo-label-kitchen {
+    animation-delay: 360ms;
+  }
+  .photo-label-bloom {
+    animation-delay: 450ms;
+  }
+  .plate-ring {
+    animation: plate-enter 1050ms 100ms ease-out both;
+  }
+  .in-view .ecosystem-lines path,
+  .in-view .bloom-art > svg path {
+    animation: draw-line 1000ms ease-out both;
+  }
+  .in-view .paper {
+    animation: compose-paper 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .in-view .ticket {
+    animation-delay: 100ms;
+  }
+  .in-view .prep {
+    animation-delay: 180ms;
+  }
+  .in-view .bloom-symbol img {
+    animation: assemble 1000ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .in-view .bloom-symbol img:nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .in-view .bloom-symbol img:nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .in-view .bloom-symbol img:nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .segment-frame:not([hidden]) .segment-photo {
+    animation: crop-reveal 430ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .faq-list summary svg,
+  .insight summary svg {
+    transition: transform 180ms ease;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+    .product-window {
+      animation: showcase linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .hero-photo picture {
+      animation: plate-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@keyframes text-enter {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes photo-enter {
+  from {
+    clip-path: inset(9% 4% 9% 4% round 20px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes label-enter {
+  from {
+    translate: 0 14px;
+    opacity: 0.5;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes plate-enter {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes compose-paper {
+  from {
+    translate: 0 26px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes assemble {
+  from {
+    translate: var(--sx) var(--sy);
+    opacity: 0.1;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes crop-reveal {
+  from {
+    clip-path: inset(5% 0 5%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes showcase {
+  from {
+    scale: 0.94;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes plate-drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09) translateY(2%);
+  }
+}

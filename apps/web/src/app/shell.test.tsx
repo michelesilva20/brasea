@@ -189,7 +189,7 @@ describe('application shell', () => {
     expect(within(dialog).queryByRole('button', { name: /sair|logout/i })).not.toBeInTheDocument()
     await preloadAccessExperience()
     await user.click(within(dialog).getByRole('link', { name: 'Encerrar pré-visualização' }))
-    expect(await screen.findByRole('heading', { name: 'Bom ter você aqui.' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Bem-vindo à sua operação.' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/login')
     expect(window.localStorage.getItem('brasea.session')).toBeNull()
   }, 20000)

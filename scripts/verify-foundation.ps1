@@ -1,4 +1,4 @@
-﻿# BRASEA foundation verification.
+# BRASEA foundation verification.
 # Distinguishes required foundation checks from future engineering dependencies.
 # Exit 0: all required checks passed. Exit 1: one or more required checks failed.
 
@@ -153,7 +153,11 @@ try {
 }
 
 $officialRoot = 'C:\projetos\brasea'
-if ($Root -ieq $officialRoot) {
+$commonGitDir = git -C $Root rev-parse --path-format=absolute --git-common-dir 2>$null
+$officialGitDir = Join-Path $officialRoot '.git'
+$linkedWorktree = $LASTEXITCODE -eq 0 -and $commonGitDir -and
+  ([IO.Path]::GetFullPath($commonGitDir) -ieq $officialGitDir)
+if ($Root -ieq $officialRoot -or $linkedWorktree) {
   Write-Check 'REQUIRED' 'PASS' 'workspace-path' $Root
 } else {
   Write-Check 'REQUIRED' 'FAIL' 'workspace-path' ("atual={0}; esperado={1}" -f $Root, $officialRoot)

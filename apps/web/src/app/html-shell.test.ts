@@ -19,7 +19,13 @@ describe('index.html', () => {
       '',
     )
     expect(script).toContain("setAttribute('data-theme'")
-    expect(script).not.toMatch(/password|senha|token|session/i)
+    const routeCheck = String.raw`/^\/(?:login|forgot-password)?\/?$/.test(window.location.pathname)`
+    expect(script.replace(routeCheck, '')).not.toMatch(/password|senha|token|session/i)
+    expect(script.match(/\b(?:localStorage|sessionStorage)\b/g)).toEqual(['localStorage'])
+    expect(script.match(/localStorage\.\w+\([^)]*\)/g)).toEqual([
+      "localStorage.getItem('brasea.theme')",
+    ])
+    expect(script).not.toMatch(/\bdocument\.cookie\b/)
     expect(script).not.toMatch(/fetch|XMLHttpRequest|sendBeacon/)
   })
 

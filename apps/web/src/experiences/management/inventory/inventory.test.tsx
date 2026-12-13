@@ -203,7 +203,10 @@ describe('Management · Estoque', () => {
     expect(inventoryCalls().every((call) => call.url.searchParams.get('unitId') === unit.id)).toBe(
       true,
     )
-    expect(screen.getByRole('link', { name: 'Estoque' })).toHaveAttribute('aria-current', 'page')
+    // Sidebar da casca e navegação de Management marcam a mesma seção.
+    for (const link of screen.getAllByRole('link', { name: 'Estoque' })) {
+      expect(link).toHaveAttribute('aria-current', 'page')
+    }
   })
 
   it('registra entrada com quantidade em texto, unidade da dimensão e Idempotency-Key', async () => {

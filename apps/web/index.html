@@ -4,15 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex, nofollow" />
     <meta
       name="description"
       content="BRASEA — Food Service Operating System. Acesse seu espaço de trabalho."
     />
     <title>BRASEA</title>
+    <link
+      id="auth-photo-preload"
+      rel="preload"
+      as="image"
+      href="../../assets/photography/authentication-gastronomic-editorial.webp"
+      media="not all"
+    />
     <script>
       /* Aplica o tema antes da primeira pintura (evita flash). Persistência: somente a preferência visual.
          Manter chave e valores sincronizados com packages/design-tokens (THEME_STORAGE_KEY). */
       ;(function () {
+        if (/^\/(?:login|forgot-password)?\/?$/.test(window.location.pathname)) {
+          document.getElementById('auth-photo-preload').media = 'all'
+        }
         var mode = 'system'
         try {
           var stored = window.localStorage.getItem('brasea.theme')

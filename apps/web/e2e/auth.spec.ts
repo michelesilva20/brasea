@@ -26,7 +26,9 @@ test.describe('Login', () => {
   test('1. acessa a tela de login (/ redireciona para /login)', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveURL(/\/login$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Bom ter você aqui.' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Bem-vindo à sua operação.' }),
+    ).toBeVisible()
     await expect(page).toHaveTitle(/BRASEA/)
   })
 
@@ -38,7 +40,7 @@ test.describe('Login', () => {
       .poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
       .toBe(true)
     await expect(logo).toHaveAttribute('data-logo-variant', 'principal')
-    await expect(page.getByText('The Food Service OS')).toHaveCount(0)
+    await expect(page.locator('footer').getByText('The Food Service OS')).toBeVisible()
     await expect(page.getByRole('img', { name: 'BRASEA' })).toHaveCount(1)
   })
 
@@ -57,19 +59,19 @@ test.describe('Login', () => {
     await openLogin(page)
     await expect(page.getByLabel('E-mail profissional')).toHaveCount(0)
     await expect(page.getByLabel(/^Senha/)).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Entrar na BRASEA' })).toHaveAttribute(
       'href',
       '/oauth2/authorization/keycloak',
     )
     await expect(page.getByRole('link', { name: 'Esqueci minha senha' })).toBeVisible()
-    await expect(page.getByText('Seu espaço de trabalho BRASEA.')).toBeVisible()
+    await expect(page.getByText('A product by EMILABS.')).toBeVisible()
   })
 
   test('4. a entrada não envia credencial', async ({ page }) => {
     const requests = trackRequests(page)
     await openLogin(page)
     const before = requests.length
-    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Entrar na BRASEA' })).toBeVisible()
     expect(requests.slice(before).filter((r) => r.method !== 'GET')).toHaveLength(0)
   })
 
@@ -108,7 +110,7 @@ test.describe('Login', () => {
     await openLogin(page)
     await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: 'Ir para o formulário' })).toBeFocused()
-    const order = ['Ativar tema escuro', 'Acessar com segurança', 'Esqueci minha senha']
+    const order = ['Ativar tema escuro', 'Entrar na BRASEA', 'Esqueci minha senha']
     for (const name of order) {
       await page.keyboard.press('Tab')
       const focused = page.locator(':focus')
@@ -118,7 +120,7 @@ test.describe('Login', () => {
         ''
       expect(label).toContain(name)
     }
-    const entry = page.getByRole('link', { name: 'Acessar com segurança' })
+    const entry = page.getByRole('link', { name: 'Entrar na BRASEA' })
     await entry.focus()
     const ring = await entry.evaluate((el) => getComputedStyle(el).outlineStyle)
     expect(ring === 'none' || ring.length > 0).toBe(true)
@@ -186,7 +188,7 @@ test.describe('Login', () => {
   test('microinteração: a seta do botão desloca no máximo 3 px no hover', async ({ page }) => {
     await openLogin(page)
     await page.waitForTimeout(1600)
-    const button = page.getByRole('link', { name: 'Acessar com segurança' })
+    const button = page.getByRole('link', { name: 'Entrar na BRASEA' })
     const arrow = button.locator('span[aria-hidden="true"]').last()
     const before = await arrow.evaluate((el) => parseFloat(getComputedStyle(el).translate) || 0)
     await button.hover()
@@ -247,7 +249,9 @@ test.describe('Recuperação de acesso', () => {
     await expect(page.getByText('A recuperação continua na página segura da BRASEA.')).toBeVisible()
     await page.getByRole('link', { name: 'Voltar ao login' }).click()
     await expect(page).toHaveURL(/\/login$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Bom ter você aqui.' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Bem-vindo à sua operação.' }),
+    ).toBeVisible()
   })
 
   test('não coleta e-mail nem simula envio', async ({ page }) => {
@@ -298,7 +302,7 @@ test.describe('Responsividade (12 e 13)', () => {
         expect(overflow.doc).toBeLessThanOrEqual(0)
         expect(overflow.body).toBeLessThanOrEqual(0)
         const submit = page.getByRole('link', {
-          name: /Acessar com segurança|Continuar com segurança/,
+          name: /Entrar na BRASEA|Continuar com segurança/,
         })
         await expect(submit).toBeVisible()
         const box = await submit.boundingBox()
@@ -324,9 +328,9 @@ test.describe('Movimento reduzido (14)', () => {
       expect(style.transform === '' || style.transform === 'none').toBe(true)
     }
     // O conteúdo funcional fica visível imediatamente.
-    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Entrar na BRASEA' })).toBeVisible()
     const opacity = await page
-      .getByRole('link', { name: 'Acessar com segurança' })
+      .getByRole('link', { name: 'Entrar na BRASEA' })
       .evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).opacity)
     expect(Number(opacity)).toBe(1)
     await context.close()
@@ -343,7 +347,7 @@ test.describe('Privacidade das credenciais (15)', () => {
     const secret = 'SenhaSintetica#123'
     const email = 'teste.sintetico@example.com'
     await expect(page.getByLabel(/^Senha/)).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Entrar na BRASEA' })).toBeVisible()
     await page.waitForTimeout(500)
 
     const origin = new URL(page.url()).origin
@@ -400,7 +404,7 @@ test.describe('Acessibilidade automatizada (axe-core)', () => {
 
   test('entrada de acesso sem violações (light)', async ({ page }) => {
     await openLogin(page)
-    await expect(page.getByRole('link', { name: 'Acessar com segurança' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Entrar na BRASEA' })).toBeVisible()
     await page.waitForTimeout(1800)
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>BRASEA | ERP inteligente para restaurantes e food service</title>
+    <meta
+      name="description"
+      content="Conheça a BRASEA, plataforma de gestão gastronômica da EMILABS, projetada para conectar gestão, estoque, pedidos e produção com inteligência contextual."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="../../assets/brand/favicon.ico" />
+    <script>
+      try {
+        const mode = localStorage.getItem('brasea.landing.theme')
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme =
+          mode === 'light' || mode === 'dark' ? mode : dark ? 'dark' : 'light'
+      } catch {
+        /* O canvas claro permanece disponível se o armazenamento estiver bloqueado. */
+      }
+    </script>
+    <!-- metadata -->
+  </head>
+  <body>
+    <div id="root"><!-- landing --></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

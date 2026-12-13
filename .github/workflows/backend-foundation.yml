@@ -21,6 +21,39 @@ jobs:
           cache: pnpm
       - name: Validar contratos OpenAPI
         run: pnpm install --frozen-lockfile && pnpm openapi:lint
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Instalar dependências do lockfile
+        run: pnpm install --frozen-lockfile
+      - name: TypeScript
+        run: pnpm typecheck
+      - name: ESLint
+        run: pnpm lint
+      - name: Design tokens
+        run: pnpm tokens:check
+      - name: Vitest
+        run: pnpm exec vitest run --maxWorkers=1
+      - name: Build do app
+        run: pnpm build
+      - name: Build da landing
+        run: pnpm --filter @brasea/landing build
+      - name: Storybook
+        run: pnpm build-storybook
+      - name: Instalar Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright app
+        run: pnpm run test:e2e --workers=2
+      - name: Playwright landing
+        run: pnpm --filter @brasea/landing run test:e2e --workers=2
   services:
     runs-on: ubuntu-latest
     strategy:

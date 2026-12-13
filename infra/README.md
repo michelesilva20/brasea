@@ -66,7 +66,7 @@ Uma instância, bancos separados, sem foreign key entre eles:
 - `brasea_identity`, `brasea_operations`, `brasea_production`, `brasea_analytics`, `brasea_bloom`
 - `keycloak`, exclusivo da infraestrutura local do Keycloak
 
-Cada serviço previsto tem role de migration, dona do próprio banco, e role de runtime com `CONNECT`. Nenhuma role de aplicação é `SUPERUSER` ou `BYPASSRLS`. O usuário `brasea_bootstrap` é o administrador criado pela imagem para a inicialização local e não é usuário de runtime. Row-Level Security não está implementado.
+Cada serviço previsto tem role de migration, dona do próprio banco, e role de runtime com `CONNECT`. Nenhuma role de aplicação é `SUPERUSER` ou `BYPASSRLS`. O usuário `brasea_bootstrap` é o administrador criado pela imagem para a inicialização local e não é usuário de runtime. As migrations do Operations aplicam RLS por organização e, nos módulos que exigem escopo de unidade, também por unidade.
 
 O volume do PostgreSQL 18 está em `/var/lib/postgresql`, caminho exigido pela imagem oficial desde o PostgreSQL 18. O dado fica em `/var/lib/postgresql/18/docker`.
 
@@ -76,4 +76,4 @@ Broker único em KRaft. O `CLUSTER_ID` é o identificador de desenvolvimento pub
 
 ## Keycloak
 
-Configuração identificada como desenvolvimento (`start-dev`), com banco próprio e senha administrativa só no `.env`. O realm de aplicação é `brasea`, com cliente confidencial `brasea-gateway` e tema `brasea`. O segredo e a senha do usuário sintético ficam só no `.env`. O provisionamento é `scripts/provision-keycloak.ps1`. Não há RBAC de negócio. Detalhes em `infra/keycloak/README.md`.
+Configuração identificada como desenvolvimento (`start-dev`), com banco próprio e senha administrativa só no `.env`. O realm de aplicação é `brasea`, com cliente confidencial `brasea-gateway` e tema `brasea`. O segredo e a senha do usuário sintético ficam só no `.env`. O provisionamento é `scripts/provision-keycloak.ps1`. O RBAC de negócio é mantido pelo Identity e aplica a matriz contextual versionada. Detalhes em `infra/keycloak/README.md`.

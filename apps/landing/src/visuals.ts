@@ -1,0 +1,16 @@
+export { default as heroImage } from './media/mesa-conectada.webp'
+export { default as heroSmall } from './media/mesa-conectada-mobile.webp'
+import restaurant from './media/restaurante.webp'
+import pizzeria from './media/pizzaria.webp'
+import cafe from './media/cafeteria.webp'
+import burger from './media/hamburgueria.webp'
+import bakery from './media/padaria.webp'
+import bar from './media/bar.webp'
+import darkKitchen from './media/dark-kitchen.webp'
+
+export const segmentImages = [restaurant, pizzeria, cafe, burger, bakery, bar, darkKitchen]
+export { default as workspaceImage } from './media/management-visao-geral.webp'
+export { default as catalogImage } from './media/management-produtos.webp'
+export { default as ingredientsImage } from './media/management-ingredientes.webp'
+export { default as bloomMarkDark } from '../../../assets/creative/svg/bloom-dark.svg'
+export { default as layersMark } from '../../../assets/creative/svg/layers.svg'

@@ -390,12 +390,12 @@ async function openRole(browser: Browser, username: string, password: string) {
   const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto('/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).click()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).click()
   await page.locator('#username').fill(username)
   await page.locator('#password').fill(password)
   await page.locator('#kc-login').click()
   await page.waitForURL(/\/app(\/|$)/)
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Menu do perfil/ })).toBeVisible()
   return { context, page }
 }
 

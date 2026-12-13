@@ -51,7 +51,7 @@ test('ciclo real de ingrediente do OWNER, papéis, isolamento e falhas', async (
   const page = owner.page
   await chooseOrganization(page)
   await page
-    .getByRole('navigation', { name: 'Conta' })
+    .getByRole('navigation', { name: 'Navegação principal' })
     .getByRole('link', { name: 'Ingredientes' })
     .click()
   await expect(page).toHaveURL(/\/app\/management\/ingredients$/)
@@ -352,7 +352,7 @@ test('ciclo real de ingrediente do OWNER, papéis, isolamento e falhas', async (
     const role = await openRole(browser, username, required(secret))
     await expect(
       role.page
-        .getByRole('navigation', { name: 'Conta' })
+        .getByRole('navigation', { name: 'Navegação principal' })
         .getByRole('link', { name: 'Ingredientes' }),
     ).toHaveCount(0)
     await role.page.goto('/app/management/ingredients')
@@ -535,12 +535,12 @@ async function openRole(browser: Browser, username: string, password: string) {
   const context = await browser.newContext()
   const page = await context.newPage()
   await page.goto('/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).click()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).click()
   await page.locator('#username').fill(username)
   await page.locator('#password').fill(password)
   await page.locator('#kc-login').click()
   await page.waitForURL(/\/app(\/|$)/)
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Menu do perfil/ })).toBeVisible()
   return { context, page }
 }
 

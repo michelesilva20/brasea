@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { NavLink } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ArrowUpRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { MONOGRAM_VIEWBOX, monograms } from '@brasea/brand-assets'
 import { IconButton, Logo, cn, useTheme } from '@brasea/ui'
-import type { NavDestination } from '../../../shared/navigation/registry.ts'
 import { sidebarItems } from '../../../shared/navigation/registry.ts'
 import { navigationIcon } from '../navigation-icons.tsx'
 import { PetalShape } from './BloomMark.tsx'
@@ -47,19 +46,37 @@ function RailTip({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** Item da navegação lateral. Metadado de interface: quem monta a lista decide a permissão. */
+export interface SidebarItem {
+  id: string
+  label: string
+  path: string
+  hint?: string
+  badge?: string
+  icon?: ReactNode
+  /** Outros caminhos que mantêm o item ativo, como subpáginas da mesma seção. */
+  activePrefixes?: string[]
+}
+
 function NavItem({
   item,
   collapsed,
   onNavigate,
 }: {
-  item: NavDestination
+  item: SidebarItem
   collapsed: boolean
   onNavigate?: () => void
 }) {
+  const { pathname } = useLocation()
+  const active =
+    pathname === item.path ||
+    (item.activePrefixes ?? []).some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
   const link = (
-    <NavLink
+    <Link
       to={item.path}
-      end
+      aria-current={active ? 'page' : undefined}
       title={collapsed ? item.label : undefined}
       onClick={onNavigate}
       className={cn(
@@ -69,7 +86,7 @@ function NavItem({
       )}
     >
       <span aria-hidden="true" className="inline-flex shrink-0">
-        {navigationIcon(item.id)}
+        {item.icon ?? navigationIcon(item.id)}
       </span>
       <span className={cn('leading-tight', collapsed ? 'sr-only' : 'min-w-0 flex-1')}>
         {item.label}
@@ -94,7 +111,7 @@ function NavItem({
           className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary"
         />
       ) : null}
-    </NavLink>
+    </Link>
   )
 
   if (!collapsed) return link
@@ -120,21 +137,27 @@ function BrandMark({ collapsed }: { collapsed: boolean }) {
   )
 }
 
-/** Navegação lateral aprovada, agora com rotas e recolhimento. */
+/**
+ * Navegação lateral aprovada, com rotas e recolhimento. Sem `primary`/`footer`/`context`,
+ * mantém os destinos e o contexto demonstrativo da pré-visualização.
+ */
 export function SidebarContent({
   collapsed = false,
   showCollapse = false,
   onToggle,
   onNavigate,
+  primary = sidebarItems('primary'),
+  footer = sidebarItems('footer'),
+  context,
 }: {
   collapsed?: boolean
   showCollapse?: boolean
   onToggle?: () => void
   onNavigate?: () => void
+  primary?: SidebarItem[]
+  footer?: SidebarItem[]
+  context?: ReactNode
 }) {
-  const primary = sidebarItems('primary')
-  const footer = sidebarItems('footer')
-
   return (
     <div
       className={cn('flex h-full min-h-0 flex-col gap-6 pt-7 pb-5', collapsed ? 'px-2' : 'px-5')}
@@ -158,7 +181,7 @@ export function SidebarContent({
         ) : null}
       </div>
 
-      <OrganizationSwitcher collapsed={collapsed} />
+      {context ?? <OrganizationSwitcher collapsed={collapsed} />}
 
       <nav
         aria-label="Navegação principal"
@@ -167,7 +190,7 @@ export function SidebarContent({
         {primary.map((item) => (
           <NavItem key={item.id} item={item} collapsed={collapsed} onNavigate={onNavigate} />
         ))}
-        <div aria-hidden="true" className="my-2 h-px bg-line/70" />
+        {footer.length > 0 ? <div aria-hidden="true" className="my-2 h-px bg-line/70" /> : null}
         {footer.map((item) => (
           <NavItem key={item.id} item={item} collapsed={collapsed} onNavigate={onNavigate} />
         ))}

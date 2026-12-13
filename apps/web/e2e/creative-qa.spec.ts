@@ -77,7 +77,7 @@ test('captura: estado de validação (desktop light)', async ({ browser }) => {
   })
   const page = await context.newPage()
   await open(page, '/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).waitFor()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).waitFor()
   await page.waitForTimeout(400)
   await page.screenshot({ path: resolve(outDir, 'validation-desktop-light-1440x900.png') })
   await context.close()
@@ -90,7 +90,7 @@ test('captura: estado de validação (mobile dark)', async ({ browser }) => {
   })
   const page = await context.newPage()
   await open(page, '/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).waitFor()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).waitFor()
   await page.waitForTimeout(400)
   await page.screenshot({
     path: resolve(outDir, 'validation-mobile-dark-390x844.png'),
@@ -106,7 +106,7 @@ test('captura: estado de foco (desktop light)', async ({ browser }) => {
   })
   const page = await context.newPage()
   await open(page, '/login')
-  await page.getByRole('link', { name: 'Acessar com segurança' }).focus()
+  await page.getByRole('link', { name: 'Entrar na BRASEA' }).focus()
   await page.waitForTimeout(300)
   await page.screenshot({ path: resolve(outDir, 'focus-desktop-light-1440x900.png') })
   await context.close()
