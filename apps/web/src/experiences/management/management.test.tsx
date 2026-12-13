@@ -176,6 +176,10 @@ describe('Management · Produtos', () => {
     window.localStorage.clear()
   })
 
+  beforeAll(async () => {
+    await import('./pages/ProductsPage.tsx')
+  })
+
   it('lista produtos reais, indicadores e alterna tabela e cards', async () => {
     const user = userEvent.setup()
     mockApi(OWNER, standardCatalog([product('p1', 'Picanha na brasa', 'PIC-1', '89.90')]))
