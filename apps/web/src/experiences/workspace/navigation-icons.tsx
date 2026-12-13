@@ -62,6 +62,7 @@ const experienceIcons: Record<string, ReactNode> = {
   inventory: <Package {...ICON} />,
   'inventory-movements': <ArrowLeftRight {...ICON} />,
   recipes: <NotebookText {...ICON} />,
+  menu: <UtensilsCrossed {...ICON} />,
   'ingredient-costs': <CircleDollarSign {...ICON} />,
   'recipe-costs': <Percent {...ICON} />,
 }

@@ -49,6 +49,34 @@ export function authenticatedNavigation(can: Can): {
     })
   }
 
+  if (can('recipes.read')) {
+    primary.push({
+      id: 'recipes',
+      label: 'Fichas técnicas',
+      path: '/app/management/recipes',
+      icon: experienceIcon('recipes'),
+      activePrefixes: ['/app/management/recipes'],
+    })
+  }
+  if (management && can('costs.read')) {
+    primary.push({
+      id: 'costs',
+      label: 'Custos',
+      path: '/app/management/costs',
+      icon: experienceIcon('ingredient-costs'),
+      activePrefixes: ['/app/management/costs'],
+    })
+  }
+  if (management && can('menu.read')) {
+    primary.push({
+      id: 'menu',
+      label: 'Cardápio',
+      path: '/app/management/menu',
+      icon: experienceIcon('menu'),
+      activePrefixes: ['/app/management/menu'],
+    })
+  }
+
   const footer: SidebarItem[] = []
   if (can('organization.update')) {
     footer.push({
