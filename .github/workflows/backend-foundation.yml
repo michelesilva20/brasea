@@ -39,7 +39,7 @@ jobs:
           pnpm typecheck
           pnpm lint
           pnpm tokens:check
-          pnpm test
+          pnpm test --maxWorkers=1
           pnpm build
           pnpm --filter @brasea/landing build
           pnpm build-storybook

@@ -6,7 +6,7 @@ BRASEA é um Food Service Operating System AI-native, com posicionamento The Mod
 
 MVP documentado: autenticação, catálogo, receitas, estoque, pedidos, cozinha, indicadores, previsões e propostas de reposição. Sem pagamentos reais, emissão fiscal ou execução autônoma de IA.
 
-Arquitetura confirmada pela Software Architecture Bible homologada na conversa: Strategic Hybrid Microservices; Identity, Operations, Production, Analytics, Bloom e Gateway/BFF; Java 25 LTS, Maven, Spring Boot família candidata 4.1.x; PostgreSQL e Flyway; Kafka KRaft e Outbox/Inbox; Keycloak/OIDC. Frontend React/TypeScript/Vite, pnpm, TanStack Query, Zustand, React Hook Form/Zod, React Router, Radix, Tailwind e Motion. Esses componentes ainda não foram integrados nesta fundação.
+Arquitetura confirmada pela Software Architecture Bible homologada na conversa: Strategic Hybrid Microservices; Identity, Operations, Production, Analytics, Bloom e Gateway/BFF; Java 25 LTS, Maven, Spring Boot família candidata 4.1.x; PostgreSQL e Flyway; Kafka KRaft e Outbox/Inbox; Keycloak/OIDC. Frontend React/TypeScript/Vite, pnpm, TanStack Query, Zustand, React Hook Form/Zod, React Router, Radix, Tailwind e Motion. O estado implementado está no CURRENT_STATE.md. Spring AI, pgvector e os serviços Production, Analytics e Bloom seguem planejados.
 
 Cinco bancos lógicos de negócio e um do Keycloak; credenciais independentes, sem consultas cruzadas. VPS Linux tradicional: Nginx/TLS, JARs e systemd; Docker em desenvolvimento/CI. Não há infraestrutura contratada ou implantada por esta missão.
 

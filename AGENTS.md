@@ -10,6 +10,12 @@ Workspace oficial: `C:\projetos\brasea`. Não usar `C:\projetos\dev\brasea` nem 
 
 Os cinco ZIPs fornecidos estão em `docs/source-packages`. O inventário completo, SHA-256 e mapeamento dos 50 arquivos originais extraídos estão em `docs/governance/package-import.json`. Assets em `assets/brand`, `assets/creative` e `assets/design-system`. Referências em `docs/architecture`, `docs/creative`, `docs/design-system` e `docs/starter`. Arquivos `AGENTS.source.md` são fontes históricas, não instruções operacionais adicionais. O exemplo Java, teste, script e workflow do Starter ficam apenas no ZIP; não extrair para execução. O Starter confirma DEC-062 e DEC-063, mantendo DEC-064 pendente; não contém detalhamento integral da fase AI ou das 63 decisões.
 
+## Base integrada e abertura de missões
+
+A BRASEA-ENG-020 autoriza consolidar e validar as entregas até ENG-019, incluindo WEB-001 e WEB-002, correções de integração, ambiente isolado, testes e documentação. A branch candidata é feat/eng-020-engineering-consolidation. Pedidos são a missão ENG-021. POS, Kitchen, Analytics, Bloom e publicação exigem missões próprias.
+
+Antes de criar uma missão, confirme a base integrada autorizada pela proprietária com git fetch e git merge-base. Preserve a árvore de trabalho e as alterações de outros agentes. Use worktree vinculada ao repositório oficial quando for necessário isolar a execução. Valide contratos, testes e ambiente limpo e registre apenas evidências executadas. Mantenha a arquitetura, a identidade visual e a distinção entre entregas vigentes e referências históricas.
+
 ## Missão permanente
 Execute engenharia a partir das decisões homologadas; não reinicie a concepção. Leia `PROJECT_CONTEXT.md`, `CURRENT_STATE.md`, `ROADMAP.md` e `docs/README.md` ao iniciar trabalho.
 
