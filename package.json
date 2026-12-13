@@ -19,7 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "openapi:lint": "redocly lint contracts/openapi/identity.v1.yaml contracts/openapi/gateway.v1.yaml contracts/openapi/operations.v1.yaml contracts/openapi/identity-internal.v1.yaml contracts/openapi/catalog.v1.yaml contracts/openapi/ingredients.v1.yaml contracts/openapi/inventory.v1.yaml",
+    "openapi:lint": "redocly lint contracts/openapi/identity.v1.yaml contracts/openapi/gateway.v1.yaml contracts/openapi/operations.v1.yaml contracts/openapi/identity-internal.v1.yaml contracts/openapi/catalog.v1.yaml contracts/openapi/ingredients.v1.yaml contracts/openapi/inventory.v1.yaml contracts/openapi/recipes.v1.yaml contracts/openapi/costs.v1.yaml contracts/openapi/menu.v1.yaml",
     "storybook": "pnpm --filter @brasea/ui storybook",
     "build-storybook": "pnpm --filter @brasea/ui build-storybook"
   },
