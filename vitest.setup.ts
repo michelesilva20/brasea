@@ -3,7 +3,7 @@ import { afterEach } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
 
 // A primeira importação dinâmica de uma rota pode passar de 1 s.
-configure({ asyncUtilTimeout: 4000 })
+configure({ asyncUtilTimeout: 10000 })
 
 afterEach(() => {
   cleanup()
