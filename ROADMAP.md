@@ -1,5 +1,7 @@
 # BRASEA — Roadmap de engenharia
 
+O [levantamento de 13/12/2026](docs/engineering/panorama-do-projeto.md) encontrou fichas técnicas (ENG-017), custos (ENG-018) e cardápio (ENG-019) implementados em uma linha de branches ainda separada da base WEB-002. As referências à ausência dessas entregas abaixo descrevem o checkout-base. Pedidos (ENG-020) seguem pendentes.
+
 Atualizado em 08/12/2026, com a ENG-016 concluída localmente. Catálogo (produtos e categorias), ingredientes e estoque por unidade são as gestões operacionais reais; receitas, custos e pedidos ainda não existem. A concepção homologada não é reaberta. Não há datas confirmadas.
 
 ## Frentes

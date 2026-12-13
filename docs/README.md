@@ -1,5 +1,7 @@
 # Documentação BRASEA
 
+[Panorama do projeto](engineering/panorama-do-projeto.md) — inventário da implementação, estado das branches, lacunas e resultados da execução local de 13/12/2026.
+
 ## Pacotes e referências originais
 
 - source-packages/: cinco ZIPs originais íntegros, preservados para consulta.

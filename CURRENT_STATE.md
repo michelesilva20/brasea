@@ -1,5 +1,7 @@
 # Estado atual — BRASEA
 
+Em 13/12/2026, o [panorama do projeto](docs/engineering/panorama-do-projeto.md) registrou a execução dos frontends, a saúde da infraestrutura e dos três serviços e o login/logout real com o usuário sintético. O ambiente reutilizado já tinha migrations de Operations até a V7. As entregas ENG-017 a ENG-019 foram localizadas em branches que ainda precisam convergir com a base WEB-002.
+
 A BRASEA-WEB-002 refinou localmente a entrada `/login` com o conceito Before the Service e alinhou o tema de credenciais e recuperação do Keycloak. A composição preserva a fotografia e o fluxo OIDC do Gateway. [Relatório BRASEA-WEB-002](docs/engineering/reports/BRASEA-WEB-002-RPT.md).
 
 Em 12/12/2026, a BRASEA-WEB-001 implementou localmente a landing institucional The Connected Table em `apps/landing`, com dez cenas, vitrine do Management, tema claro/escuro/sistema e HTML de produção pré-renderizado. POS, Kitchen e Bloom aparecem como visão de produto. Prévia local na porta 4180. Domínio oficial, páginas legais e destino comercial dependem de definição. [Relatório BRASEA-WEB-001](docs/engineering/reports/BRASEA-WEB-001-RPT.md).
