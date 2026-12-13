@@ -276,7 +276,8 @@ describe('Management · Cardápio', () => {
     expect(headings.findIndex((text) => text?.startsWith('Bebidas'))).toBeLessThan(
       headings.findIndex((text) => text?.startsWith('Pratos')),
     )
-    expect(screen.getByRole('link', { name: 'Cardápio' })).toHaveAttribute(
+    const sidebar = screen.getByRole('complementary', { name: 'Navegação da plataforma' })
+    expect(within(sidebar).getByRole('link', { name: 'Cardápio' })).toHaveAttribute(
       'href',
       '/app/management/menu',
     )
